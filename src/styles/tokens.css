@@ -14,7 +14,7 @@
   --paper-muted: #b9b9b6; /* secondary text on ink */
   --line-light: rgb(31 31 30 / 0.14); /* hairlines on light backgrounds */
   --line-dark: rgb(228 228 228 / 0.16); /* hairlines on ink */
-  --violet-strong: #6f4dff; /* violet hover */
+  --violet-strong: #5b3be0; /* violet text on light backgrounds (>= 4.5:1 on paper and cream) */
 
   /* Typography */
   --font-display: 'Chillax', 'Satoshi', system-ui, sans-serif;

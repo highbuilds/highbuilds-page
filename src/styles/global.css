@@ -92,9 +92,22 @@ ol[role='list'] {
   padding: 0;
 }
 
+/* Focus ring: ink on light backgrounds (lavender included), lavender on ink. */
 :focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus-ring, var(--ink));
   outline-offset: 3px;
+}
+
+.section--ink,
+footer {
+  --focus-ring: var(--lavender);
+}
+
+/* Keep fields that receive focus (e.g. on validation) clear of the fixed nav. */
+input,
+select,
+textarea {
+  scroll-margin-top: calc(var(--nav-height) + 2rem);
 }
 
 ::selection {
