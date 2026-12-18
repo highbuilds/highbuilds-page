@@ -1,11 +1,82 @@
 ---
-// STUB created by the base. Owned by m3 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+import Button from '../../ui/Button.astro';
+import { advisory } from '../../../data/pricing';
+import { cta } from '../../../data/site';
+import { formatPrice } from '../../../lib/format';
 ---
 
 <section id="asesoria-franja" class="section section--ink" aria-labelledby="asesoria-franja-title">
   <Container>
-    <SectionHeading id="asesoria-franja-title" title="Asesoría" tone="dark" />
+    <SectionHeading
+      id="asesoria-franja-title"
+      eyebrow="Asesoría"
+      title="Antes de comprar tecnología, ordena la decisión"
+      lede="Tres formas de trabajar con nosotros, según cuánta ayuda necesites."
+      tone="dark"
+    />
+    <ul class="grid" role="list">
+      {
+        advisory.map((a) => (
+          <li class="card">
+            <h3>{a.name}</h3>
+            <p class="summary">{a.summary}</p>
+            <p class="price">{formatPrice(a.price)}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="actions">
+      <Button href={cta.call.href} tone="dark" size="lg">{cta.call.label}</Button>
+      <a class="more" href="/asesoria">Conocer la asesoría →</a>
+    </div>
   </Container>
 </section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-s);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius-l);
+  }
+  .card h3 {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+  }
+  .summary {
+    color: var(--paper-muted);
+  }
+  .price {
+    margin-top: auto;
+    padding-top: var(--space-2xs);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--lavender);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-xl);
+  }
+  .more {
+    color: var(--paper);
+    font-weight: 700;
+    text-underline-offset: 0.25em;
+  }
+  .more:hover {
+    color: var(--lavender);
+  }
+</style>
