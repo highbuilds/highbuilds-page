@@ -8,8 +8,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   HAND,
-  MOBILE_MAX,
   NAV_BOTTOM,
+  STACKED_QUERY,
   computeLayout,
   handBox,
   morphShape,
@@ -83,8 +83,8 @@ function measurer(r: Refs) {
   };
 }
 
-/** Same breakpoint as the nav and the CSS: the viewport width, not the panel's. */
-const mobileQuery = window.matchMedia(`(max-width: ${MOBILE_MAX}px)`);
+/** Stacked (mobile) card layout: phones and portrait tablets. Same query as the CSS in Hero.astro. */
+const mobileQuery = window.matchMedia(STACKED_QUERY);
 
 /** Panel size at sub-pixel precision (client* values are rounded). */
 function panelSize(el: HTMLElement) {
@@ -168,23 +168,34 @@ function setupMotion(r: Refs) {
     },
   });
 
-  tl.to(r.title, { autoAlpha: 0, y: -48, ease: 'power1.in', duration: 0.2 }, 0)
+  // Only opacity and y: the card text and buttons must stay focusable and in the
+  // accessibility tree at every scroll position (no visibility: hidden).
+  tl.to(r.title, { opacity: 0, y: -48, ease: 'power1.in', duration: 0.2 }, 0)
     .to(state, { hand: 1, ease: 'power1.in', duration: 0.34, onUpdate: render }, 0.04)
     .to(state, { m: 1, ease: 'power2.inOut', duration: 0.46, onUpdate: render }, 0.04)
     .fromTo(
       r.reveal,
-      { autoAlpha: 0, y: 28 },
-      { autoAlpha: 1, y: 0, ease: 'power2.out', duration: 0.14, stagger: 0.04 },
+      { opacity: 0, y: 28 },
+      { opacity: 1, y: 0, ease: 'power2.out', duration: 0.14, stagger: 0.04 },
       0.5,
     )
-    .fromTo(r.clients, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, ease: 'power2.out', duration: 0.14 }, 0.6)
+    .fromTo(r.clients, { opacity: 0, y: 20 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.14 }, 0.6)
     .to(state, { char: 1, ease: 'power2.out', duration: 0.26, onUpdate: render }, 0.62)
     .to({}, { duration: 0.12 }, 0.88);
 
   ScrollTrigger.addEventListener('refresh', relayout);
 
+  // Keyboard focus inside the card before it has formed: jump to the end of the
+  // pin so the focused element is visible.
+  const onFocusIn = () => {
+    const st = tl.scrollTrigger;
+    if (st && st.progress < 1) window.scrollTo({ top: st.end, behavior: 'instant' });
+  };
+  r.card.addEventListener('focusin', onFocusIn);
+
   return () => {
     ScrollTrigger.removeEventListener('refresh', relayout);
+    r.card.removeEventListener('focusin', onFocusIn);
     clearInline(r);
   };
 }

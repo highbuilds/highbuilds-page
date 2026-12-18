@@ -179,7 +179,8 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current ==
     background: var(--ink);
     color: var(--paper);
     box-shadow:
-      0 0 0 1px rgb(228 228 228 / calc(var(--p) * 0.12)),
+      /* Hairline ring so the ink pill stays distinct over ink sections. */
+      0 0 0 1px rgb(228 228 228 / calc(var(--p) * 0.24)),
       0 12px 32px rgb(31 31 30 / calc(var(--p) * 0.22));
     pointer-events: auto;
   }
@@ -322,7 +323,7 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current ==
     border-radius: var(--radius-l);
     background: var(--ink);
     box-shadow:
-      0 0 0 1px var(--line-dark),
+      0 0 0 1px rgb(228 228 228 / 0.24),
       var(--shadow-m);
   }
 

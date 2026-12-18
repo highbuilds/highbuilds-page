@@ -31,7 +31,11 @@ export const CHAR = {
 
 /** Bottom of the pill nav, in viewport px (pill top 16 + height 56). */
 export const NAV_BOTTOM = 72;
-export const MOBILE_MAX = 720;
+/**
+ * Stacked card layout (text on top, character below): phones and portrait tablets.
+ * Keep in sync with the media queries in Hero.astro. The nav keeps its own 720px cut.
+ */
+export const STACKED_QUERY = '(max-width: 720px), (max-width: 1023px) and (orientation: portrait)';
 
 export interface Box {
   x: number;
