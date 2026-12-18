@@ -1,0 +1,91 @@
+---
+// Three client slots on the lavender panel, no box, no background, no border.
+// Every slot renders every client; the script shows one per slot and rotates them.
+// A client with `logo` shows the logo (tinted ink) instead of the name.
+import { clients } from '../../data/clients';
+
+const SLOTS = 3;
+const slots = Array.from({ length: Math.min(SLOTS, clients.length) }, (_, i) => i);
+const names = clients.map((c) => c.name).join(', ');
+---
+
+<div class="clients" data-clients>
+  <p class="visually-hidden">Clientes de HighBuilds: {names}.</p>
+  <div class="clients__row" aria-hidden="true">
+    {
+      slots.map((slot) => (
+        <div class="clients__slot" data-slot>
+          {clients.map((client, i) => (
+            <span class="client" data-client={i} data-active={i === slot ? '' : undefined}>
+              {client.logo ? (
+                <span class="client__logo" style={`--logo: url('${client.logo}')`} />
+              ) : (
+                <span class="client__name">{client.name}</span>
+              )}
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { initClientRotator } from './client-rotator';
+
+  document.querySelectorAll<HTMLElement>('[data-clients]').forEach(initClientRotator);
+</script>
+
+<style>
+  .clients {
+    display: flex;
+    align-items: center;
+  }
+
+  .clients__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.5rem, 1.5vw, 1.25rem);
+    width: 100%;
+  }
+
+  .clients__slot {
+    position: relative;
+    height: 3.25rem;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .client {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .client[data-active] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .client__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    /* Shrinks long names to fit the slot. */
+    font-size: min(var(--step-2), 10.5cqi);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .client__logo {
+    width: 100%;
+    height: 60%;
+    background: var(--ink);
+    mask: var(--logo) center / contain no-repeat;
+    -webkit-mask: var(--logo) center / contain no-repeat;
+  }
+</style>
