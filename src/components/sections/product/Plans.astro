@@ -137,6 +137,10 @@ const num = (n: number | null) => (n === null ? 'A medida' : formatCOP(n).slice(
     justify-content: space-between;
     gap: var(--space-xs);
   }
+  .limits dt,
+  .limits dd {
+    white-space: nowrap;
+  }
   .limits dt {
     color: var(--ink-muted);
   }
