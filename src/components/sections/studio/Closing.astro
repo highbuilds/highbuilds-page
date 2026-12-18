@@ -11,13 +11,14 @@ import { cta } from '../../../data/site';
         <h2 id="contacto-title">Cuéntanos qué necesitas</h2>
         <p class="lede">Te respondemos por WhatsApp o por correo, como prefieras.</p>
         <div class="ctas">
-          <Button href={cta.demo.href} tone="light" size="lg">{cta.demo.label}</Button>
-          <Button href={cta.call.href} variant="secondary" tone="light" size="lg">{cta.call.label}</Button>
+          <Button href={cta.demo.href} tone="light" size="lg" data-intent="demo">{cta.demo.label}</Button>
+          <Button href={cta.call.href} variant="secondary" tone="light" size="lg" data-intent="llamada">{cta.call.label}</Button>
         </div>
       </div>
 
       <div class="panel">
-        <form id="contact-form" class="form" data-contact-form>
+        <!-- Hidden until the script runs: without JS a native submit would put personal data in the URL. -->
+        <form id="contact-form" class="form" method="post" action="#contacto" data-contact-form hidden>
           <div class="field">
             <label for="cf-name">Nombre</label>
             <input id="cf-name" name="name" type="text" autocomplete="name" required />
@@ -34,8 +35,7 @@ import { cta } from '../../../data/site';
               type="text"
               autocomplete="off"
               required
-              pattern="^(\S+@\S+\.\S+|[+\(\)\d\s\-]{7,})$"
-            />
+                          />
           </div>
           <div class="field">
             <label for="cf-need">Qué necesitas</label>
@@ -49,7 +49,14 @@ import { cta } from '../../../data/site';
           </div>
           <Button type="submit" tone="light" size="lg">Enviar</Button>
         </form>
-        <div class="status" role="status" aria-live="polite" data-contact-status tabindex="-1"></div>
+        <noscript><p class="noscript">Activa JavaScript para enviar el formulario.</p></noscript>
+        <div class="status" role="status" aria-live="polite" data-contact-status tabindex="-1">
+          <div class="done" data-contact-done hidden>
+            <!-- TODO before publishing: this confirmation assumes the form has a backend. Connect one first. -->
+            <p class="status-title">Gracias, <span data-contact-name></span>. Recibimos tu mensaje.</p>
+            <p>Te escribimos pronto.</p>
+          </div>
+        </div>
       </div>
     </div>
   </Container>
@@ -58,12 +65,33 @@ import { cta } from '../../../data/site';
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const status = document.querySelector<HTMLElement>('[data-contact-status]');
+  const done = document.querySelector<HTMLElement>('[data-contact-done]');
+  const nameOut = document.querySelector<HTMLElement>('[data-contact-name]');
 
-  if (form && status) {
-    // Preselect "qué necesitas" from ?intent=demo|llamada. Anything else leaves it empty.
-    const intent = new URLSearchParams(window.location.search).get('intent');
+  if (form && status && done && nameOut) {
+    form.hidden = false;
     const need = form.elements.namedItem('need') as HTMLSelectElement;
-    if (intent === 'demo' || intent === 'llamada') need.value = intent;
+    const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+
+    // Preselect "qué necesitas" from ?intent=demo|llamada. Anything else leaves it empty.
+    const applyIntent = (intent: string | null) => {
+      if (intent === 'demo' || intent === 'llamada') need.value = intent;
+    };
+    applyIntent(new URLSearchParams(window.location.search).get('intent'));
+
+    // Closing CTAs: on the home page, preselect and focus instead of reloading.
+    if (window.location.pathname === '/') {
+      document.querySelectorAll<HTMLAnchorElement>('#contacto [data-intent]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          const intent = link.dataset.intent ?? null;
+          applyIntent(intent);
+          need.dispatchEvent(new Event('change'));
+          history.replaceState(null, '', `/?intent=${intent}#contacto`);
+          need.focus();
+        });
+      });
+    }
 
     const messages: Record<string, string> = {
       name: 'Escribe tu nombre.',
@@ -72,27 +100,36 @@ import { cta } from '../../../data/site';
       need: 'Elige qué necesitas.',
     };
 
-    for (const el of Array.from(form.elements) as HTMLInputElement[]) {
-      if (!el.name) continue;
-      el.addEventListener('invalid', () => {
-        el.setCustomValidity(el.validity.valueMissing || el.validity.patternMismatch ? messages[el.name] : '');
-      });
-      el.addEventListener('input', () => el.setCustomValidity(''));
-      el.addEventListener('change', () => el.setCustomValidity(''));
+    const isEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v);
+    const isPhone = (v: string) => /^[+()\d\s-]+$/.test(v) && v.replace(/\D/g, '').length >= 7;
+
+    // Custom checks: text must not be blank, and the contact must be an email or a phone with 7+ digits.
+    const check = (el: HTMLInputElement | HTMLSelectElement) => {
+      let bad = false;
+      if (el.name === 'name' || el.name === 'company') bad = el.value.trim() === '';
+      else if (el.name === 'contact') bad = !(isEmail(el.value.trim()) || isPhone(el.value.trim()));
+      else if (el.name === 'need') bad = el.value === '';
+      el.setCustomValidity(bad ? messages[el.name] : '');
+    };
+
+    const controls = ['name', 'company', 'contact', 'need'].map(field);
+    for (const el of controls) {
+      check(el);
+      el.addEventListener('input', () => check(el));
+      el.addEventListener('change', () => check(el));
     }
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      controls.forEach(check);
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
       // No network request: the form has no backend yet.
-      const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim();
+      nameOut.textContent = field('name').value.trim();
       form.hidden = true;
-      status.textContent = '';
-      const title = document.createElement('p');
-      title.className = 'status-title';
-      title.textContent = `Gracias, ${name}. Recibimos tu mensaje.`;
-      const text = document.createElement('p');
-      text.textContent = 'Te escribimos pronto.';
-      status.append(title, text);
+      done.hidden = false;
       status.focus();
     });
   }
@@ -168,11 +205,14 @@ import { cta } from '../../../data/site';
   select:user-invalid {
     border-color: #b3261e;
   }
-  .status:empty {
-    display: none;
+  .noscript {
+    color: var(--ink-soft);
   }
   .status:focus {
     outline: none;
+  }
+  .done[hidden] {
+    display: none;
   }
   .status-title {
     font-family: var(--font-display);

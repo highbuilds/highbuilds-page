@@ -1,6 +1,7 @@
 ---
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+import { highbosOverageNote } from '../../../data/pricing';
 
 const faqs = [
   {
@@ -21,7 +22,7 @@ const faqs = [
   },
   {
     q: '¿Qué pasa si llego al tope de mi plan?',
-    a: 'No te bloqueamos. Sigues trabajando y te avisamos para que ajustes el plan.',
+    a: highbosOverageNote,
   },
   {
     q: '¿HighPOS es un sistema aparte?',
