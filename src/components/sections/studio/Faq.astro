@@ -1,7 +1,6 @@
 ---
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
-import { highbosOverageNote } from '../../../data/pricing';
 
 const faqs = [
   {
@@ -21,12 +20,8 @@ const faqs = [
     a: 'Sí. Con el pago mensual no hay permanencia: cambias de plan o cancelas cuando lo necesites.',
   },
   {
-    q: '¿Qué pasa si llego al tope de mi plan?',
-    a: highbosOverageNote,
-  },
-  {
     q: '¿HighPOS es un sistema aparte?',
-    a: 'No. HighPOS hace parte de HighBOS: misma cuenta, misma empresa y mismos datos.',
+    a: 'No. HighPOS es la parte de HighBOS para vender en el local: lo que cobras queda en el mismo sistema.',
   },
 ];
 ---
@@ -79,10 +74,6 @@ const faqs = [
   }
   details[open] summary::after {
     content: '−';
-  }
-  summary:focus-visible {
-    outline: 2px solid var(--violet-strong);
-    outline-offset: 2px;
   }
   details p {
     padding-bottom: var(--space-m);
