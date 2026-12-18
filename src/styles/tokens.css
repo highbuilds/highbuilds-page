@@ -1,0 +1,73 @@
+/* Design tokens. Owned by the base; modules request changes, never edit. */
+:root {
+  /* Brand colors */
+  --ink: #1f1f1e;
+  --paper: #e4e4e4;
+  --violet: #8a6bff;
+  --lavender: #b19cf8;
+  --cream: #ece7dc;
+  --white: #ffffff;
+
+  /* Derived tones */
+  --ink-soft: #3a3a38;
+  --ink-muted: #5c5c59; /* secondary text on paper/cream/lavender */
+  --paper-muted: #b9b9b6; /* secondary text on ink */
+  --line-light: rgb(31 31 30 / 0.14); /* hairlines on light backgrounds */
+  --line-dark: rgb(228 228 228 / 0.16); /* hairlines on ink */
+  --violet-strong: #6f4dff; /* violet hover */
+
+  /* Typography */
+  --font-display: 'Chillax', 'Satoshi', system-ui, sans-serif;
+  --font-body: 'Satoshi', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Fluid type scale: 375px -> 1440px */
+  --step--1: clamp(0.8125rem, 0.78rem + 0.12vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --step-1: clamp(1.1875rem, 1.12rem + 0.3vw, 1.375rem);
+  --step-2: clamp(1.4375rem, 1.3rem + 0.6vw, 1.875rem);
+  --step-3: clamp(1.75rem, 1.5rem + 1.1vw, 2.625rem);
+  --step-4: clamp(2.125rem, 1.7rem + 1.9vw, 3.75rem);
+  --step-5: clamp(2.75rem, 1.9rem + 3.8vw, 6rem);
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.2;
+  --leading-body: 1.55;
+
+  /* Spacing */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4.5rem;
+  --space-3xl: 7rem;
+
+  /* Radii */
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --frame: 12px; /* ink frame around the hero */
+  --container-default: 1200px;
+  --container-narrow: 820px;
+  --container-wide: 1360px;
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+  --section-pad-y: clamp(4rem, 2.8rem + 5vw, 7.5rem);
+  --nav-height: 64px;
+
+  /* Elevation */
+  --shadow-s: 0 1px 2px rgb(31 31 30 / 0.08), 0 2px 8px rgb(31 31 30 / 0.06);
+  --shadow-m: 0 4px 12px rgb(31 31 30 / 0.08), 0 16px 40px rgb(31 31 30 / 0.1);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+
+  /* Mobile breakpoint: max-width 720px (write it literally in media queries). */
+}

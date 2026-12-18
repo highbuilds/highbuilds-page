@@ -1,0 +1,52 @@
+---
+// STUB created by the base. Owned by m1 (see CONTRACT.md); replace freely.
+// Contract: prop `start`, root exposes data-nav-state="tab|pill".
+import Logo from '../ui/Logo.astro';
+import Button from '../ui/Button.astro';
+import { navLinks, cta } from '../../data/site';
+
+interface Props {
+  start: 'tab' | 'pill';
+}
+
+const { start } = Astro.props;
+---
+
+<header class="nav" data-nav-state={start}>
+  <a href="/" aria-label="HighBuilds, inicio"><Logo size={28} /></a>
+  <nav aria-label="Principal">
+    <ul role="list">
+      {navLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+    </ul>
+  </nav>
+  <Button href={cta.team.href}>{cta.team.label}</Button>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    z-index: 100;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--space-l);
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    box-shadow: var(--shadow-m);
+  }
+  ul {
+    display: flex;
+    gap: var(--space-m);
+  }
+  ul a {
+    text-decoration: none;
+  }
+  @media (max-width: 720px) {
+    nav {
+      display: none;
+    }
+  }
+</style>

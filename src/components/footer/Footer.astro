@@ -1,0 +1,24 @@
+---
+// STUB created by the base. Owned by m3 (see CONTRACT.md); replace freely.
+import { navLinks, legalLinks } from '../../data/site';
+---
+
+<footer class="footer">
+  <ul role="list">
+    {[...navLinks, ...legalLinks].map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+  </ul>
+  <p>Hecho en Bogotá</p>
+</footer>
+
+<style>
+  .footer {
+    padding: var(--space-xl) var(--gutter);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m);
+  }
+</style>

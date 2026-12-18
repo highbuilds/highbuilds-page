@@ -1,0 +1,9 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev", "--port", "4321"], "port": 4321 },
+    { "name": "dev-m1", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev", "--port", "4331"], "port": 4331 },
+    { "name": "dev-m2", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev", "--port", "4332"], "port": 4332 },
+    { "name": "dev-m3", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev", "--port", "4333"], "port": 4333 }
+  ]
+}

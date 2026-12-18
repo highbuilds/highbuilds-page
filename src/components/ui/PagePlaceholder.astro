@@ -1,0 +1,62 @@
+---
+// Minimal placeholder for pages that are not built yet. Owned by the base.
+import Button from './Button.astro';
+import Container from './Container.astro';
+import { cta } from '../../data/site';
+
+interface Props {
+  title: string;
+  summary: string;
+}
+
+const { title, summary } = Astro.props;
+---
+
+<section class="section section--paper placeholder" aria-labelledby="placeholder-title">
+  <Container width="narrow">
+    <p class="tag">Página en construcción</p>
+    <h1 id="placeholder-title">{title}</h1>
+    <p class="summary">{summary}</p>
+    <div class="actions">
+      <Button href="/">Volver al inicio</Button>
+      <Button href={cta.team.href} variant="secondary">{cta.team.label}</Button>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .placeholder {
+    min-height: 70vh;
+    display: grid;
+    align-content: center;
+    padding-top: calc(var(--section-pad-y) + var(--nav-height));
+  }
+
+  .tag {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--violet-strong);
+    margin-bottom: var(--space-s);
+  }
+
+  h1 {
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+
+  .summary {
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    max-width: 36rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+</style>
