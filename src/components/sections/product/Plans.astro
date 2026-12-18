@@ -1,11 +1,195 @@
 ---
-// STUB created by the base. Owned by m2 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+import Button from '../../ui/Button.astro';
+import { highbosPlans, highbosModules, highbosOverageNote } from '../../../data/pricing';
+import { formatPrice, formatCOP } from '../../../lib/format';
+import { cta } from '../../../data/site';
+
+const count = (n: number | null) => (n === null ? 'A medida' : String(n));
+const num = (n: number | null) => (n === null ? 'A medida' : formatCOP(n).slice(1));
 ---
 
 <section id="planes" class="section section--cream" aria-labelledby="planes-title">
   <Container>
-    <SectionHeading id="planes-title" title="Planes de HighBOS" tone="light" />
+    <SectionHeading
+      id="planes-title"
+      eyebrow="Planes de HighBOS"
+      title="Elige el tamaño que necesitas hoy"
+      lede="Pagas por mes y cambias de plan cuando tu negocio crezca."
+      tone="light"
+    />
+    <ul class="plans">
+      {
+        highbosPlans.map((plan) => {
+          const priceText = formatPrice(plan.price);
+          const [main, ...rest] = priceText.split(' / ');
+          const action = plan.id === 'personalizado' ? cta.call : cta.demo;
+          return (
+            <li class:list={['plan', { 'plan--rec': plan.recommended }]}>
+              {plan.recommended && <span class="badge">Recomendado</span>}
+              <h3 class="plan__name">{plan.name}</h3>
+              <p class="price">
+                <strong>{main}</strong>
+                <span>{rest.length > 0 ? `/ ${rest.join(' / ')}` : '\u00a0'}</span>
+              </p>
+              <dl class="limits">
+                <div>
+                  <dt>Usuarios</dt>
+                  <dd>{count(plan.users)}</dd>
+                </div>
+                <div>
+                  <dt>Facturas al mes</dt>
+                  <dd>{num(plan.invoicesPerMonth)}</dd>
+                </div>
+              </dl>
+              <ul class="mods">
+                {highbosModules.map((m) => {
+                  const on = plan.modules.includes(m.id);
+                  return (
+                    <li class:list={{ off: !on }}>
+                      <span class="mark" aria-hidden="true">{on ? '✓' : '–'}</span>
+                      {m.name}
+                      {!on && <span class="visually-hidden"> (no incluido)</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+              <Button
+                href={action.href}
+                variant={plan.recommended ? 'primary' : 'secondary'}
+                tone="light"
+              >
+                {action.label}
+              </Button>
+            </li>
+          );
+        })
+      }
+    </ul>
+    <p class="note">{highbosOverageNote}</p>
   </Container>
 </section>
+
+<style>
+  .plans {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-s);
+    align-items: stretch;
+  }
+  .plan {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    background: var(--white);
+    border: 2px solid transparent;
+    border-radius: var(--radius-l);
+    min-width: 0;
+  }
+  .plan--rec {
+    border-color: var(--violet);
+    box-shadow: var(--shadow-m);
+  }
+  .badge {
+    position: absolute;
+    top: 0;
+    left: var(--space-m);
+    transform: translateY(-50%);
+    padding: 0.2rem 0.8rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .plan__name {
+    font-size: var(--step-1);
+    overflow-wrap: anywhere;
+  }
+  .price {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+  .price strong {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .limits {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-block: var(--space-xs);
+    border-block: 1px solid var(--line-light);
+    font-size: var(--step--1);
+  }
+  .limits div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+  .limits dt {
+    color: var(--ink-muted);
+  }
+  .limits dd {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .mods {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+  .mods li {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+  .mods .off {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+  }
+  .mark {
+    flex: none;
+    width: 1em;
+    font-weight: 700;
+    color: var(--violet-strong);
+  }
+  .off .mark {
+    color: inherit;
+  }
+  .plan :global(.btn) {
+    width: 100%;
+    padding-inline: var(--space-xs);
+    font-size: var(--step--1);
+    white-space: normal;
+    text-align: center;
+  }
+  .note {
+    margin-top: var(--space-l);
+    max-width: 46rem;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 1200px) {
+    .plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-l);
+    }
+  }
+  @media (max-width: 720px) {
+    .plans {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

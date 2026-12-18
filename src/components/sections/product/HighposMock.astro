@@ -1,0 +1,107 @@
+---
+// Decorative HTML/CSS mockup of the HighPOS tablet screen. Generic sample data only.
+const items = [
+  { name: 'Café americano', qty: 2 },
+  { name: 'Jugo de naranja', qty: 1 },
+  { name: 'Croissant', qty: 3 },
+];
+const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 'Jugos'];
+---
+
+<div class="tablet" role="img" aria-label="Maqueta de HighPOS: pantalla de venta con productos y cuenta">
+  <div class="screen" aria-hidden="true">
+    <ul class="tiles">
+      {tiles.map((t) => <li>{t}</li>)}
+    </ul>
+    <div class="ticket">
+      <p class="t-title">Mesa 4</p>
+      <ul class="t-list">
+        {
+          items.map((i) => (
+            <li>
+              <span>{i.name}</span>
+              <span class="q">x{i.qty}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <span class="pay">Cobrar</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tablet {
+    padding: 10px;
+    background: var(--ink);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-m);
+  }
+  .screen {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    background: var(--cream);
+    border-radius: var(--radius-m);
+    font-size: var(--step--1);
+    color: var(--ink);
+  }
+  .tiles {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-2xs);
+    align-content: start;
+  }
+  .tiles li {
+    display: grid;
+    place-items: center;
+    min-height: 3.2rem;
+    padding: 0.4rem;
+    background: var(--white);
+    border-radius: var(--radius-s);
+    text-align: center;
+    font-weight: 700;
+  }
+  .tiles li:first-child {
+    background: var(--lavender);
+  }
+  .ticket {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    background: var(--white);
+    border-radius: var(--radius-s);
+  }
+  .t-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  .t-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .t-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    padding-bottom: var(--space-2xs);
+    border-bottom: 1px dashed var(--line-light);
+  }
+  .q {
+    color: var(--ink-muted);
+  }
+  .pay {
+    padding: 0.5rem;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius-pill);
+    text-align: center;
+    font-weight: 700;
+  }
+</style>

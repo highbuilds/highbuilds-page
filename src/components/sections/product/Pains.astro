@@ -1,11 +1,96 @@
 ---
-// STUB created by the base. Owned by m2 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+
+const pains = [
+  {
+    title: 'Todo está regado',
+    text: 'Las cotizaciones están en Word, los pedidos en WhatsApp y el inventario en un Excel que solo entiende una persona.',
+  },
+  {
+    title: 'Nadie sabe cómo va el trabajo',
+    text: 'Un cliente pregunta cómo va su trabajo y hay que llamar a alguien para saberlo.',
+  },
+  {
+    title: 'La plata no cuadra',
+    text: 'Se factura en un programa, se cobra en otro y a fin de mes no se sabe quién debe.',
+  },
+];
 ---
 
 <section id="te-suena" class="section section--paper" aria-labelledby="te-suena-title">
   <Container>
     <SectionHeading id="te-suena-title" title="¿Te suena?" tone="light" />
+    <ul class="pains">
+      {
+        pains.map((pain, i) => (
+          <li class="pain">
+            <span class="pain__num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="pain__title">{pain.title}</h3>
+            <p class="pain__text">{pain.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="bridge">
+      Todo eso cabe en un solo lugar. <a href="#productos">Conoce HighBOS</a>
+    </p>
   </Container>
 </section>
+
+<style>
+  .pains {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-m);
+  }
+  .pain {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-l);
+    background: var(--white);
+    border-radius: var(--radius-l);
+  }
+  .pain__num {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--violet-strong);
+  }
+  .pain__title {
+    font-size: var(--step-2);
+  }
+  .pain__text {
+    color: var(--ink-muted);
+  }
+  .bridge {
+    margin-top: var(--space-xl);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: var(--leading-snug);
+  }
+  .bridge a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--violet);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+  .bridge a:hover {
+    color: var(--violet-strong);
+  }
+  @media (max-width: 720px) {
+    .pains {
+      grid-template-columns: 1fr;
+    }
+    .pain {
+      padding: var(--space-m);
+    }
+  }
+</style>

@@ -1,11 +1,175 @@
 ---
-// STUB created by the base. Owned by m2 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+import { highbosModules } from '../../../data/pricing';
+
+// One generic record travelling through the flow: registered once, shown everywhere.
+const steps = [
+  { label: 'Cotización', code: 'COT-0215', state: 'Aprobada', note: 'Aprobada por el cliente' },
+  { label: 'Orden de trabajo', code: 'OT-1042', state: 'En curso', note: 'Creada desde la cotización' },
+  { label: 'Factura electrónica', code: 'FE-0731', state: 'Validada', note: 'Emitida desde la orden' },
+  { label: 'Cartera', code: 'FE-0731', state: 'Por cobrar', note: 'Aparece sin digitar de nuevo' },
+];
 ---
 
 <section id="conectado" class="section section--ink" aria-labelledby="conectado-title">
   <Container>
-    <SectionHeading id="conectado-title" title="Todo conectado" tone="dark" />
+    <SectionHeading
+      id="conectado-title"
+      eyebrow="Todo conectado"
+      title="Lo registras una vez y aparece donde lo necesitas"
+      lede="El mismo cliente y el mismo trabajo pasan de cotización a cartera sin volver a digitarlos."
+      tone="dark"
+    />
+    <ol class="flow">
+      {
+        steps.map((s, i) => (
+          <li class="step">
+            <span class="step__n" aria-hidden="true">{i + 1}</span>
+            <h3 class="step__title">{s.label}</h3>
+            <div class="rec">
+              <span class="rec__code">{s.code}</span>
+              <span class="rec__who">Cliente de ejemplo</span>
+              <span class="rec__state">{s.state}</span>
+            </div>
+            <p class="step__note">{s.note}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h3 class="mods-title">Los módulos de HighBOS</h3>
+    <ul class="mods">
+      {
+        highbosModules.map((m) => (
+          <li class="mod">
+            <h4 class="mod__name">{m.name}</h4>
+            <p class="mod__text">{m.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
   </Container>
 </section>
+
+<style>
+  .flow {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-m);
+    counter-reset: none;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    min-width: 0;
+  }
+  /* Connector line between steps */
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.1rem;
+    left: 2.6rem;
+    right: calc(-1 * var(--space-m) + 0.2rem);
+    height: 2px;
+    background: var(--violet);
+  }
+  .step__n {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--violet);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  .step__title {
+    font-size: var(--step-1);
+    color: var(--paper);
+  }
+  .rec {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-s);
+    background: var(--ink-soft);
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius-m);
+    font-size: var(--step--1);
+  }
+  .rec__code {
+    color: var(--lavender);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .rec__who {
+    color: var(--paper);
+  }
+  .rec__state {
+    justify-self: start;
+    margin-top: var(--space-3xs);
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--lavender);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .step__note {
+    font-size: var(--step--1);
+    color: var(--paper-muted);
+  }
+
+  .mods-title {
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-m);
+    font-size: var(--step-2);
+    color: var(--paper);
+  }
+  .mods {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-s);
+  }
+  .mod {
+    padding: var(--space-m);
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius-l);
+  }
+  .mod__name {
+    font-size: var(--step-1);
+    color: var(--paper);
+    margin-bottom: var(--space-2xs);
+  }
+  .mod__text {
+    color: var(--paper-muted);
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 1000px) {
+    .flow {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .step::after {
+      display: none;
+    }
+    .mods {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 720px) {
+    .flow {
+      grid-template-columns: 1fr;
+      gap: var(--space-l);
+    }
+    .mods {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

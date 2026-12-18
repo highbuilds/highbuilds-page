@@ -1,11 +1,115 @@
 ---
-// STUB created by the base. Owned by m2 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+import Button from '../../ui/Button.astro';
+import HighbosMock from './HighbosMock.astro';
+import HighposMock from './HighposMock.astro';
+import { highpos } from '../../../data/pricing';
+import { formatPrice, highbosFromPrice } from '../../../lib/format';
+
+const bosFrom = formatPrice(highbosFromPrice());
+const posFrom = formatPrice(highpos.price);
 ---
 
 <section id="productos" class="section section--cream" aria-labelledby="productos-title">
   <Container>
-    <SectionHeading id="productos-title" title="Dos productos" tone="light" />
+    <SectionHeading
+      id="productos-title"
+      eyebrow="Dos productos"
+      title="Gestiona tu negocio y cobra en tu local"
+      tone="light"
+    />
+    <div class="grid">
+      <article class="card card--main" aria-labelledby="p-highbos">
+        <div class="mockwrap"><HighbosMock /></div>
+        <h3 id="p-highbos" class="name">HighBOS</h3>
+        <p class="phrase">
+          Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y
+          finanzas en un solo sistema, configurado para tu sector.
+        </p>
+        <p class="from"><span>Desde</span> <strong>{bosFrom}</strong></p>
+        <Button href="/highbos" variant="primary" tone="light" size="lg">Conocer HighBOS</Button>
+      </article>
+      <article class="card card--side" aria-labelledby="p-highpos">
+        <div class="mockwrap"><HighposMock /></div>
+        <h3 id="p-highpos" class="name">HighPOS</h3>
+        <p class="phrase">
+          El punto de venta para restaurantes y cafeterías. Va dentro de HighBOS: misma cuenta,
+          mismos datos.
+        </p>
+        <p class="from"><span>Desde</span> <strong>{posFrom}</strong></p>
+        <Button href="/highpos" variant="secondary" tone="light">Conocer HighPOS</Button>
+      </article>
+    </div>
   </Container>
 </section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: var(--space-m);
+    align-items: stretch;
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    min-width: 0;
+  }
+  .card--main {
+    background: var(--lavender);
+    padding: var(--space-xl);
+  }
+  .card--side {
+    background: var(--white);
+  }
+  .mockwrap {
+    width: 100%;
+    margin-bottom: var(--space-s);
+  }
+  .name {
+    font-size: var(--step-3);
+  }
+  .card--main .name {
+    font-size: var(--step-4);
+  }
+  .phrase {
+    max-width: 34rem;
+  }
+  .card--side .phrase {
+    color: var(--ink-muted);
+  }
+  .from {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    margin-top: var(--space-2xs);
+  }
+  .from span {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .from strong {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+  }
+  @media (max-width: 1150px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    .card,
+    .card--main {
+      padding: var(--space-m);
+    }
+  }
+</style>
