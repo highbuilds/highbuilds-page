@@ -1,11 +1,133 @@
 ---
-// STUB created by the base. Owned by m2 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+
+const sectors = [
+  {
+    id: 'servicio-tecnico',
+    name: 'Servicio técnico y talleres',
+    text: 'Recibe equipos, asigna técnicos y avisa al cliente cuando su trabajo está listo.',
+    items: ['Órdenes con estados', 'Repuestos en inventario', 'Garantías'],
+  },
+  {
+    id: 'servicios',
+    name: 'Empresas de servicios',
+    text: 'Cotiza proyectos, reparte tareas y factura cuando entregas.',
+    items: ['Cotizaciones por servicio', 'Seguimiento por cliente', 'Cobro recurrente'],
+  },
+  {
+    id: 'comercio',
+    name: 'Comercio y ferreterías',
+    text: 'Controla existencias por bodega y factura cada venta al momento.',
+    items: ['Inventario por bodega', 'Venta de mostrador', 'Cuentas por cobrar'],
+  },
+  {
+    id: 'restaurantes',
+    name: 'Restaurantes',
+    text: 'Vende en caja, manda pedidos a cocina y cierra turno con HighPOS.',
+    items: ['Cajero con PIN', 'Pantalla de cocina', 'Venta sin internet'],
+    href: '/highpos',
+  },
+];
 ---
 
 <section id="sectores" class="section section--paper" aria-labelledby="sectores-title">
   <Container>
-    <SectionHeading id="sectores-title" title="Tu sector ya configurado" tone="light" />
+    <SectionHeading
+      id="sectores-title"
+      eyebrow="Por sector"
+      title="Tu sector ya viene configurado"
+      lede="Eliges tu plantilla y empiezas con los campos, estados y documentos de tu tipo de negocio."
+      tone="light"
+    />
+    <ul class="grid">
+      {
+        sectors.map((s) => (
+          <li class="card">
+            <h3 class="name">{s.name}</h3>
+            <p class="text">{s.text}</p>
+            <ul class="items">
+              {s.items.map((it) => <li>{it}</li>)}
+            </ul>
+            {s.href && (
+              <a class="more" href={s.href}>
+                Ver HighPOS <span aria-hidden="true">→</span>
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
   </Container>
 </section>
+
+<style>
+  .grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-m);
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    background: var(--white);
+    border-radius: var(--radius-l);
+    min-width: 0;
+  }
+  .name {
+    font-size: var(--step-1);
+  }
+  .text {
+    color: var(--ink-muted);
+  }
+  .items {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+  .items li {
+    padding-left: 1.2rem;
+    position: relative;
+  }
+  .items li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--violet);
+  }
+  .more {
+    margin-top: var(--space-2xs);
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--violet);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .more:hover {
+    color: var(--violet-strong);
+  }
+  @media (max-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 720px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .card {
+      padding: var(--space-m);
+    }
+  }
+</style>
