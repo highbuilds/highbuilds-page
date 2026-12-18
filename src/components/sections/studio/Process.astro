@@ -1,11 +1,61 @@
 ---
-// STUB created by the base. Owned by m3 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+
+const steps = [
+  { name: 'Diagnóstico', text: 'Entendemos cómo trabajas hoy y dónde se pierde tiempo.' },
+  { name: 'Propuesta', text: 'Te entregamos el alcance por escrito y un precio fijo.' },
+  { name: 'Implementación', text: 'Construimos por fases. Ves avances en cada una.' },
+  { name: 'Acompañamiento', text: 'Seguimos contigo después de la entrega para que se use.' },
+];
 ---
 
 <section id="como-trabajamos" class="section section--cream" aria-labelledby="como-trabajamos-title">
   <Container>
-    <SectionHeading id="como-trabajamos-title" title="Cómo trabajamos" tone="light" />
+    <SectionHeading
+      id="como-trabajamos-title"
+      eyebrow="Cómo trabajamos"
+      title="Por fases y con precio fijo"
+      lede="Cada fase termina con algo que puedes revisar. Si algo no encaja, lo ajustamos antes de seguir."
+    />
+    <ol class="steps" role="list">
+      {
+        steps.map((s, i) => (
+          <li class="step">
+            <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
   </Container>
 </section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-m);
+  }
+  .step {
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+    padding-top: var(--space-s);
+    border-top: 2px solid var(--ink);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--violet-strong);
+  }
+  .step h3 {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+  }
+  .step p {
+    color: var(--ink-muted);
+  }
+</style>

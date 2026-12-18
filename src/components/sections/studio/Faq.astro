@@ -1,11 +1,91 @@
 ---
-// STUB created by the base. Owned by m3 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+
+const faqs = [
+  {
+    q: '¿HighBOS reemplaza a mi contador?',
+    a: 'No. HighBOS organiza tu operación y le entrega los datos listos a tu contador. La contabilidad sigue en sus manos.',
+  },
+  {
+    q: '¿Puedo facturar electrónicamente ante la DIAN?',
+    a: 'Sí. La facturación electrónica DIAN está incluida en todos los planes.',
+  },
+  {
+    q: '¿De quién son mis datos?',
+    a: 'Tuyos. Puedes descargarlos cuando quieras.',
+  },
+  {
+    q: '¿Puedo cambiar de plan o cancelar?',
+    a: 'Sí. Con el pago mensual no hay permanencia: cambias de plan o cancelas cuando lo necesites.',
+  },
+  {
+    q: '¿Qué pasa si llego al tope de mi plan?',
+    a: 'No te bloqueamos. Sigues trabajando y te avisamos para que ajustes el plan.',
+  },
+  {
+    q: '¿HighPOS es un sistema aparte?',
+    a: 'No. HighPOS hace parte de HighBOS: misma cuenta, misma empresa y mismos datos.',
+  },
+];
 ---
 
 <section id="preguntas" class="section section--paper" aria-labelledby="preguntas-title">
-  <Container>
-    <SectionHeading id="preguntas-title" title="Preguntas frecuentes" tone="light" />
+  <Container width="narrow">
+    <SectionHeading id="preguntas-title" eyebrow="Preguntas frecuentes" title="Lo que suelen preguntarnos" />
+    <div class="list">
+      {
+        faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
   </Container>
 </section>
+
+<style>
+  .list {
+    border-top: 1px solid var(--line-light);
+  }
+  details {
+    border-bottom: 1px solid var(--line-light);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    flex: none;
+    font-size: var(--step-2);
+    line-height: 1;
+    color: var(--violet-strong);
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--violet-strong);
+    outline-offset: 2px;
+  }
+  details p {
+    padding-bottom: var(--space-m);
+    color: var(--ink-muted);
+    max-width: 38rem;
+  }
+</style>

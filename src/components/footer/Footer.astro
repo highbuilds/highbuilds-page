@@ -1,24 +1,72 @@
 ---
-// STUB created by the base. Owned by m3 (see CONTRACT.md); replace freely.
+import Logo from '../ui/Logo.astro';
+import Container from '../ui/Container.astro';
 import { navLinks, legalLinks } from '../../data/site';
 ---
 
-<footer class="footer">
-  <ul role="list">
-    {[...navLinks, ...legalLinks].map((link) => <li><a href={link.href}>{link.label}</a></li>)}
-  </ul>
-  <p>Hecho en Bogotá</p>
+<footer class="footer section--ink">
+  <Container>
+    <div class="top">
+      <a href="/" class="brand" aria-label="HighBuilds, inicio"><Logo tone="dark" size={36} /></a>
+      <nav aria-label="Pie de página">
+        <ul role="list" class="links">
+          {navLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+    <div class="bottom">
+      <ul role="list" class="legal">
+        {legalLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+      <p>Hecho en Bogotá</p>
+    </div>
+  </Container>
 </footer>
 
 <style>
   .footer {
-    padding: var(--space-xl) var(--gutter);
+    padding-block: var(--space-2xl) var(--space-l);
     background: var(--ink);
     color: var(--paper);
   }
-  ul {
+  .top {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-m);
+    justify-content: space-between;
+    gap: var(--space-l);
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .brand {
+    text-decoration: none;
+  }
+  .links,
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-m);
+  }
+  a {
+    color: var(--paper);
+    text-underline-offset: 0.25em;
+  }
+  .links a {
+    text-decoration: none;
+  }
+  .links a:hover,
+  .legal a:hover {
+    color: var(--lavender);
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-top: var(--space-m);
+    font-size: var(--step--1);
+    color: var(--paper-muted);
+  }
+  .legal a {
+    color: var(--paper-muted);
   }
 </style>

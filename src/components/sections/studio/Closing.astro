@@ -1,11 +1,183 @@
 ---
-// STUB created by the base. Owned by m3 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
-import SectionHeading from '../../ui/SectionHeading.astro';
+import Button from '../../ui/Button.astro';
+import { cta } from '../../../data/site';
 ---
 
 <section id="contacto" class="section section--lavender" aria-labelledby="contacto-title">
   <Container>
-    <SectionHeading id="contacto-title" title="Cierre" tone="light" />
+    <div class="layout">
+      <div class="copy">
+        <h2 id="contacto-title">Cuéntanos qué necesitas</h2>
+        <p class="lede">Te respondemos por WhatsApp o por correo, como prefieras.</p>
+        <div class="ctas">
+          <Button href={cta.demo.href} tone="light" size="lg">{cta.demo.label}</Button>
+          <Button href={cta.call.href} variant="secondary" tone="light" size="lg">{cta.call.label}</Button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <form id="contact-form" class="form" data-contact-form>
+          <div class="field">
+            <label for="cf-name">Nombre</label>
+            <input id="cf-name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="cf-company">Empresa</label>
+            <input id="cf-company" name="company" type="text" autocomplete="organization" required />
+          </div>
+          <div class="field">
+            <label for="cf-contact">WhatsApp o correo</label>
+            <input
+              id="cf-contact"
+              name="contact"
+              type="text"
+              autocomplete="off"
+              required
+              pattern="^(\S+@\S+\.\S+|[+\(\)\d\s\-]{7,})$"
+            />
+          </div>
+          <div class="field">
+            <label for="cf-need">Qué necesitas</label>
+            <select id="cf-need" name="need" required>
+              <option value="">Elige una opción</option>
+              <option value="demo">Una demo de HighBOS o HighPOS</option>
+              <option value="llamada">Una llamada de asesoría</option>
+              <option value="servicio">Un servicio del estudio</option>
+              <option value="otro">Otra cosa</option>
+            </select>
+          </div>
+          <Button type="submit" tone="light" size="lg">Enviar</Button>
+        </form>
+        <div class="status" role="status" aria-live="polite" data-contact-status tabindex="-1"></div>
+      </div>
+    </div>
   </Container>
 </section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = document.querySelector<HTMLElement>('[data-contact-status]');
+
+  if (form && status) {
+    // Preselect "qué necesitas" from ?intent=demo|llamada. Anything else leaves it empty.
+    const intent = new URLSearchParams(window.location.search).get('intent');
+    const need = form.elements.namedItem('need') as HTMLSelectElement;
+    if (intent === 'demo' || intent === 'llamada') need.value = intent;
+
+    const messages: Record<string, string> = {
+      name: 'Escribe tu nombre.',
+      company: 'Escribe el nombre de tu empresa.',
+      contact: 'Escribe un número de WhatsApp o un correo válido.',
+      need: 'Elige qué necesitas.',
+    };
+
+    for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+      if (!el.name) continue;
+      el.addEventListener('invalid', () => {
+        el.setCustomValidity(el.validity.valueMissing || el.validity.patternMismatch ? messages[el.name] : '');
+      });
+      el.addEventListener('input', () => el.setCustomValidity(''));
+      el.addEventListener('change', () => el.setCustomValidity(''));
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      // No network request: the form has no backend yet.
+      const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim();
+      form.hidden = true;
+      status.textContent = '';
+      const title = document.createElement('p');
+      title.className = 'status-title';
+      title.textContent = `Gracias, ${name}. Recibimos tu mensaje.`;
+      const text = document.createElement('p');
+      text.textContent = 'Te escribimos pronto.';
+      status.append(title, text);
+      status.focus();
+    });
+  }
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2xl);
+    }
+  }
+  h2 {
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+  }
+  .lede {
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    max-width: 30rem;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+  }
+  .panel {
+    padding: var(--space-l);
+    background: var(--white);
+    border-radius: var(--radius-xl);
+  }
+  .form {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .form[hidden] {
+    display: none;
+  }
+  .field {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+  label {
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+  input,
+  select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--white);
+    border: 1.5px solid var(--line-light);
+    border-radius: var(--radius-m);
+  }
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--violet-strong);
+    outline-offset: 1px;
+    border-color: var(--violet-strong);
+  }
+  input:user-invalid,
+  select:user-invalid {
+    border-color: #b3261e;
+  }
+  .status:empty {
+    display: none;
+  }
+  .status:focus {
+    outline: none;
+  }
+  .status-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+    margin-bottom: var(--space-2xs);
+  }
+</style>

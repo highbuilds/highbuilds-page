@@ -1,11 +1,87 @@
 ---
-// STUB created by the base. Owned by m3 (see CONTRACT.md); replace freely.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
+
+const services = [
+  { name: 'Web a medida y e-commerce', text: 'Sitios y tiendas en línea hechos para tu negocio, listos para vender.' },
+  { name: 'Chatbots y agentes de voz con IA', text: 'Atienden a tus clientes por chat o por teléfono, a cualquier hora.' },
+  { name: 'Anuncios en video con avatares de IA', text: 'Videos para tus campañas, sin rodajes ni estudios.' },
+  { name: 'Automatización de procesos', text: 'Las tareas repetidas dejan de depender de que alguien se acuerde.' },
+  { name: 'Software a medida', text: 'Cuando ninguna herramienta se ajusta, la construimos contigo.' },
+];
 ---
 
 <section id="servicios-estudio" class="section section--paper" aria-labelledby="servicios-estudio-title">
   <Container>
-    <SectionHeading id="servicios-estudio-title" title="Servicios del estudio" tone="light" />
+    <SectionHeading
+      id="servicios-estudio-title"
+      eyebrow="Servicios del estudio"
+      title="Además del software, construimos lo que tu negocio necesita"
+      lede="Trabajamos por fases y con precio fijo. Sabes qué recibes y cuánto cuesta antes de empezar."
+    />
+    <ul class="grid" role="list">
+      {
+        services.map((s) => (
+          <li class="card">
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="more" href="/servicios">Ver todos los servicios →</a>
   </Container>
 </section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-s);
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .card:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .card {
+      grid-column: span 2;
+    }
+    .card:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+  .card {
+    padding: var(--space-m);
+    background: var(--white);
+    border-radius: var(--radius-l);
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+  }
+  .card h3 {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+  .card p {
+    color: var(--ink-muted);
+  }
+  .more {
+    display: inline-block;
+    margin-top: var(--space-l);
+    font-weight: 700;
+    color: var(--ink);
+    text-underline-offset: 0.25em;
+  }
+  .more:hover {
+    color: var(--violet-strong);
+  }
+</style>
