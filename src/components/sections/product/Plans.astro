@@ -31,7 +31,7 @@ const num = (n: number | null) => (n === null ? 'A medida' : formatCOP(n).slice(
               <h3 class="plan__name">{plan.name}</h3>
               <p class="price">
                 <strong>{main}</strong>
-                {rest.length > 0 && <span> / {rest.join(' / ')}</span>}
+                <span>{rest.length > 0 ? `/ ${rest.join(' / ')}` : '\u00a0'}</span>
               </p>
               <dl class="limits">
                 <div>
@@ -83,6 +83,7 @@ const num = (n: number | null) => (n === null ? 'A medida' : formatCOP(n).slice(
   .plan {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto 1fr auto;
     gap: var(--space-s);
     padding: var(--space-m);
@@ -102,19 +103,19 @@ const num = (n: number | null) => (n === null ? 'A medida' : formatCOP(n).slice(
     transform: translateY(-50%);
     padding: 0.2rem 0.8rem;
     border-radius: var(--radius-pill);
-    background: var(--violet);
-    color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
     font-size: var(--step--1);
     font-weight: 700;
   }
   .plan__name {
-    font-size: var(--step-2);
+    font-size: var(--step-1);
+    overflow-wrap: anywhere;
   }
   .price {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-3xs);
+    display: grid;
+    align-content: start;
+    gap: 0;
     color: var(--ink-muted);
     font-size: var(--step--1);
   }
@@ -157,7 +158,7 @@ const num = (n: number | null) => (n === null ? 'A medida' : formatCOP(n).slice(
   }
   .mods .off {
     color: var(--ink-muted);
-    opacity: 0.6;
+    text-decoration: line-through;
   }
   .mark {
     flex: none;
