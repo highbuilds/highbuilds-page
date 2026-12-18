@@ -73,11 +73,13 @@ const names = clients.map((c) => c.name).join(', ');
   .client__name {
     font-family: var(--font-display);
     font-weight: 600;
-    /* Shrinks long names to fit the slot. */
-    font-size: min(var(--step-2), 10.5cqi);
-    line-height: 1;
+    /* Shrinks long names to fit the slot, never below a readable 15px;
+       in narrow slots (mobile) long names break into two lines instead. */
+    font-size: max(15px, min(var(--step-2), 10.5cqi));
+    line-height: 1.05;
     letter-spacing: -0.01em;
-    white-space: nowrap;
+    text-align: center;
+    text-wrap: balance;
     color: var(--ink);
   }
 

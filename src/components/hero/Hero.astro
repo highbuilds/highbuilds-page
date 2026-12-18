@@ -40,8 +40,8 @@ import { cta } from '../../data/site';
               en que ya trabaja tu equipo.
             </p>
             <div class="card__actions" data-reveal>
-              <Button href={cta.demo.href} size="lg">{cta.demo.label}</Button>
-              <Button href={cta.call.href} variant="secondary" size="lg">{cta.call.label}</Button>
+              <Button href={cta.demo.href}>{cta.demo.label}</Button>
+              <Button href={cta.call.href} variant="secondary">{cta.call.label}</Button>
             </div>
           </div>
         </div>
@@ -168,7 +168,7 @@ import { cta } from '../../data/site';
     flex-direction: column;
     justify-content: center;
     gap: var(--space-s);
-    padding: clamp(24px, 3.4vw, 56px);
+    padding: clamp(24px, 3vw, 48px);
   }
 
   .card__inner h2 {

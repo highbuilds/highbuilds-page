@@ -141,18 +141,49 @@ export function morphShape(from: Shape, to: Shape, m: number): Shape {
 /**
  * Final layout of the card, its text, the client slots and the character.
  * `measure(width)` returns the natural height of the card text at that width.
- * `navBottom` is the bottom of the pill nav in panel coordinates.
+ * `navBottom` is the bottom of the pill nav in panel coordinates; `textPad` is the
+ * card text's left padding, so the client slots line up with the text.
  */
 export function computeLayout(
   pw: number,
   ph: number,
   navBottom: number,
+  mobile: boolean,
+  textPad: number,
   measure: (width: number) => number,
 ): Layout {
-  return pw <= MOBILE_MAX ? mobileLayout(pw, ph, navBottom, measure) : desktopLayout(pw, ph, navBottom, measure);
+  return mobile
+    ? mobileLayout(pw, ph, navBottom, measure)
+    : desktopLayout(pw, ph, navBottom, textPad, measure);
 }
 
-function desktopLayout(pw: number, ph: number, nb: number, measure: (w: number) => number): Layout {
+/**
+ * Box of the hand image in panel coordinates, untransformed. Mirrors the CSS in
+ * Hero.astro (.hero__intro --img-w/--img-h and .hand): desktop sizes it by height
+ * (81.4 % of the panel), mobile by width (210 %); centered, resting on the bottom.
+ * Computed instead of measured so it never depends on the current scroll transform.
+ */
+export function handBox(pw: number, ph: number, mobile: boolean): Box {
+  const w = mobile ? pw * 2.1 : ((ph * 0.814) * HAND.w) / HAND.h;
+  const h = (w * HAND.h) / HAND.w;
+  return { x: pw / 2 - w / 2, y: ph - h, w, h };
+}
+
+/** Phone screen shape for a hand box. */
+export function screenOf(hand: Box): Shape {
+  const k = hand.w / HAND.w;
+  return screenShape(
+    {
+      x: hand.x + HAND.screen.x * k,
+      y: hand.y + HAND.screen.y * k,
+      w: HAND.screen.w * k,
+      h: HAND.screen.h * k,
+    },
+    HAND.screen.r * k,
+  );
+}
+
+function desktopLayout(pw: number, ph: number, nb: number, pad: number, measure: (w: number) => number): Layout {
   const side = clamp(pw * 0.045, 20, 72);
   const cardW = Math.min(pw - 2 * side, 1280);
   const x0 = (pw - cardW) / 2;
@@ -186,7 +217,6 @@ function desktopLayout(pw: number, ph: number, nb: number, measure: (w: number) 
   if (cardH - gap < contentH) gap = Math.max(88, cardH - contentH);
   const yL = y1 - gap;
 
-  const pad = clamp(pw * 0.034, 24, 56);
   const clientsRight = imgLeft + CHAR.armLeft * s - 16;
 
   return {

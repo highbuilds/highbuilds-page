@@ -8,10 +8,12 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   HAND,
+  MOBILE_MAX,
   NAV_BOTTOM,
   computeLayout,
+  handBox,
   morphShape,
-  screenShape,
+  screenOf,
   shapePath,
   type Layout,
   type Shape,
@@ -81,6 +83,19 @@ function measurer(r: Refs) {
   };
 }
 
+/** Same breakpoint as the nav and the CSS: the viewport width, not the panel's. */
+const mobileQuery = window.matchMedia(`(max-width: ${MOBILE_MAX}px)`);
+
+/** Panel size at sub-pixel precision (client* values are rounded). */
+function panelSize(el: HTMLElement) {
+  const rect = el.getBoundingClientRect();
+  return { pw: rect.width, ph: rect.height };
+}
+
+function textPad(r: Refs) {
+  return parseFloat(getComputedStyle(r.inner).paddingLeft) || 0;
+}
+
 function frameSize(r: Refs) {
   return parseFloat(getComputedStyle(r.hero).paddingTop) || 0;
 }
@@ -121,29 +136,18 @@ function setupMotion(r: Refs) {
   };
 
   const relayout = () => {
-    const pw = r.stage.clientWidth;
-    const ph = r.stage.clientHeight;
+    const { pw, ph } = panelSize(r.stage);
     if (!pw || !ph) return;
-    layout = computeLayout(pw, ph, NAV_BOTTOM - frameSize(r), measure);
+    const mobile = mobileQuery.matches;
+    layout = computeLayout(pw, ph, NAV_BOTTOM - frameSize(r), mobile, textPad(r), measure);
     applyLayout(r, layout);
 
-    // Screen rectangle from the hand image's box, at sub-pixel precision
-    // (offset* values are rounded) and without the current scroll translation.
-    const handRect = r.hand.getBoundingClientRect();
-    const stageRect = r.stage.getBoundingClientRect();
-    const k = handRect.width / HAND.w;
-    const hx = handRect.left - stageRect.left;
-    const hy = handRect.top - stageRect.top - state.hand * travel;
-    screen = screenShape(
-      {
-        x: hx + HAND.screen.x * k,
-        y: hy + HAND.screen.y * k,
-        w: HAND.screen.w * k,
-        h: HAND.screen.h * k,
-      },
-      HAND.screen.r * k,
-    );
-    travel = ph - (hy + HAND.top * k) + 24;
+    // The hand box comes from the panel size, never from the DOM: during a
+    // refresh the timeline can jump without onUpdate, so the hand's current
+    // transform may not match `state`.
+    const hand = handBox(pw, ph, mobile);
+    screen = screenOf(hand);
+    travel = ph - (hand.y + (HAND.top * hand.h) / HAND.h) + 24;
     render();
   };
 
@@ -159,6 +163,8 @@ function setupMotion(r: Refs) {
       scrub: 0.6,
       anticipatePin: 1,
       invalidateOnRefresh: true,
+      // Re-sync the DOM with `state` after every refresh, whatever progress it lands on.
+      onRefresh: () => render(),
     },
   });
 
@@ -188,11 +194,13 @@ function setupStatic(r: Refs) {
   r.hero.classList.add('is-laid-out');
   const measure = measurer(r);
 
+  let active = true;
+
   const relayout = () => {
-    const pw = r.software.clientWidth;
-    const ph = r.software.clientHeight;
+    if (!active) return;
+    const { pw, ph } = panelSize(r.software);
     if (!pw || !ph) return;
-    const L = computeLayout(pw, ph, NAV_BOTTOM - frameSize(r), measure);
+    const L = computeLayout(pw, ph, NAV_BOTTOM - frameSize(r), mobileQuery.matches, textPad(r), measure);
     applyLayout(r, L);
     r.card.style.clipPath = `path('${shapePath(L.shape)}')`;
   };
@@ -212,6 +220,7 @@ function setupStatic(r: Refs) {
   document.fonts?.ready.then(relayout);
 
   return () => {
+    active = false;
     window.removeEventListener('resize', onResize);
     clearInline(r);
   };
