@@ -36,8 +36,8 @@ import { cta } from '../../data/site';
           <div class="card__inner" data-card-inner>
             <h2 id="software-title" data-reveal>Software a tu medida</h2>
             <p data-reveal>
-              Clientes, cotizaciones, inventario y facturación en un solo sistema, armado para la forma
-              en que ya trabaja tu equipo.
+              Tu negocio ya tiene su forma de trabajar. Armamos el sistema alrededor de ella, no al
+              revés.
             </p>
             <div class="card__actions" data-reveal>
               <Button href={cta.demo.href}>{cta.demo.label}</Button>
@@ -271,7 +271,8 @@ import { cta } from '../../data/site';
     will-change: transform;
   }
 
-  @media (max-width: 720px) {
+  /* Same query as STACKED_QUERY in geometry.ts: phones and portrait tablets. */
+  @media (max-width: 720px), (max-width: 1023px) and (orientation: portrait) {
     .hero__intro {
       /* Mobile: sized by width so the hand fills the panel width. */
       --img-w: 210cqw;
