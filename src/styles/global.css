@@ -98,8 +98,7 @@ ol[role='list'] {
   outline-offset: 3px;
 }
 
-.section--ink,
-footer {
+.section--ink {
   --focus-ring: var(--lavender);
 }
 

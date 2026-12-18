@@ -1,7 +1,6 @@
 // Client rotator: three visible slots; one slot at a time swaps its client for
 // the next one waiting, so the changes are staggered in a calm, continuous loop.
 import { gsap } from 'gsap';
-import { motionQuery } from './motion-query';
 
 /** Seconds between two slot changes (each slot changes every 3 x this). */
 const INTERVAL = 1.6;
@@ -10,7 +9,7 @@ const SWAP_DURATION = 0.8;
 function start(root: HTMLElement) {
   const slots = Array.from(root.querySelectorAll<HTMLElement>('[data-slot]'));
   const total = slots[0]?.querySelectorAll('[data-client]').length ?? 0;
-  if (slots.length === 0 || total <= slots.length) return;
+  if (total <= slots.length) return;
 
   const item = (slot: number, client: number) =>
     slots[slot].querySelector<HTMLElement>(`[data-client="${client}"]`)!;
@@ -68,5 +67,5 @@ function start(root: HTMLElement) {
 export function initClientRotator(root: HTMLElement) {
   const mm = gsap.matchMedia();
   // With reduced motion the server-rendered state stays: three fixed clients.
-  mm.add(motionQuery('(prefers-reduced-motion: no-preference)'), () => start(root));
+  mm.add('(prefers-reduced-motion: no-preference)', () => start(root));
 }

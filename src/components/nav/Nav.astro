@@ -16,7 +16,7 @@ interface Props {
 const { start } = Astro.props;
 
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCurrent = (href: string) => (href === '/' ? current === '/' : current === href);
+const isCurrent = (href: string) => current === href;
 ---
 
 <header class="nav" data-nav data-start={start} data-nav-state={start} style={`--p: ${start === 'pill' ? 1 : 0}`}>
@@ -77,26 +77,28 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current ==
 </header>
 
 <script>
-  import { motionQuery } from '../hero/motion-query';
-
   // Scroll distance (px) over which the tab becomes a pill.
   const MORPH_DISTANCE = 140;
 
   const nav = document.querySelector<HTMLElement>('[data-nav]');
 
   if (nav) {
-    const reduce = window.matchMedia(motionQuery('(prefers-reduced-motion: reduce)'));
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     // Tab -> pill, only on pages that start as a tab (the home page).
     if (nav.dataset.start === 'tab') {
       let queued = false;
+      let lastP = '';
       const update = () => {
         queued = false;
         const y = Math.max(0, window.scrollY);
         // Reduced motion: switch states without interpolating.
-        const p = reduce.matches ? (y > 4 ? 1 : 0) : Math.min(1, y / MORPH_DISTANCE);
-        nav.style.setProperty('--p', p.toFixed(4));
-        nav.dataset.navState = p < 0.5 ? 'tab' : 'pill';
+        const p = (reduce.matches ? (y > 4 ? 1 : 0) : Math.min(1, y / MORPH_DISTANCE)).toFixed(4);
+        // Past the morph distance --p stays at 1: skip the style write (it invalidates layout).
+        if (p === lastP) return;
+        lastP = p;
+        nav.style.setProperty('--p', p);
+        nav.dataset.navState = Number(p) < 0.5 ? 'tab' : 'pill';
       };
       const request = () => {
         if (!queued) {
@@ -213,8 +215,8 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current ==
   }
 
   /* The bar is ink: keep the focus ring visible on it. */
-  .nav :global(:focus-visible) {
-    outline-color: var(--lavender);
+  .nav {
+    --focus-ring: var(--lavender);
   }
 
   .nav__logo {

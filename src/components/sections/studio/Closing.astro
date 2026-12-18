@@ -11,8 +11,8 @@ import { cta } from '../../../data/site';
         <h2 id="contacto-title">Cuéntanos qué necesitas</h2>
         <p class="lede">Te respondemos por WhatsApp o por correo, como prefieras.</p>
         <div class="ctas">
-          <Button href={cta.demo.href} tone="light" size="lg" data-intent="demo">{cta.demo.label}</Button>
-          <Button href={cta.call.href} variant="secondary" tone="light" size="lg" data-intent="llamada">{cta.call.label}</Button>
+          <Button href={cta.demo.href} tone="light" size="lg">{cta.demo.label}</Button>
+          <Button href={cta.call.href} variant="secondary" tone="light" size="lg">{cta.call.label}</Button>
         </div>
       </div>
 
@@ -35,7 +35,7 @@ import { cta } from '../../../data/site';
               type="text"
               autocomplete="off"
               required
-                          />
+            />
           </div>
           <div class="field">
             <label for="cf-need">Qué necesitas</label>
@@ -94,8 +94,8 @@ import { cta } from '../../../data/site';
         applyIntent(match[1]);
         need.dispatchEvent(new Event('change'));
         history.replaceState(null, '', `/?intent=${match[1]}#contacto`);
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        document.getElementById('contacto')?.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth' });
+        // Default behavior follows html { scroll-behavior }, which global.css turns off with reduced motion.
+        document.getElementById('contacto')?.scrollIntoView();
         need.focus({ preventScroll: true });
       },
       true,
@@ -209,16 +209,13 @@ import { cta } from '../../../data/site';
   }
   input:user-invalid,
   select:user-invalid {
-    border-color: #b3261e;
+    border-color: var(--danger);
   }
   .noscript {
     color: var(--ink-soft);
   }
   .status:focus {
     outline: none;
-  }
-  .done[hidden] {
-    display: none;
   }
   .status-title {
     font-family: var(--font-display);

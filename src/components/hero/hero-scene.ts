@@ -18,7 +18,6 @@ import {
   type Layout,
   type Shape,
 } from './geometry';
-import { motionQuery } from './motion-query';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -107,7 +106,6 @@ function applyLayout(r: Refs, L: Layout) {
   place(r.characterImg, L.character);
   r.characterLayer.style.clipPath = L.characterClip;
   r.characterLayer.style.display = L.showCharacter ? '' : 'none';
-  r.hero.classList.toggle('is-mobile-layout', L.mobile);
 }
 
 function clearInline(r: Refs) {
@@ -115,7 +113,7 @@ function clearInline(r: Refs) {
     el.removeAttribute('style');
   }
   gsap.set([r.title, ...r.reveal, r.clients], { clearProps: 'all' });
-  r.hero.classList.remove('is-laid-out', 'is-motion', 'is-mobile-layout');
+  r.hero.classList.remove('is-laid-out', 'is-motion');
 }
 
 /** Pinned, scroll-driven transition. */
@@ -123,16 +121,26 @@ function setupMotion(r: Refs) {
   r.hero.classList.add('is-laid-out', 'is-motion');
 
   const measure = measurer(r);
-  const state = { title: 0, hand: 0, m: 0, char: 0 };
+  const state = { hand: 0, m: 0, char: 0 };
+  // Last rendered values: overlapping tweens call render() several times per frame.
+  const last = { hand: NaN, m: NaN, char: NaN };
   let layout: Layout | null = null;
   let screen: Shape | null = null;
   let travel = 0;
 
-  const render = () => {
+  /** Writes only what changed; `force` after a relayout, when the geometry changed. */
+  const render = (force = false) => {
     if (!layout || !screen) return;
-    r.card.style.clipPath = `path('${shapePath(morphShape(screen, layout.shape, state.m))}')`;
-    r.hand.style.transform = `translate3d(0, ${px(state.hand * travel)}, 0)`;
-    r.characterImg.style.transform = `translate3d(0, ${px((1 - state.char) * layout.characterHide)}, 0)`;
+    if (force || state.m !== last.m) {
+      r.card.style.clipPath = `path('${shapePath(morphShape(screen, layout.shape, state.m))}')`;
+    }
+    if (force || state.hand !== last.hand) {
+      r.hand.style.transform = `translate3d(0, ${px(state.hand * travel)}, 0)`;
+    }
+    if (force || state.char !== last.char) {
+      r.characterImg.style.transform = `translate3d(0, ${px((1 - state.char) * layout.characterHide)}, 0)`;
+    }
+    Object.assign(last, state);
   };
 
   const relayout = () => {
@@ -148,7 +156,7 @@ function setupMotion(r: Refs) {
     const hand = handBox(pw, ph, mobile);
     screen = screenOf(hand);
     travel = ph - (hand.y + (HAND.top * hand.h) / HAND.h) + 24;
-    render();
+    render(true);
   };
 
   relayout();
@@ -164,7 +172,7 @@ function setupMotion(r: Refs) {
       anticipatePin: 1,
       invalidateOnRefresh: true,
       // Re-sync the DOM with `state` after every refresh, whatever progress it lands on.
-      onRefresh: () => render(),
+      onRefresh: () => render(true),
     },
   });
 
@@ -243,14 +251,10 @@ export function initHeroScene(hero: HTMLElement) {
 
   const mm = gsap.matchMedia();
   // Pinned transition needs motion allowed and enough height for the card.
-  mm.add(motionQuery('(prefers-reduced-motion: no-preference) and (min-height: 540px)'), () => setupMotion(refs));
-  mm.add(motionQuery('(prefers-reduced-motion: reduce), (max-height: 539px)'), () => setupStatic(refs));
+  mm.add('(prefers-reduced-motion: no-preference) and (min-height: 540px)', () => setupMotion(refs));
+  mm.add('(prefers-reduced-motion: reduce), (max-height: 539px)', () => setupStatic(refs));
 
   // Web fonts change the text height: re-measure once they are in.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
-  // Dev only: lets a browser check step the ticker when the tab is throttled.
-  if (import.meta.env.DEV) {
-    (window as unknown as { __heroDebug: unknown }).__heroDebug = { gsap, ScrollTrigger };
-  }
 }

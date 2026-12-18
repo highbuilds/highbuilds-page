@@ -58,7 +58,6 @@ export interface Shape {
 }
 
 export interface Layout {
-  mobile: boolean;
   shape: Shape;
   /** Box for the card text (left part on desktop, top part on mobile). */
   content: Box;
@@ -224,7 +223,6 @@ function desktopLayout(pw: number, ph: number, nb: number, pad: number, measure:
   const clientsRight = imgLeft + CHAR.armLeft * s - 16;
 
   return {
-    mobile: false,
     shape: { x0, y0, x1, y1, r, stepX, depth: gap, stepR: Math.min(r, gap / 2) },
     content: { x: x0, y: y0, w: contentW, h: yL - y0 },
     clients: { x: x0 + pad, y: yL, w: Math.max(0, clientsRight - (x0 + pad)), h: gap },
@@ -255,7 +253,6 @@ function mobileLayout(pw: number, ph: number, nb: number, measure: (w: number) =
   const character: Box = { x: imgLeft, y: imgTop, w: CHAR.w * s, h: CHAR.h * s };
 
   return {
-    mobile: true,
     shape: { x0, y0, x1, y1, r, stepX: x1 - r, depth: 0, stepR: 0 },
     content: { x: x0, y: y0, w: cardW, h: contentH },
     clients: { x: x0, y: y1 + 4, w: cardW, h: clientsH },
