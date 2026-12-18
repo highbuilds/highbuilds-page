@@ -1,34 +1,295 @@
 ---
-// STUB created by the base. Owned by m1 (see CONTRACT.md); replace freely.
-// Contains sections 1 (hero, id="inicio") and 2 (card, id="software").
+// Sections 1 (hero, #inicio) and 2 (card "Software a tu medida", #software). Owned by m1.
+// Without JS or with reduced motion they render as two consecutive panels in their
+// final state. With motion, hero-scene.ts stacks them in one pinned panel and the
+// phone screen ([data-card]) morphs into the card while scrolling.
+import Button from '../ui/Button.astro';
+import ClientRotator from './ClientRotator.astro';
+import { cta } from '../../data/site';
 ---
 
-<section id="inicio" class="hero" aria-labelledby="hero-title">
-  <div class="panel">
-    <h1 id="hero-title">Impulsa tu empresa con IA</h1>
+<div class="hero" data-hero>
+  <div class="hero__stage" data-hero-stage>
+    <section id="inicio" class="hero__intro panel" aria-labelledby="hero-title">
+      <div class="intro__head">
+        <h1 id="hero-title" data-hero-title>Impulsa tu empresa con IA</h1>
+      </div>
+      <div class="hand" data-hand>
+        <img
+          src="/images/hero-hand-phone.webp"
+          alt=""
+          width="2000"
+          height="1125"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <!-- Fills the transparent screen hole: white when the morph is off (reduced motion /
+             no JS); dark under the morphing card ([data-card]), which is the real screen. -->
+        <span class="hand__screen" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <section id="software" class="hero__software panel" aria-labelledby="software-title" data-software>
+      <!-- The phone screen and the card: one element, its visible shape is a clip-path. -->
+      <div class="card" data-card>
+        <div class="card__content" data-card-content>
+          <div class="card__inner" data-card-inner>
+            <h2 id="software-title" data-reveal>Software a tu medida</h2>
+            <p data-reveal>
+              Clientes, cotizaciones, inventario y facturación en un solo sistema, armado para la forma
+              en que ya trabaja tu equipo.
+            </p>
+            <div class="card__actions" data-reveal>
+              <Button href={cta.demo.href}>{cta.demo.label}</Button>
+              <Button href={cta.call.href} variant="secondary">{cta.call.label}</Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__clients" data-clients-box>
+        <ClientRotator />
+      </div>
+
+      <div class="character" data-character aria-hidden="true">
+        <img
+          src="/images/character.webp"
+          alt=""
+          width="1944"
+          height="2000"
+          decoding="async"
+          data-character-img
+        />
+      </div>
+    </section>
   </div>
-</section>
-<section id="software" class="section section--lavender" aria-labelledby="software-title">
-  <h2 id="software-title">Software a tu medida</h2>
-</section>
+</div>
+
+<script>
+  import { initHeroScene } from './hero-scene';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) initHeroScene(hero);
+</script>
 
 <style>
   .hero {
-    height: 100vh;
     padding: var(--frame);
     background: var(--ink);
   }
+
+  .hero__stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--frame);
+  }
+
   .panel {
-    height: 100%;
+    position: relative;
+    overflow: hidden;
     border-radius: var(--radius-xl);
     background: var(--lavender);
+  }
+
+  /* ---------- Section 1: hero ---------- */
+
+  .hero__intro {
+    height: calc(100svh - 2 * var(--frame));
+    min-height: 480px;
+    container-type: size;
+    /* Hand image box. Desktop: sized by height so the phone sits under the title. */
+    --img-h: 81.4cqh;
+    --img-w: calc(var(--img-h) * 2000 / 1125);
+  }
+
+  .intro__head {
+    position: absolute;
+    top: var(--nav-height);
+    left: 0;
+    right: 0;
+    /* Space between the nav and the top of the phone (first opaque row: 241/1125). */
+    height: calc(100cqh - var(--nav-height) - var(--img-h) * 884 / 1125);
     display: grid;
     place-items: center;
+    padding-inline: var(--gutter);
   }
+
   h1 {
-    font-size: var(--step-5);
-  }
-  #software h2 {
+    font-size: min(var(--step-5), 11cqh);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
     text-align: center;
+  }
+
+  .hand {
+    position: absolute;
+    bottom: 0;
+    left: calc(50cqw - var(--img-w) / 2);
+    width: var(--img-w);
+    height: var(--img-h);
+  }
+
+  .hand img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  /* Screen hole in the image: x 823..1126, y 257..887 of 2000x1125, radius ~36. */
+  .hand__screen {
+    position: absolute;
+    left: 41.15%;
+    top: 22.844%;
+    width: 15.15%;
+    height: 56%;
+    border-radius: calc(var(--img-w) * 0.018);
+    background: var(--white);
+  }
+
+  /* ---------- Section 2: card (fallback without JS) ---------- */
+
+  .hero__software {
+    min-height: calc(100svh - 2 * var(--frame));
+    padding: calc(var(--nav-height) + var(--space-l)) var(--gutter) var(--space-l);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-l);
+  }
+
+  .card {
+    position: relative;
+    background: var(--white);
+    border-radius: var(--radius-xl);
+  }
+
+  .card__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-s);
+    padding: clamp(24px, 3vw, 48px);
+  }
+
+  .card__inner h2 {
+    font-size: clamp(2.125rem, min(4vw, 7vh), 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+
+  .card__inner p {
+    max-width: 34ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+  }
+
+  .character {
+    display: none;
+  }
+
+  .hero__clients :global(.clients) {
+    height: 100%;
+  }
+
+  /* ---------- Laid out by hero-scene.ts (static or motion) ---------- */
+
+  .hero.is-laid-out .hero__software {
+    display: block;
+    padding: 0;
+  }
+
+  .hero.is-laid-out .card {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+  }
+
+  .hero.is-laid-out .card__content {
+    position: absolute;
+  }
+
+  .hero.is-laid-out .card__inner {
+    height: 100%;
+  }
+
+  .hero.is-laid-out .hero__clients {
+    position: absolute;
+  }
+
+  .hero.is-laid-out .character {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero.is-laid-out .character img {
+    position: absolute;
+    max-width: none;
+  }
+
+  /* ---------- Motion: both sections share one pinned panel ---------- */
+
+  .hero.is-motion {
+    height: 100svh;
+  }
+
+  .hero.is-motion .hero__stage {
+    display: block;
+    position: relative;
+    height: calc(100svh - 2 * var(--frame));
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--lavender);
+  }
+
+  .hero.is-motion .panel {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  /* Under the morphing card the phone's own screen is "off": once the white
+     card pulls away, the phone that leaves shows a dark screen, not a hole. */
+  .hero.is-motion .hand__screen {
+    background: var(--ink);
+  }
+
+  .hero.is-motion .hand,
+  .hero.is-motion .character img {
+    will-change: transform;
+  }
+
+  @media (max-width: 720px) {
+    .hero__intro {
+      /* Mobile: sized by width so the hand fills the panel width. */
+      --img-w: 210cqw;
+      --img-h: calc(var(--img-w) * 1125 / 2000);
+    }
+
+    .card__inner {
+      justify-content: flex-start;
+      padding: var(--space-m) var(--space-m) var(--space-s);
+      gap: var(--space-xs);
+    }
+
+    .card__inner h2 {
+      font-size: var(--step-4);
+    }
+
+    .card__inner p {
+      font-size: var(--step-0);
+    }
   }
 </style>

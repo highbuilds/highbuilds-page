@@ -1,6 +1,10 @@
 ---
-// STUB created by the base. Owned by m1 (see CONTRACT.md); replace freely.
-// Contract: prop `start`, root exposes data-nav-state="tab|pill".
+// Site navigation. Owned by m1.
+// Contract: prop `start`; the root exposes data-nav-state="tab|pill".
+// 'tab'  -> hangs from the hero's top frame (concave corners) and morphs into a
+//           floating pill as the page scrolls. The morph is driven by one CSS
+//           custom property, --p (0 = tab, 1 = pill), so it is continuous.
+// 'pill' -> floating pill from the start (subpages).
 import Logo from '../ui/Logo.astro';
 import Button from '../ui/Button.astro';
 import { navLinks, cta } from '../../data/site';
@@ -10,43 +14,378 @@ interface Props {
 }
 
 const { start } = Astro.props;
+
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => (href === '/' ? current === '/' : current === href);
 ---
 
-<header class="nav" data-nav-state={start}>
-  <a href="/" aria-label="HighBuilds, inicio"><Logo size={28} /></a>
-  <nav aria-label="Principal">
-    <ul role="list">
-      {navLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
-    </ul>
-  </nav>
-  <Button href={cta.team.href}>{cta.team.label}</Button>
+<header class="nav" data-nav data-start={start} data-nav-state={start} style={`--p: ${start === 'pill' ? 1 : 0}`}>
+  <div class="nav__bar">
+    <span class="nav__flare nav__flare--l" aria-hidden="true"></span>
+    <span class="nav__flare nav__flare--r" aria-hidden="true"></span>
+
+    <a class="nav__logo" href="/" aria-label="HighBuilds, inicio">
+      <Logo size={28} tone="dark" />
+    </a>
+
+    <nav class="nav__links" aria-label="Principal">
+      <ul role="list">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="nav__cta">
+      <Button href={cta.team.href} tone="dark">{cta.team.label}</Button>
+    </div>
+
+    <button
+      class="nav__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="nav-panel"
+      data-nav-toggle
+    >
+      <span class="visually-hidden" data-nav-toggle-label>Abrir menú</span>
+      <span class="nav__toggle-icon" aria-hidden="true"></span>
+    </button>
+
+    <div class="nav__panel" id="nav-panel" data-nav-panel hidden>
+      <nav aria-label="Principal (móvil)">
+        <ul role="list">
+          {
+            navLinks.map((link) => (
+              <li>
+                <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <Button href={cta.team.href} tone="dark" size="lg">{cta.team.label}</Button>
+    </div>
+  </div>
 </header>
+
+<script>
+  import { motionQuery } from '../hero/motion-query';
+
+  // Scroll distance (px) over which the tab becomes a pill.
+  const MORPH_DISTANCE = 140;
+
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+
+  if (nav) {
+    const reduce = window.matchMedia(motionQuery('(prefers-reduced-motion: reduce)'));
+
+    // Tab -> pill, only on pages that start as a tab (the home page).
+    if (nav.dataset.start === 'tab') {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const y = Math.max(0, window.scrollY);
+        // Reduced motion: switch states without interpolating.
+        const p = reduce.matches ? (y > 4 ? 1 : 0) : Math.min(1, y / MORPH_DISTANCE);
+        nav.style.setProperty('--p', p.toFixed(4));
+        nav.dataset.navState = p < 0.5 ? 'tab' : 'pill';
+      };
+      const request = () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      };
+      window.addEventListener('scroll', request, { passive: true });
+      window.addEventListener('resize', request);
+      reduce.addEventListener('change', request);
+      update();
+    }
+
+    // Mobile menu.
+    const toggle = nav.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+    const label = nav.querySelector<HTMLElement>('[data-nav-toggle-label]');
+    const panel = nav.querySelector<HTMLElement>('[data-nav-panel]');
+
+    if (toggle && panel && label) {
+      const setOpen = (open: boolean) => {
+        toggle.setAttribute('aria-expanded', String(open));
+        label.textContent = open ? 'Cerrar menú' : 'Abrir menú';
+        panel.hidden = !open;
+        nav.classList.toggle('is-open', open);
+      };
+
+      toggle.addEventListener('click', () => {
+        setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+      });
+
+      panel.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('a')) setOpen(false);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !panel.hidden) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!panel.hidden && !nav.contains(event.target as Node)) setOpen(false);
+      });
+
+      window.matchMedia('(min-width: 721px)').addEventListener('change', (event) => {
+        if (event.matches) setOpen(false);
+      });
+    }
+  }
+</script>
 
 <style>
   .nav {
+    /* --p: 0 = tab hanging from the hero frame, 1 = floating pill. */
+    --q: calc(1 - var(--p));
+    --bar-h: 56px;
+    --pill-top: 16px;
+    --flare: calc(var(--q) * 20px);
+
     position: fixed;
-    top: 1rem;
-    left: 50%;
+    inset: 0 0 auto;
     z-index: 100;
-    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .nav__bar {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--space-l);
-    padding: 0.5rem 0.5rem 0.5rem 1rem;
-    border-radius: var(--radius-pill);
-    background: var(--white);
-    box-shadow: var(--shadow-m);
+    gap: clamp(1rem, 2vw, 2rem);
+    height: calc(var(--bar-h) + var(--q) * var(--frame));
+    margin-top: calc(var(--p) * var(--pill-top));
+    /* While it is a tab, the top --frame px merge with the hero frame. */
+    padding: calc(var(--q) * var(--frame)) 6px 0 20px;
+    border-radius: calc(var(--p) * var(--bar-h) / 2) calc(var(--p) * var(--bar-h) / 2) calc(var(--bar-h) / 2)
+      calc(var(--bar-h) / 2);
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow:
+      0 0 0 1px rgb(228 228 228 / calc(var(--p) * 0.12)),
+      0 12px 32px rgb(31 31 30 / calc(var(--p) * 0.22));
+    pointer-events: auto;
   }
-  ul {
-    display: flex;
-    gap: var(--space-m);
+
+  /* Concave corners where the tab meets the frame. They shrink to 0 as it detaches. */
+  .nav__flare {
+    position: absolute;
+    top: calc(var(--q) * var(--frame));
+    width: var(--flare);
+    height: var(--flare);
+    pointer-events: none;
   }
-  ul a {
+
+  .nav__flare--l {
+    right: 100%;
+    background: radial-gradient(
+      circle at 0 100%,
+      transparent calc(var(--flare) - 0.5px),
+      var(--ink) var(--flare)
+    );
+  }
+
+  .nav__flare--r {
+    left: 100%;
+    background: radial-gradient(
+      circle at 100% 100%,
+      transparent calc(var(--flare) - 0.5px),
+      var(--ink) var(--flare)
+    );
+  }
+
+  /* The bar is ink: keep the focus ring visible on it. */
+  .nav :global(:focus-visible) {
+    outline-color: var(--lavender);
+  }
+
+  .nav__logo {
+    display: inline-flex;
+    flex: none;
     text-decoration: none;
+    border-radius: var(--radius-s);
   }
-  @media (max-width: 720px) {
-    nav {
+
+  .nav__links ul {
+    display: flex;
+    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+  }
+
+  .nav__links a,
+  .nav__panel nav a {
+    color: var(--paper-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .nav__links a {
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .nav__links a:hover,
+  .nav__panel nav a:hover,
+  .nav__links a[aria-current='page'],
+  .nav__panel nav a[aria-current='page'] {
+    color: var(--paper);
+  }
+
+  .nav__cta {
+    display: flex;
+    flex: none;
+  }
+
+  /* Mobile toggle */
+  .nav__toggle {
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--paper);
+  }
+
+  .nav__toggle-icon,
+  .nav__toggle-icon::before,
+  .nav__toggle-icon::after {
+    display: block;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      background-color var(--duration-fast);
+  }
+
+  .nav__toggle-icon {
+    position: relative;
+  }
+
+  .nav__toggle-icon::before,
+  .nav__toggle-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .nav__toggle-icon::before {
+    transform: translateY(-6px);
+  }
+
+  .nav__toggle-icon::after {
+    transform: translateY(6px);
+  }
+
+  .nav.is-open .nav__toggle-icon {
+    background: transparent;
+  }
+
+  .nav.is-open .nav__toggle-icon::before {
+    transform: rotate(45deg);
+  }
+
+  .nav.is-open .nav__toggle-icon::after {
+    transform: rotate(-45deg);
+  }
+
+  /* Mobile panel, under the bar */
+  .nav__panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-xs) var(--space-xs) var(--space-s);
+    border-radius: var(--radius-l);
+    background: var(--ink);
+    box-shadow:
+      0 0 0 1px var(--line-dark),
+      var(--shadow-m);
+  }
+
+  .nav__panel[hidden] {
+    display: none;
+  }
+
+  .nav__panel nav a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding-inline: var(--space-s);
+    border-radius: var(--radius-m);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+
+  .nav__panel nav a:hover {
+    background: var(--ink-soft);
+  }
+
+  /* Tighter desktop range so the six links and the button still fit. */
+  @media (max-width: 1080px) and (min-width: 721px) {
+    .nav__bar {
+      gap: 0.875rem;
+      padding-left: 16px;
+    }
+    .nav__links ul {
+      gap: 0.75rem;
+    }
+    .nav__links a {
+      font-size: 0.875rem;
+    }
+    .nav__logo :global(.wordmark) {
       display: none;
+    }
+    .nav__cta :global(.btn) {
+      padding-inline: 1rem;
+      font-size: 0.9375rem;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .nav__bar {
+      width: calc(100% - 2 * (var(--frame) + 28px));
+      padding-left: 16px;
+    }
+    .nav__links,
+    .nav__cta {
+      display: none;
+    }
+    .nav__toggle {
+      display: grid;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav__toggle-icon,
+    .nav__toggle-icon::before,
+    .nav__toggle-icon::after,
+    .nav__links a,
+    .nav__panel nav a {
+      transition: none;
     }
   }
 </style>
