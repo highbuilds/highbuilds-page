@@ -1,0 +1,26 @@
+---
+// /faq: the questions section of highbuilds.com's home, as a page.
+import LegacyLayout from '../layouts/LegacyLayout.astro';
+import FaqAccordion from '../components/legacy/FaqAccordion.astro';
+import html from '../content/legacy/faq.html?raw';
+import '../styles/legacy/faq.css';
+---
+
+<LegacyLayout
+  title="Preguntas frecuentes · HighBuilds"
+  description="Lo que siempre nos preguntan sobre sitios web, anuncios con IA, chatbots, automatización, precios y tiempos."
+  html={html}
+  pageClass="faq-page"
+>
+  <FaqAccordion />
+</LegacyLayout>
+
+<style is:global>
+  /* On highbuilds.com the FAQ slid over the Blog; here it is the page. */
+  .faq-page .faq-section {
+    position: static;
+    box-shadow: none;
+    padding-top: calc(clamp(80px, 12vh, 140px) + var(--nav-height));
+    min-height: 100vh;
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+// /blog/<slug>: the articles from highbuilds.com, one HTML body each.
+import LegacyLayout from '../../layouts/LegacyLayout.astro';
+import BlogProgress from '../../components/legacy/BlogProgress.astro';
+import { blogPosts } from '../../data/legacy-pages';
+import '../../styles/legacy/blog.css';
+import '../../styles/legacy/blog-page.css';
+
+const bodies = import.meta.glob<string>('../../content/legacy/blog/*.html', { query: '?raw', import: 'default', eager: true });
+
+export function getStaticPaths() {
+  return blogPosts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const html = bodies[`../../content/legacy/blog/${post.slug}.html`];
+---
+
+<LegacyLayout title={post.title} description={post.description} jsonld={post.jsonld} html={html} pageClass="theme-cream blog-page">
+  <BlogProgress />
+</LegacyLayout>

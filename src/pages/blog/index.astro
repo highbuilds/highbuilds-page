@@ -1,0 +1,12 @@
+---
+// /blog: the article index from highbuilds.com.
+import LegacyLayout from '../../layouts/LegacyLayout.astro';
+import { legacyPages } from '../../data/legacy-pages';
+import html from '../../content/legacy/blog-index.html?raw';
+import '../../styles/legacy/blog.css';
+import '../../styles/legacy/blog-page.css';
+
+const meta = legacyPages.blogIndex;
+---
+
+<LegacyLayout title={meta.title} description={meta.description} jsonld={meta.jsonld} html={html} pageClass="theme-cream blog-page" />

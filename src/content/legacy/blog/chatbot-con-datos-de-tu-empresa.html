@@ -1,0 +1,124 @@
+<div class="pblur pblur-top" aria-hidden="true"></div><div class="pblur pblur-bottom" aria-hidden="true"></div>
+<div class="sp-rail" id="spRail" aria-hidden="true">
+  <div class="sp-ticks is-track"></div>
+  <div class="sp-ticks is-fill"></div>
+  <div class="sp-mark"><span>0</span></div>
+</div>
+
+  <header class="post-head">
+    <div class="post-col">
+      <a class="post-back" href="/blog/" data-reveal>← Todos los artículos</a>
+      <div><span class="eyebrow" data-reveal style="--d:60ms">Chatbots e IA</span></div>
+      <h1 class="h-section post-title" data-reveal style="--d:120ms">Cómo conectar un chatbot a la información de tu empresa sin que <span class="it">invente</span> respuestas</h1>
+      <p class="post-lead" data-reveal style="--d:180ms">Un modelo de lenguaje sabe mucho del mundo y nada de tu negocio. Si no le das tus datos, rellena los huecos con algo que suena bien. El trabajo de fondo de un buen chatbot no está en el modelo: está en la información que le conectas.</p>
+      <div class="bl-meta" data-reveal style="--d:240ms">
+        <img src="/media/team/angel.webp" alt="" width="34" height="34" decoding="async">
+        <span class="bl-who">
+          <span class="bl-author">Ángel Ortiz</span>
+          <span class="bl-when"><time datetime="2026-10-03">3 oct 2026</time> <span class="bl-dot">·</span> 7 min de lectura</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-cover bl-11" data-reveal style="--d:300ms">
+    <div class="bl-cover" role="img" aria-label="Portada abstracta en tonos índigo y verde lima"></div>
+  </div>
+
+  <article class="post-body" id="post">
+    <div class="post-col">
+      <p>Un cliente pregunta si tienes la referencia en talla M, cuánto cuesta el envío a Medellín o si atiendes el festivo. Un chatbot genérico responde con total seguridad y, a veces, con un dato que no existe. En IA a eso se le llama alucinación. Desde los datos lo vemos de otra forma: es un problema de fuentes, y se resuelve antes de escribir la primera instrucción.</p>
+
+      <div class="post-summary">
+        <span class="eyebrow">En resumen</span>
+        <ul>
+          <li>Los modelos de IA no conocen tu negocio y, cuando les falta información, inventan con seguridad.</li>
+          <li>La solución es darles tus datos en el momento de responder: instrucciones fijas para lo poco y estable, RAG para documentos y consultas en vivo para precios, inventario o agenda.</li>
+          <li>La calidad del chatbot depende de la calidad de tu información: ordénala, nombra un responsable y pruébalo con preguntas reales antes de lanzarlo.</li>
+        </ul>
+      </div>
+
+      <h2>Por qué un chatbot <span class="it">inventa</span></h2>
+      <p>Un modelo de lenguaje genera texto prediciendo la continuación más probable. No consulta una base de datos ni sabe cuándo no sabe: si le preguntas el horario de tu local y nunca lo vio, producirá un horario plausible. Además, su conocimiento se congela en la fecha en que lo entrenaron, así que tampoco conoce tu lista de precios de este mes.</p>
+      <p>Por eso "conéctalo a ChatGPT y listo" funciona en la demostración y falla con el primer cliente real.</p>
+
+      <h2>Tres formas de darle tus <span class="it">datos</span></h2>
+      <div class="post-table is-wrap">
+        <table>
+          <thead><tr><th></th><th>Instrucciones fijas</th><th>RAG (documentos)</th><th>Consulta en vivo</th></tr></thead>
+          <tbody>
+            <tr><td>Qué es</td><td>La información va escrita en las instrucciones del asistente</td><td>El sistema busca en tus documentos los fragmentos relevantes y se los pasa al modelo en cada pregunta</td><td>El asistente consulta tu sistema (inventario, agenda, pedidos) en el momento</td></tr>
+            <tr><td>Sirve para</td><td>Servicios, horarios y políticas: poco texto que cambia poco</td><td>Manuales, catálogos, condiciones, preguntas frecuentes: mucho texto</td><td>Precios, existencias, disponibilidad, estado de un pedido</td></tr>
+            <tr><td>Se actualiza</td><td>Editando las instrucciones</td><td>Volviendo a indexar el documento</td><td>Sola: lee el dato del momento</td></tr>
+            <tr><td>Riesgo principal</td><td>Quedarse desactualizada si nadie la edita</td><td>Traer el fragmento equivocado</td><td>Permisos: qué puede leer y qué no</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Kaleina, la asistente de este sitio, usa la primera: todo lo que sabe de HighBuilds cabe en unas instrucciones que escribimos y revisamos, con la orden explícita de no inventar precios, clientes ni plazos y de pasar la conversación al equipo cuando no sabe algo. Para un sitio de servicios es suficiente. Para un catálogo de dos mil referencias, no. Muchos asistentes reales mezclan las tres.</p>
+
+      <h2>Cómo funciona RAG, sin <span class="it">jerga</span></h2>
+      <p>RAG viene del inglés retrieval-augmented generation, generación aumentada con recuperación. Es una técnica que describieron investigadores de Facebook AI en 2020 y hoy es la forma más común de conectar un modelo a documentos propios. Funciona en cuatro pasos:</p>
+      <ol>
+        <li><b>Divides tus documentos en fragmentos:</b> párrafos, secciones de un manual, filas de un catálogo.</li>
+        <li><b>Conviertes cada fragmento en un embedding,</b> una lista de números que representa su significado, y lo guardas en una base de datos vectorial.</li>
+        <li><b>Cuando llega una pregunta,</b> la conviertes de la misma forma y buscas los fragmentos con el significado más parecido.</li>
+        <li><b>Le pasas al modelo la pregunta junto con esos fragmentos</b> y la instrucción de responder solo con ellos y decir de dónde sale la respuesta.</li>
+      </ol>
+      <p>Lo que decide si funciona no es el modelo, son los pasos 1 y 3: cómo cortas y cómo buscas. Un manual cortado a la mitad de una tabla devuelve medias respuestas. Y la búsqueda por significado no es buena con códigos exactos: para que una referencia como "MX-204" aparezca, conviene combinarla con una búsqueda por palabras clave.</p>
+
+      <h2>Prepara tu información <span class="it">antes</span> que el bot</h2>
+      <ol>
+        <li><b>Una sola fuente de verdad por tema.</b> Si el precio está en el PDF del año pasado, en el Excel de ventas y en la cabeza del vendedor, el bot va a elegir uno, y quizá no el correcto.</li>
+        <li><b>Quita lo vencido.</b> Promociones pasadas, políticas viejas, productos descontinuados: si está en la base, el bot lo puede citar.</li>
+        <li><b>Escribe para que se entienda fuera de contexto.</b> "Ver la tabla anterior" no le sirve a un fragmento suelto.</li>
+        <li><b>Lo que cambia, en vivo.</b> Precios, existencias y agenda se consultan al sistema, no se copian a un documento que envejece.</li>
+        <li><b>Un responsable.</b> Alguien del equipo actualiza la información y revisa las conversaciones cada semana.</li>
+      </ol>
+      <blockquote>Un chatbot no ordena la información de un negocio: la repite, más rápido y a más gente.</blockquote>
+
+      <h2>Barandas para que no <span class="it">improvise</span></h2>
+      <ul>
+        <li>Instrucción de responder solo con la información entregada y decir "no lo sé" cuando no esté.</li>
+        <li>Pasar a una persona cuando la pregunta toca dinero, reclamos o algo que no está en la base.</li>
+        <li>Permisos mínimos: si el asistente consulta pedidos, que solo vea los del cliente que pregunta, verificado.</li>
+        <li>Registrar las preguntas que quedaron sin respuesta: son la lista de lo que falta documentar.</li>
+      </ul>
+
+      <h2>Pruébalo antes de <span class="it">lanzarlo</span></h2>
+      <p>Arma un set de 30 a 50 preguntas reales, sacadas de tu WhatsApp y tu correo, con la respuesta correcta al lado. Incluye preguntas que el bot no debe responder. Córrelo cada vez que cambies documentos, instrucciones o modelo y revisa tres cosas: si respondió bien, si se apoyó en la fuente correcta y si dijo "no lo sé" cuando tocaba.</p>
+      <div class="post-calc">
+        <span class="eyebrow">Ejemplo ilustrativo</span>
+        <p>Un set de <b>40 preguntas</b>: 31 respuestas correctas, 5 "no lo sé" correctos (eran preguntas que no debía responder) y <b>4 errores</b>.</p>
+        <p>Al revisar los 4 errores, todos salen de dos documentos con precios del año anterior. Se corrigen los documentos, se vuelve a indexar y se corre el set otra vez.</p>
+        <p class="big">36 de 40 bien a la primera, y los errores eran datos, no IA</p>
+      </div>
+      <p class="post-note">Las cifras son hipotéticas. El punto es el método: sin un set de pruebas no hay forma de saber si un cambio mejoró o empeoró el asistente.</p>
+
+      <h2>Datos personales y <span class="it">seguridad</span></h2>
+      <ul>
+        <li>Las conversaciones con clientes contienen datos personales. En Colombia aplica la Ley 1581 de 2012: necesitas autorización y una política de tratamiento.</li>
+        <li>Revisa en los términos del proveedor del modelo dónde se procesan los datos y si se usan para entrenar.</li>
+        <li>No metas en la base documentos que no quieres que lleguen a un cliente. Si el bot puede leerlos, alguien puede lograr con una pregunta bien armada que los repita.</li>
+      </ul>
+
+      <h2>Cómo lo hacemos en <span class="it">HighBuilds</span></h2>
+      <p>Antes de elegir el modelo revisamos tus fuentes: qué información existe, dónde vive y quién la actualiza. Con eso decidimos la arquitectura (instrucciones, RAG, consultas en vivo o una mezcla), armamos el set de pruebas con tus preguntas reales y conectamos el asistente a tu web, a WhatsApp o a una línea telefónica. Si quieres ver cómo se siente del lado del cliente, lee <a href="/blog/automatizar-whatsapp-business/">cómo automatizar WhatsApp sin que suene a robot</a>.</p>
+
+      <h2>Preguntas <span class="it">frecuentes</span></h2>
+      <h3>¿Puedo entrenar un chatbot con mis documentos?</h3>
+      <p>En la mayoría de casos no hace falta entrenar el modelo: es más barato y fácil de mantener darle los documentos en el momento de responder con RAG. Ajustar un modelo sirve para cambiar su estilo o enseñarle un formato, no para que memorice datos que cambian.</p>
+      <h3>¿Con RAG el chatbot deja de equivocarse?</h3>
+      <p>Se equivoca mucho menos, pero no es infalible: puede traer el fragmento equivocado o malinterpretarlo. Por eso se prueba con preguntas reales, se le pide apoyarse en la fuente y se pasa a una persona en lo delicado.</p>
+      <h3>¿Qué pasa cuando cambian mis precios?</h3>
+      <p>Si los precios se consultan en vivo a tu sistema, el chatbot los ve al instante. Si están en documentos, hay que actualizar el documento y volver a indexarlo, algo que también se puede automatizar.</p>
+
+      <div class="post-cta">
+        <h2>¿Tu información está lista para un <span class="it">chatbot</span>?</h2>
+        <p>Revisamos tus fuentes y te decimos qué necesita tu asistente antes de construir nada.</p>
+        <a class="btn btn-primary" href="https://wa.me/573508475497?text=Hola%2C%20quiero%20un%20chatbot%20conectado%20a%20la%20informaci%C3%B3n%20de%20mi%20empresa" target="_blank" rel="noopener">
+          <span>Hablar por WhatsApp</span>
+          <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </article>

@@ -1,0 +1,93 @@
+<div class="pblur pblur-top" aria-hidden="true"></div><div class="pblur pblur-bottom" aria-hidden="true"></div>
+<div class="sp-rail" id="spRail" aria-hidden="true">
+  <div class="sp-ticks is-track"></div>
+  <div class="sp-ticks is-fill"></div>
+  <div class="sp-mark"><span>0</span></div>
+</div>
+
+  <header class="post-head">
+    <div class="post-col">
+      <a class="post-back" href="/blog/" data-reveal>← Todos los artículos</a>
+      <div><span class="eyebrow" data-reveal style="--d:60ms">Velocidad web</span></div>
+      <h1 class="h-section post-title" data-reveal style="--d:120ms">Tu sitio carga en 5 segundos: cuánto te está <span class="it">costando</span> en ventas</h1>
+      <p class="post-lead" data-reveal style="--d:180ms">Nadie se queja de un sitio lento. Simplemente se va — y le escribe a tu competencia. Esto es lo que dicen los datos, cómo medir tu sitio hoy y qué suele estar frenándolo.</p>
+      <div class="bl-meta" data-reveal style="--d:240ms">
+        <img src="/media/team/kevin.webp" alt="" width="34" height="34" decoding="async">
+        <span class="bl-who">
+          <span class="bl-author">Kevin Rodríguez</span>
+          <span class="bl-when"><time datetime="2026-09-10">10 sep 2026</time> <span class="bl-dot">·</span> 4 min de lectura</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-cover bl-1" data-reveal style="--d:300ms">
+    <div class="bl-cover" role="img" aria-label="Portada abstracta en tonos cobre"></div>
+  </div>
+
+  <article class="post-body" id="post">
+    <div class="post-col">
+      <p>Piensa en la última vez que abriste un enlace desde Instagram o Google en el celular y la página se quedó en blanco. ¿Esperaste? Probablemente no. Tus clientes tampoco.</p>
+      <p>La velocidad no es un detalle técnico que se arregla "después". Es la primera impresión de tu negocio, y ocurre antes de que alguien vea tu logo, tus fotos o tus precios.</p>
+
+      <h2>Lo que dicen los <span class="it">datos</span></h2>
+      <p>Google lleva años midiendo cómo se comportan las personas frente a páginas lentas en móvil. Dos cifras resumen el problema:</p>
+      <ul>
+        <li>Cuando el tiempo de carga pasa de <b>1 a 3 segundos</b>, la probabilidad de que el visitante se vaya sin hacer nada aumenta un <b>32%</b>. Si pasa de <b>1 a 5 segundos</b>, aumenta un <b>90%</b>.</li>
+        <li>En el estudio <i>Milliseconds Make Millions</i> (Google y Deloitte, 2020), mejorar la velocidad móvil apenas <b>0,1 segundos</b> se asoció con un <b>8,4% más de conversiones</b> en tiendas online.</li>
+      </ul>
+      <blockquote>Un segundo no se siente como mucho. Hasta que lo multiplicas por cada visita del mes.</blockquote>
+
+      <h2>¿Qué cuenta como "<span class="it">rápido</span>"?</h2>
+      <p>Google resume la experiencia de carga en tres métricas llamadas <i>Core Web Vitals</i>. Son las mismas que usa como señal para posicionar tu sitio en búsquedas:</p>
+      <div class="post-table">
+        <table>
+          <thead><tr><th>Métrica</th><th>Qué mide</th><th>Bueno</th></tr></thead>
+          <tbody>
+            <tr><td>LCP</td><td>Cuánto tarda en aparecer el contenido principal (la foto o el titular grande).</td><td>≤ 2,5 s</td></tr>
+            <tr><td>INP</td><td>Qué tan rápido responde la página cuando tocas un botón o un menú.</td><td>≤ 200 ms</td></tr>
+            <tr><td>CLS</td><td>Cuánto "salta" el contenido mientras carga.</td><td>≤ 0,1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Haz la <span class="it">cuenta</span> con tu negocio</h2>
+      <p>No necesitas un analista para estimar el impacto. Toma tus visitas mensuales, tu tasa de contacto y el valor de un cliente:</p>
+      <div class="post-calc">
+        <span class="eyebrow">Ejemplo ilustrativo</span>
+        <p>Un consultorio recibe <b>2.000 visitas</b> al mes. Hoy el <b>2%</b> escribe por WhatsApp (40 consultas) y cada paciente nuevo vale <b>$250.000</b>.</p>
+        <p>Si un sitio más rápido evita que se vaya aunque sea una parte de la gente que hoy rebota, y la tasa sube a <b>2,5%</b>, son 10 consultas más al mes. Cerrando 3 de cada 10:</p>
+        <p class="big">+$750.000 al mes</p>
+      </div>
+      <p class="post-note">Los números del ejemplo son hipotéticos para mostrar el cálculo; reemplázalos por los tuyos.</p>
+
+      <h2>Los 5 culpables <span class="it">habituales</span></h2>
+      <ol>
+        <li><b>Imágenes pesadas.</b> Fotos de 4 MB subidas tal cual salen de la cámara. Convertirlas a WebP o AVIF y servirlas al tamaño real de pantalla suele ser la mejora más grande.</li>
+        <li><b>Plantillas y constructores sobrecargados.</b> Cargan código para funciones que tu página ni usa: sliders, animaciones, librerías enteras.</li>
+        <li><b>Scripts de terceros.</b> Chats, píxeles, mapas y widgets. Cada uno suma peticiones y bloquea el navegador.</li>
+        <li><b>Fuentes mal cargadas.</b> Varias familias y pesos, sin precarga, que dejan el texto invisible unos segundos.</li>
+        <li><b>Hosting lejano o sin CDN.</b> Si el servidor está al otro lado del continente, cada visita empieza con desventaja.</li>
+      </ol>
+
+      <h2>Mídelo <span class="it">hoy</span>, en 2 minutos</h2>
+      <ol>
+        <li>Abre <a href="https://pagespeed.web.dev/" target="_blank" rel="noopener">PageSpeed Insights</a> y pega la dirección de tu sitio.</li>
+        <li>Mira primero la pestaña <b>Móvil</b>: es donde está la mayoría de tus visitas.</li>
+        <li>Si aparece la sección "Descubre lo que experimentan tus usuarios reales", esos datos valen más que el puntaje de 0 a 100: son mediciones de visitas reales.</li>
+        <li>Abre tu sitio en tu celular con datos móviles, no con el wifi de la oficina. Cuenta los segundos hasta que puedas leer y tocar algo.</li>
+      </ol>
+
+      <h2>Cómo lo <span class="it">resolvemos</span> nosotros</h2>
+      <p>En HighBuilds construimos sitios a medida, sin plantillas pesadas: HTML y CSS ligeros, imágenes optimizadas y publicación en una red global (CDN) para que carguen rápido desde cualquier ciudad. La velocidad no es un extra que se cobra aparte; es parte de cómo entregamos.</p>
+
+      <div class="post-cta">
+        <h2>¿Quieres saber qué tan rápido carga <span class="it">tu</span> sitio?</h2>
+        <p>Envíanos el enlace y te respondemos con un diagnóstico corto: qué lo está frenando y qué haríamos primero.</p>
+        <a class="btn btn-primary" href="https://wa.me/573508475497?text=Hola%2C%20quiero%20un%20diagn%C3%B3stico%20de%20velocidad%20de%20mi%20sitio" target="_blank" rel="noopener">
+          <span>Pedir diagnóstico por WhatsApp</span>
+          <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </article>

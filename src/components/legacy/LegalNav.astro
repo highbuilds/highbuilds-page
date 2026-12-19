@@ -1,0 +1,68 @@
+---
+// highbuilds.com's legal-nav.js, for /terminos y /datos-personales.
+---
+
+<script>
+  /* ============================================
+     Legal side index (skiper60)
+     The active section is the last one whose top has passed 30% of the
+     screen (the last one at the very bottom of the page). The marker moves
+     to its link; the index scrolls itself when it is taller than the screen.
+     ============================================ */
+  const lgToc = document.getElementById('lgToc');
+  if(lgToc){
+    const lgLinks = [...lgToc.querySelectorAll('a[href^="#"]')];
+    const lgSections = lgLinks.map(a => document.getElementById(a.hash.slice(1)));
+    const lgInd = lgToc.querySelector('.lg-ind');
+    const lgReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let lgActive = -1;
+    let lgTicking = false;
+
+    function lgSet(i){
+      const a = lgLinks[i];
+      lgInd.style.setProperty('--lg-y', a.offsetTop + 'px');
+      lgInd.style.setProperty('--lg-h', a.offsetHeight + 'px');
+      if(i === lgActive) return;
+      lgActive = i;
+      lgLinks.forEach((l, n) => {
+        l.classList.toggle('is-active', n === i);
+        if(n === i) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+      });
+      // keep the active link inside a scrollable index
+      const top = a.offsetTop, bottom = top + a.offsetHeight;
+      if(top < lgToc.scrollTop + 20) lgToc.scrollTop = top - 20;
+      else if(bottom > lgToc.scrollTop + lgToc.clientHeight - 20) lgToc.scrollTop = bottom - lgToc.clientHeight + 20;
+    }
+
+    function lgUpdate(){
+      lgTicking = false;
+      const line = window.innerHeight * 0.3;
+      let idx = 0;
+      lgSections.forEach((s, i) => { if(s && s.getBoundingClientRect().top <= line) idx = i; });
+      const doc = document.documentElement;
+      if(window.scrollY + window.innerHeight >= doc.scrollHeight - 4) idx = lgSections.length - 1;
+      lgSet(idx);
+    }
+    const lgQueue = () => {
+      if(lgTicking) return;
+      lgTicking = true;
+      requestAnimationFrame(lgUpdate);
+    };
+
+    lgLinks.forEach((a, i) => {
+      a.addEventListener('click', (e) => {
+        const target = lgSections[i];
+        if(!target) return;
+        e.preventDefault();
+        const y = target.getBoundingClientRect().top + window.scrollY - 100;
+        window.scrollTo({ top: y, behavior: lgReduce.matches ? 'auto' : 'smooth' });
+        history.replaceState(null, '', a.hash);
+      });
+    });
+
+    window.addEventListener('scroll', lgQueue, { passive: true });
+    window.addEventListener('resize', lgQueue);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(lgQueue);
+    lgUpdate();
+  }
+</script>

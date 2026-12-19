@@ -1,0 +1,375 @@
+  /* ============================================
+     Blog pages (/blog/ index + articles)
+     Standalone pages that reuse base/section/blog/footer CSS. Cream theme
+     for reading. Two scroll effects adapted from Skiper UI:
+     - progressive blur (skiper41): fixed top/bottom veils that blur and fade
+       the text as it enters/leaves the viewport.
+     - scroll progress rail (skiper95): tick ruler on the left whose filled
+       part is revealed with clip-path, plus a moving marker with the %.
+     ============================================ */
+  html{ background: #ECE7DC; }
+  .blog-page{
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100vh;
+  }
+  .blog-page .h-display .it,
+  .blog-page .h-section .it{ color: #5f4dbd; }
+
+  /* ---- Progressive blur (skiper41) ---- */
+  .pblur{
+    position: fixed; left: 0; right: 0; z-index: 50;
+    pointer-events: none; user-select: none;
+    height: var(--pb-h, 150px);
+    -webkit-backdrop-filter: blur(var(--pb-blur, 4px));
+    backdrop-filter: blur(var(--pb-blur, 4px));
+  }
+  .pblur-top{
+    top: 0;
+    --pb-h: 130px;
+    background: linear-gradient(to top, transparent, var(--bg));
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent);
+  }
+  .pblur-bottom{
+    bottom: 0;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    -webkit-mask-image: linear-gradient(to top, #000 50%, transparent);
+    mask-image: linear-gradient(to top, #000 50%, transparent);
+  }
+  @media (max-width: 640px){
+    .pblur-top{ --pb-h: 96px; }
+    .pblur-bottom{ --pb-h: 100px; }
+  }
+
+  /* ---- Index ---- */
+  .bp-hero{
+    padding: clamp(140px, 22vh, 220px) 0 clamp(48px, 7vh, 80px);
+    text-align: center;
+  }
+  .bp-hero .eyebrow::before{ display: none; }
+  .bp-hero .eyebrow{ letter-spacing: .32em; }
+  .bp-hero .h-display{ margin: 20px auto 0; max-width: 16ch; }
+  .bp-hero .lead{
+    font-size: clamp(16px, 1.2vw, 18px);
+    color: var(--mute); line-height: 1.6;
+    max-width: 46ch; margin: 24px auto 0;
+  }
+  /* blog.css hides the 3rd card on tablets (home layout); show all here */
+  .bp-list .bl-card:last-child{ display: flex; }
+  .bl-card.is-soon{ opacity: .72; }
+  .bl-card.is-soon:hover{ transform: none; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 18px 40px -30px rgba(31,31,30,.45); }
+  .bl-card.is-soon .bl-cover::before{ filter: grayscale(.5); }
+  .bl-soon{
+    position: absolute; top: 16px; right: 18px; z-index: 2;
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500;
+    color: #fff; background: rgba(0,0,0,.28);
+    padding: 6px 10px; border-radius: 999px;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+
+  /* ---- Article ---- */
+  .post-head{
+    padding: clamp(130px, 20vh, 200px) 0 0;
+  }
+  .post-col{
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 var(--pad-x);
+  }
+  .post-back{
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13.5px; color: var(--mute);
+    transition: color .2s ease;
+  }
+  .post-back:hover{ color: var(--fg); }
+  .post-head .eyebrow{ margin-top: 36px; }
+  .post-title{
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.02;
+    margin: 18px 0 0;
+    text-wrap: balance;
+  }
+  .post-lead{
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.55;
+    color: var(--mute);
+    margin: 24px 0 0;
+  }
+  .post-head .bl-meta{ margin-top: 28px; }
+  .post-cover{
+    max-width: 1040px;
+    margin: clamp(40px, 6vh, 64px) auto 0;
+    padding: 0 var(--pad-x);
+  }
+  .post-cover .bl-cover{
+    aspect-ratio: 16 / 7;
+    border-radius: var(--r-xl);
+  }
+
+  .post-body{
+    padding: clamp(48px, 8vh, 80px) 0 clamp(80px, 12vh, 120px);
+    font-size: 18px;
+    line-height: 1.72;
+    color: #33332f;
+  }
+  .post-body p{ margin: 0 0 1.35em; }
+  .post-body h2{
+    font-size: clamp(26px, 2.4vw, 32px);
+    font-weight: 500; letter-spacing: -0.025em; line-height: 1.15;
+    color: var(--fg);
+    margin: 2.2em 0 .7em;
+  }
+  .post-body h2 .it{ font-family: var(--display); font-style: normal; font-weight: 400; color: #5f4dbd; }
+  .post-body ul, .post-body ol{ margin: 0 0 1.35em; padding-left: 1.2em; }
+  .post-body li{ margin: 0 0 .55em; }
+  .post-body li::marker{ color: #5f4dbd; }
+  .post-body b, .post-body strong{ color: var(--fg); }
+  .post-body a{ color: #5f4dbd; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .post-body blockquote{
+    margin: 2em 0;
+    padding: 0;
+    font-family: var(--display); font-style: normal;
+    font-size: clamp(28px, 3vw, 38px); line-height: 1.15;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .post-note{
+    font-size: 14px; line-height: 1.6; color: var(--mute);
+    border-left: 2px solid var(--line-strong);
+    padding-left: 16px;
+  }
+
+  /* thresholds table */
+  .post-table{
+    margin: 1.6em 0 2em;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: #F6F3EC;
+    overflow-x: auto;
+  }
+  .post-table table{ width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+  .post-table th, .post-table td{ text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .post-table tr:last-child td{ border-bottom: 0; }
+  .post-table th{ font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: var(--mute); }
+  .post-table td:first-child{ font-weight: 600; color: var(--fg); white-space: nowrap; }
+  .post-table td:last-child{ white-space: nowrap; }
+  /* comparison tables with prose in every column */
+  .post-table.is-wrap td:first-child,
+  .post-table.is-wrap td:last-child{ white-space: normal; }
+  .post-table.is-wrap table{ min-width: 560px; }
+  /* side-by-side lists (e.g. "automate / leave to a person"): no row header */
+  .post-table.is-cols td:first-child{ font-weight: 400; color: inherit; }
+  .post-table.is-cols td{ width: 50%; }
+
+  /* product card: 3D character + maker, price and fit (AI agents guide) */
+  .post-agent{
+    display: flex; align-items: center; gap: clamp(16px, 3vw, 28px);
+    margin: 1.4em 0 1.6em;
+    padding: 20px clamp(18px, 3vw, 28px);
+    border-radius: var(--r-lg);
+    background: #ECE6FE;
+  }
+  .post-agent img{
+    flex: none;
+    width: clamp(88px, 14vw, 128px); height: clamp(88px, 14vw, 128px);
+    object-fit: contain;
+    filter: drop-shadow(0 14px 16px rgba(31,31,30,.16));
+  }
+  .post-agent .eyebrow{ color: #5f4dbd; }
+  .post-body .post-agent p{ margin: .35em 0 0; font-size: 15px; line-height: 1.5; color: var(--mute); }
+  .post-body .post-agent .post-agent-price{
+    margin-top: .2em;
+    font-family: var(--display); font-size: clamp(24px, 2.4vw, 30px); line-height: 1.1;
+    color: var(--fg);
+  }
+  .post-body code{
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .86em;
+    padding: .1em .35em;
+    border-radius: 6px;
+    background: rgba(31,31,30,.07);
+  }
+
+  /* "In short" box under the intro: direct answer that search engines and
+     AI assistants can quote without reading the whole article */
+  .post-summary{
+    margin: 1.8em 0 2.2em;
+    padding: 22px 26px 8px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line-strong);
+    background: #F6F3EC;
+    font-size: 16.5px; line-height: 1.6;
+  }
+  .post-summary .eyebrow{ display: block; margin-bottom: 12px; }
+  .post-summary ul{ margin-bottom: 1em; }
+
+  .post-body h3{
+    font-size: clamp(19px, 1.6vw, 22px);
+    font-weight: 500; letter-spacing: -0.015em; line-height: 1.25;
+    color: var(--fg);
+    margin: 1.8em 0 .5em;
+  }
+  .post-calc ol{ margin: .8em 0 0; }
+  .post-calc li::marker{ color: #b89dff; }
+
+  /* worked example */
+  .post-calc{
+    margin: 1.6em 0 2em;
+    padding: 24px 26px;
+    border-radius: var(--r-lg);
+    background: var(--ink); color: var(--paper);
+    font-size: 16px; line-height: 1.6;
+  }
+  .post-calc .eyebrow{ color: #b8b3a6; }
+  .post-calc p{ margin: .8em 0 0; }
+  .post-calc b{ color: #fff; }
+  .post-calc .big{ font-family: var(--display); font-style: normal; font-size: 34px; line-height: 1.1; color: #b89dff; }
+
+  .post-cta{
+    margin-top: 3em;
+    padding: clamp(28px, 4vw, 40px);
+    border-radius: var(--r-xl);
+    border: 1px solid var(--line);
+    background: #F6F3EC;
+    text-align: center;
+  }
+  .post-cta h2{ margin-top: 0; }
+  .post-cta p{ color: var(--mute); max-width: 44ch; margin-left: auto; margin-right: auto; }
+  .post-cta .btn{ text-decoration: none; color: var(--paper); }
+  .post-cta .btn:hover{ color: var(--paper); }
+
+  /* ---- Newsletter (end of /blog/) ----
+     Dark card on the cream page: curved guide lines at the top (one in
+     violet), centered copy and an email field. Signup isn't live yet, so
+     the field and button are disabled and the button says so. */
+  .bp-list{ padding-bottom: clamp(60px, 9vh, 100px); }
+  .bp-news{ padding: 0 0 clamp(100px, 16vh, 180px); }
+  .bp-news-box{
+    position: relative; overflow: hidden; isolation: isolate;
+    padding: clamp(64px, 9vw, 110px) clamp(22px, 5vw, 64px) clamp(56px, 7vw, 90px);
+    border-radius: var(--r-xl);
+    background: radial-gradient(90% 70% at 50% 0%, #34322f 0%, #272624 60%, #22211f 100%);
+    color: var(--paper);
+    text-align: center;
+    box-shadow: 0 40px 80px -50px rgba(31,31,30,.7);
+  }
+  .bp-news-box::after{
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay; opacity: .35;
+  }
+  .bp-news-lines{
+    position: absolute; left: 0; top: 0; z-index: -1;
+    width: 100%; height: clamp(160px, 22vw, 260px);
+    fill: none; stroke: rgba(228,228,228,.16); stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+  .bp-news-lines path{ vector-effect: non-scaling-stroke; }
+  .bp-news-lines .is-accent{ stroke: url(#bpNewsAccent); stroke-width: 1.5; }
+  .bp-news-eye{
+    font-size: 12px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase;
+    color: #b39cff;
+  }
+  .bp-news-title{
+    margin: 22px auto 0; max-width: 17ch;
+    font-size: clamp(34px, 5vw, 64px); font-weight: 500;
+    letter-spacing: -0.03em; line-height: 1.05;
+    color: #F2F1EE; text-wrap: balance;
+  }
+  .bp-news-title .it{ font-family: var(--display); font-style: normal; font-weight: 400; color: #b39cff; }
+  .bp-news-lead{
+    margin: 24px auto 0; max-width: 48ch;
+    font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6;
+    color: rgba(228,228,228,.72);
+  }
+  .bp-news-form{
+    display: flex; justify-content: center; gap: 10px;
+    max-width: 560px; margin: 36px auto 0;
+  }
+  .bp-news-form input{
+    flex: 1; min-width: 0; height: 52px; padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(228,228,228,.12);
+    background: rgba(255,255,255,.04);
+    font: inherit; font-size: 14px; color: var(--paper);
+    cursor: not-allowed;
+  }
+  .bp-news-form input::placeholder{ color: rgba(228,228,228,.38); letter-spacing: .04em; }
+  .bp-news-btn{
+    flex: none; display: inline-flex; align-items: center; gap: 10px;
+    height: 52px; padding: 0 22px; border: 0; border-radius: 999px;
+    font: inherit; font-size: 14px; font-weight: 500;
+    color: rgba(242,241,238,.82);
+    background: rgba(138,107,255,.22);
+    box-shadow: inset 0 0 0 1px rgba(179,156,255,.35);
+    cursor: not-allowed;
+  }
+  .bp-news-dot{
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #e7c98c;
+    box-shadow: 0 0 0 0 rgba(231,201,140,.6);
+    animation: bp-news-pulse 1.8s ease-out infinite;
+  }
+  @keyframes bp-news-pulse{ 70%{ box-shadow: 0 0 0 7px rgba(231,201,140,0); } 100%{ box-shadow: 0 0 0 0 rgba(231,201,140,0); } }
+  .bp-news-note{ margin: 16px auto 0; max-width: 46ch; font-size: 13px; color: rgba(228,228,228,.48); }
+  @media (max-width: 560px){
+    .bp-news-form{ flex-direction: column; }
+    .bp-news-form input{ flex: none; }
+    .bp-news-btn{ justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bp-news-dot{ animation: none; }
+  }
+
+  /* above the bottom blur so the cream veil doesn't wash over the dark footer */
+  .blog-page .footer{
+    position: relative; z-index: 51;
+    --paper: #E4E4E4;
+    --mute: #8c8c84;
+    --line: rgba(228,228,228,0.10);
+  }
+
+  /* ---- Scroll progress rail (skiper95) ---- */
+  .sp-rail{
+    --sp-h: 192px;
+    position: fixed; z-index: 55;
+    left: clamp(20px, 3vw, 40px); top: 50%;
+    width: 16px; height: var(--sp-h);
+    transform: translateY(-50%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  .sp-rail.is-on{ opacity: 1; }
+  .sp-ticks{
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(to bottom, var(--fg) 0, var(--fg) 1px, transparent 1px, transparent 5px);
+  }
+  .sp-ticks.is-track{ opacity: .15; }
+  .sp-ticks.is-fill{ clip-path: inset(0 0 100% 0); }
+  .sp-mark{
+    position: absolute; left: 0; top: 0;
+    width: 32px; height: 1px;
+    background: var(--fg);
+    will-change: transform;
+  }
+  .sp-mark span{
+    position: absolute; right: -4px; top: 50%;
+    transform: translate(100%, -50%);
+    font-size: 14px; font-weight: 500; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  /* narrow screens: slimmer rail hugging the edge, no number */
+  @media (max-width: 900px){
+    .sp-rail{ --sp-h: 128px; left: 6px; width: 8px; }
+    .sp-mark{ width: 14px; }
+    .sp-mark span{ display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .sp-rail{ transition: none; }
+  }

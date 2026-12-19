@@ -13,7 +13,6 @@ interface Props {
 
 const { reveal = false } = Astro.props;
 
-const LIVE = 'https://highbuilds.com';
 
 const columns = [
   {
@@ -29,11 +28,11 @@ const columns = [
     title: 'Navegar',
     links: [
       { label: 'Nosotros', href: '/nosotros' },
-      { label: 'Equipo', href: `${LIVE}/#equipo` },
-      { label: 'Proyectos', href: `${LIVE}/proyectos/` },
-      { label: 'Blog', href: `${LIVE}/blog/` },
-      { label: 'Trabaja con nosotros', href: `${LIVE}/unetenos/` },
-      { label: 'FAQ', href: '/#preguntas' },
+      { label: 'Equipo', href: '/nosotros#equipo' },
+      { label: 'Proyectos', href: '/nosotros#proyectos-hb' },
+      { label: 'Blog', href: '/blog' },
+      { label: 'Trabaja con nosotros', href: '/unetenos' },
+      { label: 'FAQ', href: '/faq' },
     ],
   },
   {

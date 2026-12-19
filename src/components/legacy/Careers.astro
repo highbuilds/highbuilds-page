@@ -1,0 +1,275 @@
+---
+// highbuilds.com's careers.js, for /unetenos.
+---
+
+<script>
+  /* ============================================
+     Careers — open roles
+     One data table serves both /unetenos/ and /en/join-us/ (language comes
+     from <html lang>). Renders filter chips + grouped accordion rows; each
+     role opens with its own description, what we look for (one line of its
+     own + its area's shared list) and an "apply" mailto.
+     ============================================ */
+  const crList = document.getElementById('crList');
+  const crFilters = document.getElementById('crFilters');
+  if(crList && crFilters){
+    const crLang = document.documentElement.lang === 'en' ? 'en' : 'es';
+    const CR_EMAIL = 'equipo@highbuilds.com';
+
+    const CR_UI = {
+      es: { all: 'Todas', open: 'Postulación abierta', about: 'Sobre el rol', looking: 'Qué buscamos', apply: 'Postularme', roles: (n) => n + (n === 1 ? ' vacante' : ' vacantes'),
+            subject: (r) => 'Postulación: ' + r,
+            body: (r) => 'Hola equipo de HighBuilds,\n\nQuiero postularme al rol de ' + r + '.\n\nNombre:\nLinkedIn / portafolio:\nPor qué me interesa:\n\n(Adjunto mi CV)' },
+      en: { all: 'All', open: 'Open application', about: 'About the role', looking: 'What we look for', apply: 'Apply', roles: (n) => n + (n === 1 ? ' role' : ' roles'),
+            subject: (r) => 'Application: ' + r,
+            body: (r) => 'Hi HighBuilds team,\n\nI\'d like to apply for the ' + r + ' role.\n\nName:\nLinkedIn / portfolio:\nWhy I\'m interested:\n\n(My CV is attached)' },
+    }[crLang];
+
+    // Each role has its own "about" and one role-specific "look" line that
+    // goes before its area's shared "looking" list.
+    const CR_AREAS = [
+      { id: 'software', name: 'Software Engineering',
+        roles: [
+          { t: 'Applied AI Engineer',
+            about: { es: 'Llevas modelos de lenguaje a producción dentro de los productos de clientes: agentes que consultan sus datos, flujos que usan herramientas y evaluaciones que prueban que todo funciona antes de lanzarlo.',
+                     en: 'You take language models to production inside client products: agents that query their data, tool-using workflows and evals that prove it all works before launch.' },
+            look: { es: 'Has integrado APIs de modelos de lenguaje en un producto que usan personas reales.', en: 'You have integrated language model APIs into a product real people use.' } },
+          { t: 'Backend Engineer',
+            about: { es: 'Diseñas las APIs, bases de datos e integraciones que sostienen lo que entregamos: pagos, CRMs, WhatsApp y todo lo que tiene que seguir funcionando a las 3 a. m.',
+                     en: 'You design the APIs, databases and integrations behind what we ship: payments, CRMs, WhatsApp and everything that has to keep working at 3 a.m.' },
+            look: { es: 'Dominio de un lenguaje de servidor (Node, Python o Go) y de SQL.', en: 'Fluency in a server-side language (Node, Python or Go) and SQL.' } },
+          { t: 'Full Stack Developer',
+            about: { es: 'Tomas un proyecto de punta a punta: modelas los datos, construyes la API y la interfaz, y lo publicas. Eres quien ve la entrega completa de principio a fin.',
+                     en: 'You own a project end to end: you model the data, build the API and the interface, and ship it. You see the whole delivery from start to finish.' },
+            look: { es: 'Has llevado un proyecto desde cero hasta producción, solo o en un equipo pequeño.', en: 'You have taken a project from zero to production, alone or in a small team.' } },
+          { t: 'Frontend Developer',
+            about: { es: 'Conviertes diseños en interfaces rápidas y accesibles: animaciones fluidas, buen rendimiento en celulares de gama media y detalles que se notan al usarlas.',
+                     en: 'You turn designs into fast, accessible interfaces: smooth animation, solid performance on mid-range phones and details you can feel when using them.' },
+            look: { es: 'Dominio de HTML, CSS y JavaScript, y experiencia con React o similar.', en: 'Fluency in HTML, CSS and JavaScript, plus experience with React or similar.' } },
+        ],
+        looking: { es: ['Experiencia construyendo y publicando productos web en producción.', 'Criterio para elegir la herramienta simple antes que la complicada.', 'Comunicación clara con el equipo y con clientes.'],
+                   en: ['Experience building and shipping web products to production.', 'The judgment to pick the simple tool over the complicated one.', 'Clear communication with the team and with clients.'] } },
+      { id: 'ai-data', name: 'AI & Data Science',
+        roles: [
+          { t: 'AI Engineer',
+            about: { es: 'Construyes los chatbots y agentes que atienden, califican y agendan por WhatsApp y web: instrucciones, herramientas, memoria y la conexión con los sistemas de cada cliente.',
+                     en: 'You build the chatbots and agents that answer, qualify and book over WhatsApp and the web: instructions, tools, memory and the link to each client\'s systems.' },
+            look: { es: 'Has construido un chatbot o agente con modelos de lenguaje que ya usa gente real.', en: 'You have built a chatbot or agent on language models that real people already use.' } },
+          { t: 'Machine Learning Engineer',
+            about: { es: 'Entrenas y ajustas modelos cuando una API genérica no alcanza: clasificación, recomendación o predicción de demanda, y los pones a correr de forma confiable y medible.',
+                     en: 'You train and tune models when a generic API isn\'t enough: classification, recommendation or demand forecasting, and you run them reliably and measurably.' },
+            look: { es: 'Experiencia con PyTorch, scikit-learn o similar, y con desplegar modelos.', en: 'Experience with PyTorch, scikit-learn or similar, and with deploying models.' } },
+          { t: 'Data Scientist',
+            about: { es: 'Encuentras las preguntas correctas en los datos de los clientes: por qué se van, qué campaña vende, qué conviene automatizar primero. Y lo explicas para que cualquiera lo entienda.',
+                     en: 'You find the right questions in client data: why customers leave, which campaign sells, what to automate first. And you explain it so anyone can follow.' },
+            look: { es: 'Base sólida en estadística y experimentación (pruebas A/B).', en: 'A solid grounding in statistics and experimentation (A/B tests).' } },
+          { t: 'Business Intelligence Analyst',
+            about: { es: 'Construyes tableros que los dueños de negocio sí abren: ventas, operación y marketing conectados a sus fuentes y actualizados solos, sin reportes armados a mano.',
+                     en: 'You build dashboards business owners actually open: sales, operations and marketing wired to their sources and updating on their own, no hand-built reports.' },
+            look: { es: 'Experiencia con SQL y con Looker Studio, Power BI o Metabase.', en: 'Experience with SQL and with Looker Studio, Power BI or Metabase.' } },
+        ],
+        looking: { es: ['Capacidad de llevar un prototipo a algo que funcione con usuarios reales.', 'Rigor para medir resultados y explicar lo que encontraste.', 'Curiosidad por entender el negocio detrás de los datos.'],
+                   en: ['Ability to take a prototype to something that works with real users.', 'Rigor to measure results and explain what you found.', 'Curiosity about the business behind the data.'] } },
+      { id: 'business', name: 'Business',
+        roles: [
+          { t: 'Management Consultant',
+            about: { es: 'Te sientas con los clientes a entender cómo opera su negocio y detectas dónde la tecnología genera más retorno. Tu diagnóstico define qué proyecto les proponemos.',
+                     en: 'You sit with clients to understand how their business runs and spot where technology pays back the most. Your diagnosis shapes the project we propose.' },
+            look: { es: 'Experiencia en consultoría, estrategia o transformación digital.', en: 'Experience in consulting, strategy or digital transformation.' } },
+          { t: 'Financial Analyst',
+            about: { es: 'Llevas los números del estudio: rentabilidad por proyecto, flujo de caja, precios y proyecciones que nos dicen en qué invertir y qué dejar de hacer.',
+                     en: 'You own the studio\'s numbers: margin per project, cash flow, pricing and forecasts that tell us where to invest and what to stop doing.' },
+            look: { es: 'Dominio de hojas de cálculo y de modelos financieros.', en: 'Fluency in spreadsheets and financial modeling.' } },
+          { t: 'Operations Associate',
+            about: { es: 'Mantienes la máquina andando: cronogramas de proyectos, proveedores, contratos y herramientas internas, para que el resto del equipo solo piense en entregar.',
+                     en: 'You keep the machine running: project timelines, vendors, contracts and internal tools, so the rest of the team only has to think about delivering.' },
+            look: { es: 'Organización impecable y experiencia con herramientas como Notion o ClickUp.', en: 'Impeccable organization and experience with tools like Notion or ClickUp.' } },
+          { t: 'Chief of Staff',
+            about: { es: 'Trabajas al lado de los fundadores: conviertes prioridades en planes, sigues los compromisos de cada área y resuelves lo que todavía no tiene dueño.',
+                     en: 'You work alongside the founders: you turn priorities into plans, track every area\'s commitments and handle whatever doesn\'t have an owner yet.' },
+            look: { es: 'Experiencia coordinando varios equipos o proyectos a la vez.', en: 'Experience coordinating several teams or projects at once.' } },
+        ],
+        looking: { es: ['Pensamiento analítico y comodidad con los números.', 'Capacidad de ordenar lo desordenado y darle seguimiento.', 'Autonomía para tomar decisiones y proponer mejoras.'],
+                   en: ['Analytical thinking and comfort with numbers.', 'Ability to bring order to chaos and follow through.', 'Autonomy to make decisions and propose improvements.'] } },
+      { id: 'product', name: 'Product',
+        roles: [
+          { t: 'Product Manager',
+            about: { es: 'Lideras un producto, propio o de un cliente: hablas con usuarios, defines el alcance, priorizas el backlog y decides qué sale en cada versión.',
+                     en: 'You lead a product, ours or a client\'s: you talk to users, define scope, prioritize the backlog and decide what ships in each release.' },
+            look: { es: 'Has sido responsable de un producto digital con usuarios reales.', en: 'You have owned a digital product with real users.' } },
+          { t: 'Product Analyst',
+            about: { es: 'Mides cómo se usan los productos: embudos, retención y eventos. Conviertes esos datos en recomendaciones concretas para el siguiente ciclo de trabajo.',
+                     en: 'You measure how products get used: funnels, retention and events. You turn that data into concrete recommendations for the next cycle.' },
+            look: { es: 'Experiencia con analítica de producto (GA4, Mixpanel o PostHog) y SQL.', en: 'Experience with product analytics (GA4, Mixpanel or PostHog) and SQL.' } },
+          { t: 'Product Marketer',
+            about: { es: 'Explicas por qué un producto importa: posicionamiento, mensajes, páginas de lanzamiento y el material que necesita ventas para contarlo bien.',
+                     en: 'You explain why a product matters: positioning, messaging, launch pages and the material sales needs to tell the story well.' },
+            look: { es: 'Has preparado el lanzamiento de un producto o de una funcionalidad.', en: 'You have run the launch of a product or a feature.' } },
+          { t: 'Product Engineer',
+            about: { es: 'Eres ingeniero con criterio de producto: propones funcionalidades, las prototipas rápido y las ajustas con lo que dicen los usuarios, sin esperar una especificación perfecta.',
+                     en: 'You\'re an engineer with product sense: you propose features, prototype them fast and adjust them to what users say, without waiting for a perfect spec.' },
+            look: { es: 'Experiencia escribiendo software y tomando decisiones de producto.', en: 'Experience writing software and making product decisions.' } },
+        ],
+        looking: { es: ['Experiencia definiendo, lanzando o midiendo productos digitales.', 'Empatía con el usuario y criterio para decir que no.', 'Facilidad para trabajar entre diseño, ingeniería y negocio.'],
+                   en: ['Experience defining, launching or measuring digital products.', 'User empathy and the judgment to say no.', 'Ease working across design, engineering and business.'] } },
+      { id: 'marketing', name: 'Marketing',
+        roles: [
+          { t: 'Marketing Analyst',
+            about: { es: 'Mides el rendimiento de las campañas propias y de clientes: atribución, costo por lead y reportes que dicen qué pausar y dónde poner el siguiente peso.',
+                     en: 'You measure how our and our clients\' campaigns perform: attribution, cost per lead and reports that say what to pause and where the next dollar goes.' },
+            look: { es: 'Dominio de GA4 y de Meta Ads Manager o Google Ads.', en: 'Fluency in GA4 and Meta Ads Manager or Google Ads.' } },
+          { t: 'Growth Marketer',
+            about: { es: 'Diseñas experimentos para conseguir más clientes: landings, ofertas, canales nuevos y seguimientos automáticos, midiendo cada prueba antes de escalarla.',
+                     en: 'You design experiments to win more customers: landing pages, offers, new channels and automated follow-ups, measuring every test before scaling it.' },
+            look: { es: 'Has hecho crecer un canal de adquisición con experimentos medidos.', en: 'You have grown an acquisition channel through measured experiments.' } },
+          { t: 'Digital Marketing Specialist',
+            about: { es: 'Operas la pauta del día a día en Meta, Google y TikTok: segmentación, presupuestos, creativos hechos con IA y optimización constante.',
+                     en: 'You run day-to-day paid media on Meta, Google and TikTok: targeting, budgets, AI-made creatives and constant optimization.' },
+            look: { es: 'Experiencia gestionando campañas pagas en Meta Ads o Google Ads.', en: 'Experience managing paid campaigns on Meta Ads or Google Ads.' } },
+          { t: 'Product Marketer',
+            about: { es: 'Das a conocer los servicios de HighBuilds: cómo contamos cada oferta, casos de éxito, comparativas y las páginas que convierten visitas en conversaciones.',
+                     en: 'You make HighBuilds\' services known: how we pitch each offer, case studies, comparisons and the pages that turn visits into conversations.' },
+            look: { es: 'Has escrito mensajes o casos de éxito para servicios B2B.', en: 'You have written messaging or case studies for B2B services.' } },
+          { t: 'Content Marketer',
+            about: { es: 'Escribes y produces contenido que posiciona: artículos como los de este blog, guiones para video y redes, pensados para Google y para los buscadores con IA.',
+                     en: 'You write and produce content that ranks: articles like the ones on this blog, scripts for video and social, built for Google and AI search engines.' },
+            look: { es: 'Portafolio de artículos o contenido publicado y excelente redacción.', en: 'A portfolio of published articles or content, and excellent writing.' } },
+        ],
+        looking: { es: ['Experiencia en campañas digitales, contenido o growth.', 'Obsesión por medir qué funciona y escalarlo.', 'Buen ojo para mensajes claros y creativos que conectan.'],
+                   en: ['Experience with digital campaigns, content or growth.', 'An obsession with measuring what works and scaling it.', 'A good eye for clear messaging and creatives that connect.'] } },
+      { id: 'sales', name: 'Sales',
+        roles: [
+          { t: 'Sales Development',
+            about: { es: 'Abres conversaciones: identificas negocios que pueden crecer con un sitio, un chatbot o una automatización, haces el primer contacto y agendas la reunión.',
+                     en: 'You open conversations: you find businesses that could grow with a website, a chatbot or an automation, make first contact and book the meeting.' },
+            look: { es: 'Constancia para prospectar todos los días y buena tolerancia al "no".', en: 'The consistency to prospect every day and a thick skin for "no".' } },
+          { t: 'Account Executive',
+            about: { es: 'Llevas la oportunidad hasta el cierre: reunión de diagnóstico, propuesta con alcance y precio fijo, negociación y firma.',
+                     en: 'You carry the deal to close: discovery meeting, proposal with fixed scope and price, negotiation and signature.' },
+            look: { es: 'Has cerrado ventas consultivas con ciclos de varias semanas.', en: 'You have closed consultative deals with multi-week sales cycles.' } },
+          { t: 'Customer Success',
+            about: { es: 'Acompañas al cliente después de la entrega: capacitación, soporte, seguimiento de resultados y detectar qué más puede necesitar.',
+                     en: 'You look after clients once we deliver: training, support, tracking results and spotting what else they might need.' },
+            look: { es: 'Experiencia en atención o éxito de clientes B2B.', en: 'Experience in B2B customer support or success.' } },
+          { t: 'Business Development',
+            about: { es: 'Construyes alianzas que traen proyectos: agencias, gremios, proveedores de software y referidos, y abres mercados fuera de Bogotá.',
+                     en: 'You build partnerships that bring in projects: agencies, trade associations, software vendors and referrals, and you open markets beyond Bogotá.' },
+            look: { es: 'Red de contactos y experiencia creando alianzas comerciales.', en: 'A professional network and experience building commercial partnerships.' } },
+          { t: 'Solutions Consultant',
+            about: { es: 'Eres el puente técnico de la venta: traduces el problema del cliente a una solución, haces demos y estimas el alcance junto al equipo de ingeniería.',
+                     en: 'You\'re the technical bridge in the sale: you turn the client\'s problem into a solution, run demos and scope the work with the engineering team.' },
+            look: { es: 'Base técnica para hablar con soltura de APIs, integraciones e IA.', en: 'Enough technical grounding to talk comfortably about APIs, integrations and AI.' } },
+        ],
+        looking: { es: ['Experiencia en ventas consultivas, B2B o éxito de clientes.', 'Capacidad de escuchar antes de proponer.', 'Interés por la tecnología y facilidad para explicarla simple.'],
+                   en: ['Experience in consultative or B2B sales, or customer success.', 'The ability to listen before pitching.', 'Interest in technology and a knack for explaining it simply.'] } },
+      { id: 'design', name: 'Design',
+        roles: [
+          { t: 'Product Designer',
+            about: { es: 'Diseñas productos de principio a fin: flujos, pantallas y estados, validando con usuarios y trabajando codo a codo con ingeniería hasta el lanzamiento.',
+                     en: 'You design products end to end: flows, screens and states, testing with users and working side by side with engineering through launch.' },
+            look: { es: 'Casos en tu portafolio que muestren el proceso, no solo el resultado final.', en: 'Portfolio case studies that show the process, not just the final result.' } },
+          { t: 'User Experience Designer',
+            about: { es: 'Investigas cómo piensan los usuarios y lo conviertes en arquitectura, flujos y wireframes que hacen que un sitio se entienda sin explicación.',
+                     en: 'You research how users think and turn it into architecture, flows and wireframes that make a site self-explanatory.' },
+            look: { es: 'Experiencia con entrevistas, pruebas de usabilidad y arquitectura de información.', en: 'Experience with interviews, usability testing and information architecture.' } },
+          { t: 'Design Engineer',
+            about: { es: 'Vives entre Figma y el código: construyes interacciones, animaciones y prototipos de alta fidelidad, como los efectos de este mismo sitio.',
+                     en: 'You live between Figma and code: you build interactions, animations and high-fidelity prototypes, like the effects on this very site.' },
+            look: { es: 'Dominio de CSS y JavaScript para animación e interacción.', en: 'Fluency in CSS and JavaScript for animation and interaction.' } },
+          { t: 'Systems Designer',
+            about: { es: 'Creas y mantienes los sistemas de diseño: tokens, componentes y reglas que permiten diseñar y construir rápido sin perder coherencia entre proyectos.',
+                     en: 'You create and maintain design systems: tokens, components and rules that let us design and build fast without losing consistency across projects.' },
+            look: { es: 'Has construido o mantenido una librería de componentes.', en: 'You have built or maintained a component library.' } },
+        ],
+        looking: { es: ['Portafolio con producto digital, web o sistemas de diseño.', 'Dominio de Figma y ganas de llevar el diseño hasta el código.', 'Atención al detalle, la tipografía y el movimiento.'],
+                   en: ['A portfolio with digital product, web or design systems work.', 'Fluency in Figma and a drive to take design all the way to code.', 'Attention to detail, typography and motion.'] } },
+      { id: 'security', name: 'Security',
+        roles: [
+          { t: 'AI Security Analyst',
+            about: { es: 'Pones a prueba los agentes y chatbots antes de que salgan: inyección de instrucciones, fuga de datos y abuso de herramientas, y defines cómo protegerlos.',
+                     en: 'You stress-test agents and chatbots before they ship: prompt injection, data leakage and tool abuse, and you define how to guard against them.' },
+            look: { es: 'Conocimiento del OWASP Top 10 para aplicaciones con modelos de lenguaje.', en: 'Knowledge of the OWASP Top 10 for LLM applications.' } },
+          { t: 'Security Engineer',
+            about: { es: 'Integras la seguridad en cómo construimos: revisión de código, manejo de secretos, configuración de la nube y dependencias bajo control.',
+                     en: 'You build security into how we work: code review, secrets management, cloud configuration and dependencies kept in check.' },
+            look: { es: 'Experiencia asegurando aplicaciones web e infraestructura en la nube.', en: 'Experience securing web applications and cloud infrastructure.' } },
+          { t: 'Cybersecurity Analyst',
+            about: { es: 'Evalúas los sitios y sistemas de clientes: pruebas de vulnerabilidades, hallazgos priorizados y planes de corrección que el equipo pueda ejecutar.',
+                     en: 'You assess client sites and systems: vulnerability testing, prioritized findings and remediation plans the team can actually carry out.' },
+            look: { es: 'Experiencia con herramientas como Burp Suite, Nmap o similares.', en: 'Experience with tools like Burp Suite, Nmap or similar.' } },
+          { t: 'SOC Analyst',
+            about: { es: 'Vigilas lo que está en producción: alertas, registros y comportamientos extraños, y respondes rápido cuando algo no se ve bien.',
+                     en: 'You watch what\'s in production: alerts, logs and odd behavior, and you respond fast when something looks wrong.' },
+            look: { es: 'Experiencia con SIEM, monitoreo y respuesta a incidentes.', en: 'Experience with SIEM, monitoring and incident response.' } },
+          { t: 'GRC Analyst',
+            about: { es: 'Te aseguras de que cumplimos lo que prometemos: políticas, tratamiento de datos personales (Ley 1581 de 2012), contratos y controles para clientes exigentes.',
+                     en: 'You make sure we deliver on what we promise: policies, personal data handling (Colombia\'s Law 1581 of 2012), contracts and controls for demanding clients.' },
+            look: { es: 'Conocimiento de ISO 27001, SOC 2 o normativa de protección de datos.', en: 'Knowledge of ISO 27001, SOC 2 or data protection regulation.' } },
+        ],
+        looking: { es: ['Experiencia en seguridad de aplicaciones, redes, SOC o GRC.', 'Conocimiento de los riesgos propios de sistemas con IA.', 'Mentalidad preventiva y documentación rigurosa.'],
+                   en: ['Experience in application or network security, SOC or GRC.', 'Knowledge of the risks specific to AI-powered systems.', 'A preventive mindset and rigorous documentation.'] } },
+    ];
+
+    const crEsc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const crPlus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    const crArrow = '<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    const crTotal = CR_AREAS.reduce((n, a) => n + a.roles.length, 0);
+
+    crFilters.innerHTML =
+      `<button type="button" class="cr-chip" data-area="all" aria-pressed="true">${CR_UI.all}<span class="n">${crTotal}</span></button>` +
+      CR_AREAS.map(a => `<button type="button" class="cr-chip" data-area="${a.id}" aria-pressed="false">${crEsc(a.name)}<span class="n">${a.roles.length}</span></button>`).join('');
+
+    crList.innerHTML = CR_AREAS.map(a => `
+      <div class="cr-group" data-area="${a.id}">
+        <h3 class="cr-group-h">${crEsc(a.name)}<span>${CR_UI.roles(a.roles.length)}</span></h3>
+        ${a.roles.map((role, i) => {
+          const r = role.t;
+          const uid = `cr-${a.id}-${i}`;
+          const mail = `mailto:${CR_EMAIL}?subject=${encodeURIComponent(CR_UI.subject(r))}&body=${encodeURIComponent(CR_UI.body(r))}`;
+          return `
+          <div class="cr-role">
+            <button type="button" class="cr-role-q" aria-expanded="false" aria-controls="${uid}">
+              <span>
+                <span class="cr-role-t">${crEsc(r)}</span>
+                <span class="cr-tags"><span class="area">${crEsc(a.name)}</span><span>${CR_UI.open}</span></span>
+              </span>
+              <span class="cr-plus" aria-hidden="true">${crPlus}</span>
+            </button>
+            <div class="cr-role-a" id="${uid}" role="region">
+              <div><div class="cr-role-body">
+                <h4>${CR_UI.about}</h4>
+                <p>${role.about[crLang]}</p>
+                <h4>${CR_UI.looking}</h4>
+                <ul>${[role.look[crLang], ...a.looking[crLang]].map(l => `<li>${l}</li>`).join('')}</ul>
+                <a class="btn btn-primary" href="${mail}"><span>${CR_UI.apply}</span>${crArrow}</a>
+              </div></div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`).join('');
+
+    // one role open at a time
+    crList.addEventListener('click', (e) => {
+      const q = e.target.closest('.cr-role-q');
+      if(!q) return;
+      const role = q.parentElement;
+      const willOpen = !role.classList.contains('open');
+      crList.querySelectorAll('.cr-role.open').forEach(r => {
+        r.classList.remove('open');
+        r.querySelector('.cr-role-q').setAttribute('aria-expanded', 'false');
+      });
+      if(willOpen){
+        role.classList.add('open');
+        q.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    crFilters.addEventListener('click', (e) => {
+      const chip = e.target.closest('.cr-chip');
+      if(!chip) return;
+      const area = chip.dataset.area;
+      crFilters.querySelectorAll('.cr-chip').forEach(c => c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'));
+      crList.querySelectorAll('.cr-group').forEach(g => { g.hidden = area !== 'all' && g.dataset.area !== area; });
+    });
+  }
+</script>

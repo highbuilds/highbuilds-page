@@ -1,0 +1,128 @@
+<div class="pblur pblur-top" aria-hidden="true"></div><div class="pblur pblur-bottom" aria-hidden="true"></div>
+<div class="sp-rail" id="spRail" aria-hidden="true">
+  <div class="sp-ticks is-track"></div>
+  <div class="sp-ticks is-fill"></div>
+  <div class="sp-mark"><span>0</span></div>
+</div>
+
+  <header class="post-head">
+    <div class="post-col">
+      <a class="post-back" href="/blog/" data-reveal>← Todos los artículos</a>
+      <div><span class="eyebrow" data-reveal style="--d:60ms">Anuncios y datos</span></div>
+      <h1 class="h-section post-title" data-reveal style="--d:120ms">¿Tus anuncios venden o solo dan <span class="it">likes</span>? Cómo medir el retorno real de tu publicidad</h1>
+      <p class="post-lead" data-reveal style="--d:180ms">Alcance, likes y clics se ven bien en el informe. La pregunta que importa es otra: cuántos clientes trajo cada peso invertido. Y para responderla no basta con mirar el panel de Meta.</p>
+      <div class="bl-meta" data-reveal style="--d:240ms">
+        <img src="/media/team/angel.webp" alt="" width="34" height="34" decoding="async">
+        <span class="bl-who">
+          <span class="bl-author">Ángel Ortiz</span>
+          <span class="bl-when"><time datetime="2026-09-10">10 sep 2026</time> <span class="bl-dot">·</span> 7 min de lectura</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-cover bl-10" data-reveal style="--d:300ms">
+    <div class="bl-cover" role="img" aria-label="Portada abstracta en tonos azul petróleo y verde agua"></div>
+  </div>
+
+  <article class="post-body" id="post">
+    <div class="post-col">
+      <p>Casi todos los proyectos de medición empiezan igual: tres números que no cuadran. Meta dice que hubo 40 conversiones, Google Analytics marca 22 y el equipo comercial cerró 9 ventas. Ninguno miente del todo. Cada uno mide algo distinto y con sus propias reglas, y mientras nadie los cruce, el presupuesto se reparte a ojo.</p>
+
+      <div class="post-summary">
+        <span class="eyebrow">En resumen</span>
+        <ul>
+          <li>Alcance, likes y clics sirven para diagnosticar un anuncio, no para decidir dónde invertir. Mide clientes, ventas y costo por cliente.</li>
+          <li>Etiqueta cada enlace con UTM, usa el píxel junto con la API de Conversiones y lleva las ventas que cierran por WhatsApp o en el local a la misma tabla.</li>
+          <li>Cada plataforma se atribuye las ventas con sus propias reglas: la fuente de verdad son tus ventas reales, no su panel.</li>
+        </ul>
+      </div>
+
+      <h2>Las métricas que <span class="it">engañan</span></h2>
+      <p>Las métricas de la plataforma son útiles para saber si el anuncio funciona como pieza: si llama la atención, si la gente hace clic. Pero un anuncio puede tener el mejor CTR de la cuenta y traer curiosos que nunca compran.</p>
+      <div class="post-table is-wrap">
+        <table>
+          <thead><tr><th>Métrica</th><th>Qué te dice</th><th>Qué no te dice</th></tr></thead>
+          <tbody>
+            <tr><td>Alcance e impresiones</td><td>Cuánta gente lo vio</td><td>Si le interesó</td></tr>
+            <tr><td>CTR</td><td>Si el creativo llama la atención</td><td>Si quien hizo clic compró</td></tr>
+            <tr><td>Costo por lead</td><td>Cuánto cuesta conseguir un contacto</td><td>Si ese contacto podía ser cliente</td></tr>
+            <tr><td>Costo por cliente</td><td>Cuánto te cuesta cada venta</td><td>Cuánto vale ese cliente con el tiempo</td></tr>
+            <tr><td>ROAS</td><td>Cuántos pesos de venta trae cada peso invertido</td><td>Tu margen: un ROAS alto con margen bajo puede perder plata</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Por qué Meta, Google y tu caja no <span class="it">cuadran</span></h2>
+      <ul>
+        <li><b>Ventanas de atribución distintas.</b> Por defecto, Meta se atribuye una conversión si ocurre hasta 7 días después de un clic o 1 día después de ver el anuncio. Google Analytics 4 usa por defecto un modelo basado en datos que reparte el crédito entre los canales que tocó el cliente.</li>
+        <li><b>Todos reclaman la misma venta.</b> Si alguien vio tu anuncio en Instagram y días después te buscó en Google, las dos plataformas pueden contar esa compra como suya.</li>
+        <li><b>Señal perdida.</b> Desde iOS 14.5 las apps deben pedir permiso para rastrear al usuario, y los bloqueadores y navegadores limitan las cookies. El píxel del navegador ve cada vez menos de lo que pasa.</li>
+        <li><b>La venta ocurre fuera de la web.</b> Muchas compras se cierran por WhatsApp, por teléfono o en el local. El píxel nunca se entera.</li>
+      </ul>
+      <p>La conclusión es incómoda pero útil: el panel de cada plataforma sirve para optimizar dentro de ella, no para saber cuánto vendiste. Para eso hay que unir los anuncios con tus ventas.</p>
+
+      <h2>El kit mínimo de <span class="it">medición</span></h2>
+
+      <h3>1. UTM en cada enlace</h3>
+      <p>Los parámetros UTM son etiquetas que se añaden al final de la URL para que Google Analytics sepa de dónde llegó cada visita: <code>utm_source</code> (meta, google), <code>utm_medium</code> (paid_social, cpc), <code>utm_campaign</code> (el nombre de la campaña) y <code>utm_content</code> (qué creativo). Con ese último puedes comparar, por ejemplo, un video con avatar IA contra uno grabado.</p>
+      <p>La regla que más problemas evita: una nomenclatura fija, en minúsculas, escrita en un documento compartido. "Facebook", "facebook" y "fb" terminan como tres fuentes distintas en el reporte.</p>
+
+      <h3>2. Píxel y API de Conversiones</h3>
+      <p>El píxel de Meta y la etiqueta de Google registran lo que pasa en el navegador. La <b>API de Conversiones</b> de Meta envía esos mismos eventos desde tu servidor, sin depender de cookies ni bloqueadores. Meta recomienda usar los dos a la vez y enviar el mismo identificador de evento para que no cuente doble. En Google Ads, la pieza equivalente son las conversiones mejoradas.</p>
+
+      <h3>3. Pocos eventos, los que importan</h3>
+      <p>Define de tres a cinco: lead (formulario enviado o clic a WhatsApp), cita agendada y compra. Optimiza las campañas hacia el evento más cercano a la venta que tenga volumen suficiente para que el algoritmo aprenda.</p>
+
+      <h3>4. Las ventas offline, en la misma tabla</h3>
+      <p>Aquí está la mayor diferencia. Cuando un lead llega por WhatsApp, guarda de qué anuncio vino (un mensaje prellenado distinto por campaña, o el enlace con sus parámetros) y registra en tu CRM, o en una hoja bien estructurada, si compró y por cuánto. Si además envías esas ventas a Meta como eventos de conversión, el algoritmo aprende de compras reales y no solo de clics. Si tu atención por WhatsApp está automatizada, ese registro puede quedar automático; lo contamos en <a href="/blog/automatizar-whatsapp-business/">cómo automatizar WhatsApp Business</a>.</p>
+
+      <h2>Haz la <span class="it">cuenta</span></h2>
+      <p>Tres fórmulas bastan: <b>costo por cliente</b> = inversión ÷ clientes nuevos. <b>ROAS</b> = ingresos ÷ inversión. <b>ROAS de equilibrio</b> = 1 ÷ margen bruto: con un margen del 40%, necesitas un ROAS de 2,5 solo para no perder.</p>
+      <div class="post-calc">
+        <span class="eyebrow">Ejemplo ilustrativo</span>
+        <p>Dos campañas con <b>$2.000.000</b> al mes cada una y un margen bruto del <b>40%</b>.</p>
+        <p>Campaña A: 180 leads a $11.111 cada uno, 12 ventas de $450.000. Ingresos: $5.400.000, ROAS 2,7, utilidad bruta después de pauta: $160.000.</p>
+        <p>Campaña B: 60 leads a $33.333 cada uno, 9 ventas de $800.000. Ingresos: $7.200.000, ROAS 3,6, utilidad bruta después de pauta: $880.000.</p>
+        <p class="big">La campaña con el lead tres veces más caro dejó más de cinco veces la utilidad</p>
+      </div>
+      <p class="post-note">Los valores son hipotéticos para mostrar el cálculo. Mirando solo el costo por lead, habrías apagado la campaña que más dinero dejaba.</p>
+
+      <h2>Qué hacer con los datos cada <span class="it">semana</span></h2>
+      <ol>
+        <li><b>Una sola tabla.</b> Campaña, inversión, leads, ventas, ingresos, costo por cliente y ROAS. En Looker Studio o Power BI, conectada a las plataformas de anuncios y a tu CRM.</li>
+        <li><b>Compara contra la caja,</b> no contra el panel. Si la plataforma dice que vendiste el doble de lo que facturaste, cree en la factura.</li>
+        <li><b>Decide por costo por cliente,</b> no por CTR ni por costo por lead.</li>
+        <li><b>Prueba una variable a la vez</b> y dale a cada creativo su propio <code>utm_content</code>. Así sabes qué pieza vende.</li>
+        <li><b>Dale tiempo.</b> Con pocos días o pocas ventas, la diferencia entre dos campañas puede ser puro azar.</li>
+      </ol>
+      <blockquote>Un tablero que nadie mira no mide nada. Mejor seis columnas revisadas cada lunes que veinte gráficos que nadie abre.</blockquote>
+
+      <h2>Privacidad y <span class="it">datos</span></h2>
+      <ul>
+        <li>En Colombia, la Ley 1581 de 2012 aplica cuando envías correos o teléfonos de clientes a plataformas publicitarias para medir conversiones o crear audiencias: necesitas autorización y que tu política de tratamiento lo contemple.</li>
+        <li>La API de Conversiones y las conversiones mejoradas envían esos datos cifrados con hash, pero eso no reemplaza la autorización.</li>
+        <li>El píxel es una cookie de marketing: configúralo para que respete lo que el visitante acepte en el aviso de cookies.</li>
+      </ul>
+
+      <h2>Cómo lo hacemos en <span class="it">HighBuilds</span></h2>
+      <p>Cuando producimos anuncios con IA, la medición va desde el primer día: UTM por creativo, píxel con API de Conversiones, eventos de WhatsApp y un tablero que cruza la inversión con tus ventas reales. Así decidimos qué creativo escalar y cuál apagar con datos, no con intuición.</p>
+
+      <h2>Preguntas <span class="it">frecuentes</span></h2>
+      <h3>¿Cuál es un buen ROAS?</h3>
+      <p>Depende de tu margen. El ROAS de equilibrio es 1 dividido entre tu margen bruto: con un margen del 40% necesitas un ROAS de 2,5 solo para no perder dinero. Todo lo que esté por encima es ganancia.</p>
+      <h3>¿Necesito la API de Conversiones si ya tengo el píxel?</h3>
+      <p>Es lo recomendable. El píxel depende del navegador y pierde eventos por bloqueadores y restricciones de privacidad; la API los envía desde tu servidor. Meta recomienda usar los dos y deduplicar los eventos.</p>
+      <h3>¿Cómo mido las ventas que cierran por WhatsApp?</h3>
+      <p>Identifica la campaña de origen con un mensaje prellenado o un enlace con parámetros, registra el resultado en tu CRM y, si quieres que el algoritmo aprenda de ellas, envía esas ventas a Meta como eventos de conversión.</p>
+
+      <div class="post-cta">
+        <h2>¿Sabes cuánto te cuesta cada <span class="it">cliente</span>?</h2>
+        <p>Te ayudamos a montar la medición y el tablero para saber qué anuncio vende de verdad y cuál solo gasta.</p>
+        <a class="btn btn-primary" href="https://wa.me/573508475497?text=Hola%2C%20quiero%20medir%20el%20retorno%20de%20mis%20anuncios" target="_blank" rel="noopener">
+          <span>Hablar por WhatsApp</span>
+          <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </article>

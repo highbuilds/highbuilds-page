@@ -1,11 +1,27 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PagePlaceholder from '../components/ui/PagePlaceholder.astro';
+// /datos-personales: from highbuilds.com's /tyc/, which holds terms and personal data in
+// one document; here each has its own page.
+import LegacyLayout from '../layouts/LegacyLayout.astro';
+import LegalNav from '../components/legacy/LegalNav.astro';
+import { legacyPages } from '../data/legacy-pages';
+import html from '../content/legacy/datos-personales.html?raw';
+import '../styles/legacy/legal.css';
+
+const meta = legacyPages.data;
 ---
 
-<BaseLayout title="Datos personales · HighBuilds">
-  <PagePlaceholder
-    title="Datos personales"
-    summary="Cómo tratamos tus datos personales."
-  />
-</BaseLayout>
+<LegacyLayout title={meta.title} description={meta.description} html={html} pageClass="theme-cream legal-page">
+  <LegalNav />
+</LegacyLayout>
+
+<style is:global>
+  .lg-see-also {
+    margin-top: 2.5rem;
+    color: var(--mute);
+  }
+  .lg-see-also a {
+    color: #5f4dbd;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

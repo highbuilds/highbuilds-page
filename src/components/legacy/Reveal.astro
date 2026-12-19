@@ -1,0 +1,19 @@
+---
+// Reveal on scroll (highbuilds.com's reveal.js) for the ported pages and
+// sections: [data-reveal] inside .lg gets .in once it scrolls into view.
+---
+
+<script>
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+  );
+  document.querySelectorAll('.lg [data-reveal]').forEach((el) => io.observe(el));
+</script>

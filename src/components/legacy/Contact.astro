@@ -1,0 +1,1063 @@
+---
+// "Contáctanos" from highbuilds.com (index.html #contacto): the three-question
+// brief that opens WhatsApp or the mail client, with the two draggable app
+// stickers. Same markup, CSS and scripts; the strings the script reads from
+// highbuilds.com's i18n table are copied below (Spanish). On highbuilds.com
+// a sent brief then moved to /send; this site has no such page, so the tab
+// stays. The call link opens the Cal.com booking page.
+---
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" />
+<div class="lg legacy-contact">
+<section class="final-cta" id="contacto">
+  <div class="final-bg"></div>
+  <div class="final-grid"></div>
+  <!-- Grabbable app icons (src/js/contact-stickers.js), zero.university style:
+       each icon covers a slot with a handwritten note; the right one is
+       magnetic (pulls toward the cursor and springs back when released). -->
+  <div class="stk-layer" aria-hidden="true">
+    <div class="stk-spot stk-left" style="--rot:-9deg">
+      <div class="stk-slot"><span data-i18n="stk.budget">¡Nos ajustamos a tu presupuesto!</span></div>
+      <div class="stk" data-avoid="#contactForm">
+        <div class="stk-tile">
+          <svg class="stk-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="4"/><rect x="44" y="28" width="12" height="44" fill="currentColor"/><rect x="32" y="40" width="8" height="32" fill="currentColor" opacity=".6"/><rect x="60" y="40" width="8" height="32" fill="currentColor" opacity=".6"/><path d="M24 56H76M24 46H76" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="stk-spot stk-right" style="--rot:11deg">
+      <div class="stk-slot"><span data-i18n="stk.soon">Próxima&shy;mente...</span></div>
+      <div class="stk is-magnetic">
+        <div class="stk-tile">
+          <svg class="stk-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="4"/><rect x="44" y="28" width="12" height="44" fill="currentColor"/><rect x="32" y="40" width="8" height="32" fill="currentColor" opacity=".6"/><rect x="60" y="40" width="8" height="32" fill="currentColor" opacity=".6"/><path d="M24 56H76M24 46H76" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap final-layout">
+    <div class="final-copy">
+      <span class="eyebrow" data-reveal data-i18n="final.eyebrow">Contacto</span>
+      <h2 data-reveal style="--d:60ms" data-i18n="final.headline">
+        Cuéntanos qué <span class="it">necesitas</span>.<br>Tres preguntas, nada más.
+      </h2>
+      <p data-reveal style="--d:120ms" data-i18n="final.sub">
+        Te respondemos con un alcance, una fecha de entrega y un precio fijo en menos
+        de 24 horas hábiles.
+      </p>
+    </div>
+
+    <!-- Three-step brief (src/js/contact-form.js): no backend, the last step
+         opens WhatsApp or the mail client with the message already written. -->
+    <form class="cf-card" id="contactForm" novalidate data-reveal style="--d:160ms">
+      <div class="cf-progress" aria-hidden="true"><span class="cf-bar" id="cfBar"></span></div>
+      <p class="cf-count" id="cfCount" aria-live="polite">
+        <span class="cf-count-q"><span data-i18n="cf.question">Pregunta</span> <b id="cfNum">1</b> <span data-i18n="cf.of">de</span> 3</span>
+        <span class="cf-count-r" data-i18n="cf.ready">Revisa y envía</span>
+      </p>
+
+      <div class="cf-viewport">
+        <div class="cf-track" id="cfTrack">
+          <fieldset class="cf-step" data-step="0">
+            <legend class="cf-q" data-i18n="cf.q1">¿Qué necesitas?</legend>
+            <label class="cf-opt"><input type="radio" name="need" value="web"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.web">Sitio web o tienda en línea</span></label>
+            <label class="cf-opt"><input type="radio" name="need" value="ads"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.ads">Anuncios con avatares IA</span></label>
+            <label class="cf-opt"><input type="radio" name="need" value="bot"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.bot">Chatbot o agente de voz IA</span></label>
+            <label class="cf-opt"><input type="radio" name="need" value="auto"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.auto">Automatización o software a medida</span></label>
+            <label class="cf-opt cf-opt-other"><input type="radio" name="need" value="other"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.other">Otra cosa</span><input class="cf-other" type="text" name="needOther" maxlength="80" placeholder="Cuéntanos brevemente…" data-i18n-placeholder="cf.need.otherPh" tabindex="-1"></label>
+          </fieldset>
+
+          <fieldset class="cf-step" data-step="1" inert>
+            <legend class="cf-q" data-i18n="cf.q2">¿Quién nos escribe?</legend>
+            <label class="cf-opt"><input type="radio" name="who" value="solo"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.solo">Emprendedor o independiente</span></label>
+            <label class="cf-opt"><input type="radio" name="who" value="smb"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.smb">Pyme o negocio local</span></label>
+            <label class="cf-opt"><input type="radio" name="who" value="company"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.company">Empresa o marca</span></label>
+            <label class="cf-opt"><input type="radio" name="who" value="agency"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.agency">Agencia o partner</span></label>
+            <label class="cf-opt cf-opt-other"><input type="radio" name="who" value="other"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.other">Otro</span><input class="cf-other" type="text" name="whoOther" maxlength="80" placeholder="¿Cómo te presentas?" data-i18n-placeholder="cf.who.otherPh" tabindex="-1"></label>
+          </fieldset>
+
+          <fieldset class="cf-step" data-step="2" inert>
+            <legend class="cf-q" data-i18n="cf.q3">¿Por dónde te contactamos?</legend>
+            <div class="cf-channels">
+            <label class="cf-opt"><input type="radio" name="channel" value="whatsapp"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.ch.whatsapp">WhatsApp</span></label>
+            <label class="cf-opt"><input type="radio" name="channel" value="email"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.ch.email">Correo</span></label>
+            <label class="cf-opt"><input type="radio" name="channel" value="call"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.ch.call">Llamada</span></label>
+            </div>
+            <div class="cf-fields">
+              <label class="cf-field">
+                <span data-i18n="cf.name">Tu nombre</span>
+                <input type="text" name="name" autocomplete="name" maxlength="80" placeholder="Nombre y apellido" data-i18n-placeholder="cf.namePh">
+              </label>
+              <label class="cf-field">
+                <span id="cfContactLabel" data-i18n="cf.contact">Correo o número</span>
+                <input type="text" name="contact" id="cfContact" maxlength="120" placeholder="tucorreo@ejemplo.com o 300 000 0000" data-i18n-placeholder="cf.contactPh">
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="cf-step cf-review" data-step="3" inert>
+            <p class="cf-q" data-i18n="cf.review">Listo. Esto es lo que enviaremos:</p>
+            <dl class="cf-summary" id="cfSummary"></dl>
+            <button type="submit" class="btn btn-primary cf-send">
+              <span id="cfSendLabel" data-i18n="cf.send">Enviar solicitud</span>
+              <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <p class="cf-note" data-i18n="cf.note">Se abrirá WhatsApp o tu correo con el mensaje ya redactado. Al enviar aceptas los <a href="/terminos">términos y la política de datos</a>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cf-nav">
+        <button type="button" class="cf-btn cf-back" id="cfBack" disabled data-i18n="cf.back">Atrás</button>
+        <button type="button" class="cf-btn cf-next" id="cfNext" data-i18n="cf.next">Siguiente</button>
+      </div>
+      <p class="cf-error" id="cfError" role="alert"></p>
+    </form>
+
+    <!-- Same Cal.com booking modal as the hero button (src/js/cal.js) -->
+    <a class="final-call" href="https://cal.com/highbuilds/agenda" target="_blank" rel="noopener" data-reveal style="--d:200ms">
+      <span data-i18n="final.call">O agenda una llamada</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+</div>
+
+<script>
+const state = { lang: 'es' };
+const i18n: Record<string, { es: string }> = {
+  "final.eyebrow": {
+    "es": "Contacto"
+  },
+  "final.headline": {
+    "es": "Cuéntanos qué <span class=\"it\">necesitas</span>.<br>Tres preguntas, nada más."
+  },
+  "final.sub": {
+    "es": "Te respondemos con un alcance, una fecha de entrega y un precio fijo en menos de 24 horas hábiles."
+  },
+  "stk.budget": {
+    "es": "¡Nos ajustamos a tu presupuesto!"
+  },
+  "stk.soon": {
+    "es": "Próxima&shy;mente..."
+  },
+  "cf.question": {
+    "es": "Pregunta"
+  },
+  "cf.of": {
+    "es": "de"
+  },
+  "cf.ready": {
+    "es": "Revisa y envía"
+  },
+  "cf.q1": {
+    "es": "¿Qué necesitas?"
+  },
+  "cf.need.web": {
+    "es": "Sitio web o tienda en línea"
+  },
+  "cf.need.ads": {
+    "es": "Anuncios con avatares IA"
+  },
+  "cf.need.bot": {
+    "es": "Chatbot o agente de voz IA"
+  },
+  "cf.need.auto": {
+    "es": "Automatización o software a medida"
+  },
+  "cf.need.other": {
+    "es": "Otra cosa"
+  },
+  "cf.need.otherPh": {
+    "es": "Cuéntanos brevemente…"
+  },
+  "cf.q2": {
+    "es": "¿Quién nos escribe?"
+  },
+  "cf.who.solo": {
+    "es": "Emprendedor o independiente"
+  },
+  "cf.who.smb": {
+    "es": "Pyme o negocio local"
+  },
+  "cf.who.company": {
+    "es": "Empresa o marca"
+  },
+  "cf.who.agency": {
+    "es": "Agencia o partner"
+  },
+  "cf.who.other": {
+    "es": "Otro"
+  },
+  "cf.who.otherPh": {
+    "es": "¿Cómo te presentas?"
+  },
+  "cf.q3": {
+    "es": "¿Por dónde te contactamos?"
+  },
+  "cf.ch.whatsapp": {
+    "es": "WhatsApp"
+  },
+  "cf.ch.email": {
+    "es": "Correo"
+  },
+  "cf.ch.call": {
+    "es": "Llamada"
+  },
+  "cf.name": {
+    "es": "Tu nombre"
+  },
+  "cf.namePh": {
+    "es": "Nombre y apellido"
+  },
+  "cf.contact": {
+    "es": "Correo o número"
+  },
+  "cf.contactPh": {
+    "es": "tucorreo@ejemplo.com o 300 000 0000"
+  },
+  "cf.contact.email": {
+    "es": "Tu correo"
+  },
+  "cf.contactPh.email": {
+    "es": "tucorreo@ejemplo.com"
+  },
+  "cf.contact.phone": {
+    "es": "Tu número"
+  },
+  "cf.contactPh.phone": {
+    "es": "300 000 0000"
+  },
+  "cf.review": {
+    "es": "Listo. Esto es lo que enviaremos:"
+  },
+  "cf.sum.need": {
+    "es": "Necesito"
+  },
+  "cf.sum.who": {
+    "es": "Soy"
+  },
+  "cf.sum.channel": {
+    "es": "Contacto por"
+  },
+  "cf.sum.name": {
+    "es": "Nombre"
+  },
+  "cf.sum.contact": {
+    "es": "Datos"
+  },
+  "cf.send": {
+    "es": "Enviar solicitud"
+  },
+  "cf.send.wa": {
+    "es": "Enviar por WhatsApp"
+  },
+  "cf.send.email": {
+    "es": "Enviar por correo"
+  },
+  "final.call": {
+    "es": "O agenda una llamada"
+  },
+  "cf.note": {
+    "es": "Se abrirá WhatsApp o tu correo con el mensaje ya redactado. Al enviar aceptas los <a href=\"/tyc/\">términos y la política de datos</a>."
+  },
+  "cf.back": {
+    "es": "Atrás"
+  },
+  "cf.next": {
+    "es": "Siguiente"
+  },
+  "cf.err.need": {
+    "es": "Elige qué necesitas para continuar."
+  },
+  "cf.err.who": {
+    "es": "Cuéntanos quién nos escribe."
+  },
+  "cf.err.other": {
+    "es": "Escribe brevemente tu respuesta."
+  },
+  "cf.err.channel": {
+    "es": "Elige por dónde prefieres que te contactemos."
+  },
+  "cf.err.name": {
+    "es": "Escribe tu nombre."
+  },
+  "cf.err.email": {
+    "es": "Revisa tu correo, parece incompleto."
+  },
+  "cf.err.phone": {
+    "es": "Escribe un número de al menos 7 dígitos."
+  },
+  "cf.msg.hello": {
+    "es": "Hola equipo HighBuilds,"
+  },
+  "cf.msg.intro": {
+    "es": "Soy {name} y quiero cotizar un proyecto:"
+  },
+  "cf.msg.call": {
+    "es": "Prefiero que me llamen a este número."
+  },
+  "cf.msg.bye": {
+    "es": "Gracias."
+  },
+  "cf.msg.subject": {
+    "es": "Cotización — {name}"
+  }
+};
+  /* ============================================
+     Contact brief (#contactForm)
+     Three questions, one per slide, then a review of what will be sent.
+     There is no backend: submit opens WhatsApp (WhatsApp / call) or the
+     mail client (email) with the message written.
+     Labels are read from the DOM, so the summary and the message follow
+     whatever language i18n.js applied.
+     ============================================ */
+  const cfForm = document.getElementById('contactForm');
+  if(cfForm){
+    const CF_WA = '573508475497';
+    const CF_MAIL = 'ventas@highbuilds.com';
+    const cfSteps = [...cfForm.querySelectorAll('.cf-step')];
+    const cfTrack = document.getElementById('cfTrack');
+    const cfViewport = cfForm.querySelector('.cf-viewport');
+    const cfNum = document.getElementById('cfNum');
+    const cfBack = document.getElementById('cfBack');
+    const cfNext = document.getElementById('cfNext');
+    const cfError = document.getElementById('cfError');
+    const cfSummary = document.getElementById('cfSummary');
+    const cfContact = document.getElementById('cfContact');
+    const cfContactLabel = document.getElementById('cfContactLabel');
+    const cfSendLabel = document.getElementById('cfSendLabel');
+    const cfLast = cfSteps.length - 1;
+    let cfStep = 0;
+
+    const cfT = (key) => {
+      const e = i18n[key];
+      return e ? (e[state.lang] || e.es) : key;
+    };
+    const cfChecked = (name) => cfForm.querySelector(`input[name="${name}"]:checked`);
+    // chosen option as readable text ("Other" → what the user typed)
+    const cfAnswer = (name) => {
+      const r = cfChecked(name);
+      if(!r) return '';
+      if(r.value === 'other') return cfForm.elements[name + 'Other'].value.trim();
+      return r.parentElement.querySelector('[data-i18n]').textContent.trim();
+    };
+
+    const cfFit = () => {
+      cfViewport.style.height = cfSteps[cfStep].offsetHeight + 'px';
+    };
+
+    function cfGo(i){
+      cfStep = i;
+      cfSteps.forEach((s, n) => { s.inert = n !== i; });
+      cfTrack.style.transform = `translateX(calc(${-i * 100}% - ${i * 8}px))`;
+      cfForm.style.setProperty('--cf-p', Math.min(i + 1, 3));
+      cfForm.classList.toggle('is-review', i === cfLast);
+      cfNum.textContent = Math.min(i + 1, 3);
+      cfBack.disabled = i === 0;
+      cfError.textContent = '';
+      if(i === cfLast) cfRenderSummary();
+      cfFit();
+    }
+
+    function cfFail(msgKey, field){
+      cfError.textContent = cfT(msgKey);
+      if(field){
+        field.classList.add('is-invalid');
+        field.focus({ preventScroll: true });
+      }
+      return false;
+    }
+
+    function cfValidate(i){
+      cfForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+      if(i === 0 || i === 1){
+        const name = i === 0 ? 'need' : 'who';
+        const r = cfChecked(name);
+        if(!r) return cfFail(i === 0 ? 'cf.err.need' : 'cf.err.who');
+        const other = cfForm.elements[name + 'Other'];
+        if(r.value === 'other' && !other.value.trim()) return cfFail('cf.err.other', other);
+      }
+      if(i === 2){
+        const ch = cfChecked('channel');
+        if(!ch) return cfFail('cf.err.channel');
+        const nameEl = cfForm.elements.name;
+        if(nameEl.value.trim().length < 2) return cfFail('cf.err.name', nameEl);
+        const v = cfContact.value.trim();
+        if(ch.value === 'email'){
+          if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return cfFail('cf.err.email', cfContact);
+        } else if(v.replace(/\D/g, '').length < 7){
+          return cfFail('cf.err.phone', cfContact);
+        }
+      }
+      return true;
+    }
+
+    // contact field label/placeholder follow the chosen channel
+    function cfSyncChannel(){
+      const ch = cfChecked('channel');
+      const kind = !ch ? '' : ch.value === 'email' ? '.email' : '.phone';
+      cfContactLabel.textContent = cfT('cf.contact' + kind);
+      cfContact.placeholder = cfT('cf.contactPh' + kind);
+      cfContact.type = kind === '.email' ? 'email' : kind === '.phone' ? 'tel' : 'text';
+      cfContact.autocomplete = kind === '.email' ? 'email' : kind === '.phone' ? 'tel' : 'off';
+      cfSendLabel.textContent = cfT(kind === '.email' ? 'cf.send.email' : 'cf.send.wa');
+    }
+
+    function cfRows(){
+      return [
+        [cfT('cf.sum.need'), cfAnswer('need')],
+        [cfT('cf.sum.who'), cfAnswer('who')],
+        [cfT('cf.sum.channel'), cfAnswer('channel')],
+        [cfT('cf.sum.name'), cfForm.elements.name.value.trim()],
+        [cfT('cf.sum.contact'), cfContact.value.trim()]
+      ];
+    }
+
+    function cfRenderSummary(){
+      cfSummary.textContent = '';
+      cfRows().forEach(([k, v]) => {
+        const row = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = k; dd.textContent = v;
+        row.append(dt, dd);
+        cfSummary.appendChild(row);
+      });
+    }
+
+    cfForm.addEventListener('change', (e) => {
+      const t = e.target;
+      if(t.type !== 'radio') return;
+      cfError.textContent = '';
+      // unfold / fold the "Other" text field of this group
+      cfForm.querySelectorAll(`input[name="${t.name}"]`).forEach(r => {
+        const other = r.parentElement.querySelector('.cf-other');
+        if(other) other.tabIndex = r.checked ? 0 : -1;
+      });
+      const other = t.parentElement.querySelector('.cf-other');
+      if(other && t.checked) setTimeout(() => other.focus({ preventScroll: true }), 60);
+      if(t.name === 'channel') cfSyncChannel();
+      // the "Other" field changes the step height while it unfolds
+      setTimeout(cfFit, 320);
+      cfFit();
+    });
+
+    // typing in "Other" picks its option (clicks on the field don't hit the radio)
+    cfForm.querySelectorAll('.cf-other').forEach(inp => {
+      inp.addEventListener('focus', () => {
+        const r = inp.parentElement.querySelector('input[type="radio"]');
+        if(!r.checked){ r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+      });
+    });
+    cfForm.addEventListener('input', (e) => e.target.classList.remove('is-invalid'));
+
+    cfNext.addEventListener('click', () => {
+      if(cfValidate(cfStep)) cfGo(Math.min(cfStep + 1, cfLast));
+    });
+    cfBack.addEventListener('click', () => cfGo(Math.max(cfStep - 1, 0)));
+
+    // Enter moves forward instead of submitting half a brief
+    cfForm.addEventListener('keydown', (e) => {
+      if(e.key !== 'Enter' || e.target.tagName !== 'INPUT' || cfStep === cfLast) return;
+      e.preventDefault();
+      cfNext.click();
+    });
+
+    cfForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      for(let i = 0; i < cfLast; i++){
+        if(!cfValidate(i)){ cfGo(i); cfValidate(i); return; }
+      }
+      const ch = cfChecked('channel').value;
+      const name = cfForm.elements.name.value.trim();
+      const lines = [
+        cfT('cf.msg.hello'),
+        '',
+        cfT('cf.msg.intro').replace('{name}', name),
+        '',
+        // the name is already in the intro line
+        ...cfRows().filter((r, i) => i !== 3).map(([k, v]) => `- ${k}: ${v}`)
+      ];
+      if(ch === 'call') lines.push('', cfT('cf.msg.call'));
+      lines.push('', cfT('cf.msg.bye'));
+      const body = lines.join('\n');
+      const url = ch === 'email'
+        ? `mailto:${CF_MAIL}?subject=${encodeURIComponent(cfT('cf.msg.subject').replace('{name}', name))}&body=${encodeURIComponent(body)}`
+        : `https://wa.me/${CF_WA}?text=${encodeURIComponent(body)}`;
+      window.open(url, '_blank');
+    });
+
+    window.addEventListener('resize', cfFit);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(cfFit);
+    cfSyncChannel();
+    cfGo(0);
+  }
+
+  /* ============================================
+     Contact stickers
+     Grab-and-drag for the two app icons in #contacto (pointer events with
+     capture, so mouse and touch behave the same). Offsets are relative to
+     each .stk-spot, and the slot note behind it fades in with distance.
+     - Free icon: on release keeps the throw velocity, loses it to friction
+       and bounces off the section edges; stays where it lands.
+     - [data-avoid] icon: the element it names (the contact form) repels it.
+       Dragged into it, the icon is pushed out along the shortest way and
+       slides along its edge; thrown into it, it bounces back with a nudge.
+     - .is-magnetic icon: leans toward a nearby mouse cursor and, on release,
+       a damped spring pulls it back into its slot (with a little overshoot).
+     The tilt follows horizontal speed and springs back, which is what sells
+     the "physical object" feel. Reduced motion: drag works, no inertia/pull.
+     ============================================ */
+  const stkLayer = document.querySelector('#contacto .stk-layer');
+  if(stkLayer){
+    const stkSection = stkLayer.parentElement;
+    const stkReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const STK_PAD = 8;
+    const STK_VMAX = 45; // px per frame
+    const STK_GAP = 18;  // keep-out margin around a repelling element
+
+    stkLayer.querySelectorAll('.stk').forEach((el) => {
+      const spot = el.parentElement;
+      const slot = spot.querySelector('.stk-slot');
+      const magnetic = el.classList.contains('is-magnetic');
+      const avoidEl = el.dataset.avoid ? document.querySelector(el.dataset.avoid) : null;
+      const s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, tilt: 0, scale: 1, grab: null, raf: 0 };
+
+      const bounds = () => {
+        const size = spot.offsetWidth;
+        return {
+          minX: STK_PAD - spot.offsetLeft,
+          maxX: stkLayer.clientWidth - size - STK_PAD - spot.offsetLeft,
+          minY: STK_PAD - spot.offsetTop,
+          maxY: stkLayer.clientHeight - size - STK_PAD - spot.offsetTop
+        };
+      };
+      // If offset (x, y) puts the icon inside the repelling element (plus the
+      // gap), return the offset outside it closest to (rx, ry) that still fits
+      // the section, with the push direction (nx, ny). Null when no contact.
+      // While dragging, (rx, ry) is the last position, so the icon slides along
+      // the side it came from instead of jumping across the form.
+      const repel = (x, y, b, rx = x, ry = y, gap = STK_GAP) => {
+        if(!avoidEl) return null;
+        const lr = stkLayer.getBoundingClientRect();
+        const fr = avoidEl.getBoundingClientRect();
+        const size = spot.offsetWidth;
+        const left = fr.left - lr.left - gap, right = fr.right - lr.left + gap;
+        const top = fr.top - lr.top - gap, bottom = fr.bottom - lr.top + gap;
+        const ax = spot.offsetLeft + x, ay = spot.offsetTop + y;
+        if(ax + size <= left || ax >= right || ay + size <= top || ay >= bottom) return null;
+        const exits = [
+          { x: x - (ax + size - left), y, nx: -1, ny: 0 },
+          { x: x + (right - ax), y, nx: 1, ny: 0 },
+          { x, y: y - (ay + size - top), nx: 0, ny: -1 },
+          { x, y: y + (bottom - ay), nx: 0, ny: 1 }
+        ].filter((o) => o.x >= b.minX && o.x <= b.maxX && o.y >= b.minY && o.y <= b.maxY);
+        exits.sort((p, q) => Math.hypot(p.x - rx, p.y - ry) - Math.hypot(q.x - rx, q.y - ry));
+        return exits[0] || null;
+      };
+      const paint = () => {
+        el.style.setProperty('--x', s.x.toFixed(1) + 'px');
+        el.style.setProperty('--y', s.y.toFixed(1) + 'px');
+        el.style.setProperty('--tilt', s.tilt.toFixed(2) + 'deg');
+        el.style.setProperty('--s', s.scale.toFixed(3));
+        const size = spot.offsetWidth;
+        const reveal = (Math.hypot(s.x, s.y) - size * 0.3) / (size * 0.5);
+        slot.style.setProperty('--reveal', Math.max(0, Math.min(1, reveal)).toFixed(3));
+      };
+
+      const step = () => {
+        s.raf = 0;
+        const b = bounds();
+        const held = !!s.grab;
+        if(!held && magnetic){
+          // damped spring toward the slot (or toward the cursor pull)
+          s.vx = (s.vx + (s.tx - s.x) * 0.09) * 0.74;
+          s.vy = (s.vy + (s.ty - s.y) * 0.09) * 0.74;
+          s.x += s.vx; s.y += s.vy;
+        } else if(!held){
+          s.x += s.vx; s.y += s.vy;
+          s.vx *= 0.93; s.vy *= 0.93;
+          // bounce off the section walls, losing half the energy
+          if(s.x < b.minX){ s.x = b.minX; s.vx = Math.abs(s.vx) * 0.5; }
+          if(s.x > b.maxX){ s.x = b.maxX; s.vx = -Math.abs(s.vx) * 0.5; }
+          if(s.y < b.minY){ s.y = b.minY; s.vy = Math.abs(s.vy) * 0.5; }
+          if(s.y > b.maxY){ s.y = b.maxY; s.vy = -Math.abs(s.vy) * 0.5; }
+          // repelled: leave the element, bounce off it and drift a bit further away
+          const hit = repel(s.x, s.y, b);
+          if(hit){
+            s.x = hit.x; s.y = hit.y;
+            if(hit.nx) s.vx = hit.nx * (Math.abs(s.vx) * 0.6 + 3);
+            if(hit.ny) s.vy = hit.ny * (Math.abs(s.vy) * 0.6 + 3);
+          }
+        }
+        const targetTilt = Math.max(-18, Math.min(18, s.vx * 1.4));
+        const targetScale = held ? 1.12 : (magnetic && (s.tx || s.ty) ? 1.05 : 1);
+        s.tilt += (targetTilt - s.tilt) * 0.2;
+        s.scale += (targetScale - s.scale) * 0.25;
+        paint();
+        const moving = Math.abs(s.vx) > 0.05 || Math.abs(s.vy) > 0.05 ||
+          (magnetic && Math.hypot(s.tx - s.x, s.ty - s.y) > 0.3) ||
+          Math.abs(s.tilt - targetTilt) > 0.05 || Math.abs(s.scale - targetScale) > 0.002;
+        if(held || moving) s.raf = requestAnimationFrame(step);
+        else if(magnetic && !s.tx && !s.ty){ s.x = s.y = 0; paint(); }
+      };
+      const kick = () => { if(!s.raf) s.raf = requestAnimationFrame(step); };
+
+      el.addEventListener('pointerdown', (e) => {
+        if(e.button !== 0) return;
+        e.preventDefault();
+        s.grab = { id: e.pointerId, dx: e.clientX - s.x, dy: e.clientY - s.y, t: performance.now() };
+        s.vx = s.vy = 0;
+        el.classList.add('is-grabbed');
+        // last grabbed icon sits on top of the other one
+        // (re-parent before capturing: moving a node drops its pointer capture)
+        stkLayer.appendChild(spot);
+        el.setPointerCapture(e.pointerId);
+        kick();
+      });
+      el.addEventListener('pointermove', (e) => {
+        if(!s.grab || e.pointerId !== s.grab.id) return;
+        const b = bounds();
+        let nx = Math.max(b.minX, Math.min(b.maxX, e.clientX - s.grab.dx));
+        let ny = Math.max(b.minY, Math.min(b.maxY, e.clientY - s.grab.dy));
+        const hit = repel(nx, ny, b, s.x, s.y);
+        if(hit){ nx = hit.x; ny = hit.y; }
+        const now = performance.now();
+        // velocity in px per frame (~16ms), smoothed so a jittery last move doesn't decide the throw
+        const k = 16 / Math.max(8, now - s.grab.t);
+        const cap = (v) => Math.max(-STK_VMAX, Math.min(STK_VMAX, v));
+        s.vx = cap(s.vx * 0.5 + (nx - s.x) * k * 0.5);
+        s.vy = cap(s.vy * 0.5 + (ny - s.y) * k * 0.5);
+        s.x = nx; s.y = ny; s.grab.t = now;
+      });
+      const release = (e) => {
+        if(!s.grab || e.pointerId !== s.grab.id) return;
+        // a pause before letting go means no throw
+        if(performance.now() - s.grab.t > 80 || stkReduce.matches){ s.vx = s.vy = 0; }
+        s.grab = null;
+        el.classList.remove('is-grabbed');
+        if(magnetic){
+          s.tx = s.ty = 0;
+          s.vx *= 0.4; s.vy *= 0.4;
+          if(stkReduce.matches){ s.x = s.y = 0; }
+        }
+        // let go against the form: it shoves the icon away
+        const touch = !stkReduce.matches && repel(s.x, s.y, bounds(), s.x, s.y, STK_GAP + 4);
+        if(touch){ s.vx += touch.nx * 4.5; s.vy += touch.ny * 4.5; }
+        kick();
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+
+      if(magnetic){
+        // cursor pull: within ~1.5 icons of the slot centre, lean a third of the way in
+        stkSection.addEventListener('pointermove', (e) => {
+          if(s.grab || e.pointerType !== 'mouse' || stkReduce.matches) return;
+          const r = spot.getBoundingClientRect();
+          const dx = e.clientX - (r.left + r.width / 2);
+          const dy = e.clientY - (r.top + r.height / 2);
+          const near = Math.hypot(dx, dy) < r.width * 1.5;
+          const tx = near ? dx * 0.3 : 0;
+          const ty = near ? dy * 0.3 : 0;
+          if(tx === s.tx && ty === s.ty) return;
+          s.tx = tx; s.ty = ty;
+          kick();
+        });
+        stkSection.addEventListener('pointerleave', () => {
+          if(s.grab) return;
+          s.tx = s.ty = 0;
+          kick();
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        const b = bounds();
+        s.x = Math.max(b.minX, Math.min(b.maxX, s.x));
+        s.y = Math.max(b.minY, Math.min(b.maxY, s.y));
+        paint();
+        kick();
+      });
+      // the form changes height between steps: push the icon out if it grows into it
+      if(avoidEl && 'ResizeObserver' in window) new ResizeObserver(kick).observe(avoidEl);
+    });
+  }
+
+</script>
+
+<style is:global>
+  /* ============================================
+     Final CTA
+     ============================================ */
+  .final-cta{
+    position: relative;
+    /* slides up over the pinned FAQ (same cover as FAQ over Blog) */
+    z-index: 3;
+    /* top: casts on FAQ as it covers it; bottom: lifts off the footer */
+    box-shadow: 0 -40px 80px rgba(31,31,30,.22), 0 40px 80px rgba(0,0,0,.55);
+    padding: clamp(80px, 14vh, 160px) 0;
+    /* rounded lip + hairline so its edge reads against the dark footer */
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+    border-bottom: 1px solid rgba(228,228,228,.1);
+    overflow:hidden;
+    /* dark tokens again: body turns .theme-cream before this section */
+    --ink: #1F1F1E; --paper: #E4E4E4; --mute: #8c8c84;
+    --line: rgba(228,228,228,0.10); --line-strong: rgba(228,228,228,0.22);
+    background: var(--ink);
+    color: var(--paper);
+    isolation:isolate;
+  }
+  .final-bg{
+    position:absolute; inset:0;
+    background:
+      radial-gradient(80% 60% at 50% 30%, rgba(138,107,255,.35) 0%, transparent 60%),
+      radial-gradient(60% 60% at 80% 80%, rgba(231,201,140,.18) 0%, transparent 60%),
+      linear-gradient(180deg, #1a1a19 0%, #0e0e0d 100%);
+    z-index: -1;
+  }
+  .final-grid{
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(228,228,228,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(228,228,228,.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, transparent 80%);
+    z-index: -1;
+  }
+  /* ============================================
+     Contact: centered head, three-step brief below
+     Same centered section-name treatment as the rest of the page. The form
+     is a glass card over the violet glow; its steps sit side by side in a
+     track that slides, and the viewport height follows the active step
+     (contact-form.js), so nothing jumps.
+     ============================================ */
+  .final-layout{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: clamp(40px, 6vh, 64px);
+  }
+  .final-copy{ text-align: center; }
+  .final-cta .eyebrow{ color: rgba(228,228,228,.6); letter-spacing: .32em; }
+  .final-cta .eyebrow::before{ display: none; }
+  .final-cta h2{
+    font-size: clamp(40px, 5.6vw, 88px);
+    line-height: 1; letter-spacing: -0.035em;
+    margin: 22px auto 0;
+    color:#fff;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .final-cta h2 .it{ font-family: var(--display); font-style: normal; font-weight: 400; color: var(--violet-2); }
+  .final-copy > p{
+    margin: 22px auto 0;
+    max-width: 46ch;
+    color: rgba(228,228,228,.7);
+    font-size: clamp(16px, 1.2vw, 18px);
+    line-height: 1.55;
+  }
+
+  .cf-card{
+    position: relative;
+    width: 100%; max-width: 580px;
+    text-align: left;
+    padding: 28px 28px 24px;
+    border-radius: var(--r-lg);
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+    border: 1px solid rgba(228,228,228,.13);
+    box-shadow: 0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .cf-progress{ height: 2px; border-radius: 2px; background: rgba(228,228,228,.14); overflow: hidden; }
+  .cf-bar{
+    display: block; height: 100%; width: calc(var(--cf-p, 1) / 3 * 100%);
+    max-width: 100%;
+    background: linear-gradient(90deg, var(--violet), var(--violet-2));
+    transition: width .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .cf-count{
+    margin: 14px 0 0;
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--mute);
+  }
+  .cf-count b{ font-weight: 500; color: var(--paper); }
+  .cf-count-r, .cf-card.is-review .cf-count-q{ display: none; }
+  .cf-card.is-review .cf-count-r{ display: inline; }
+
+  /* overflow clips the neighbour steps; the padding keeps focus rings visible */
+  .cf-viewport{
+    overflow: hidden;
+    margin: 0 -4px; padding: 0 4px;
+    transition: height .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .cf-track{
+    display: flex; align-items: flex-start;
+    gap: 8px;
+    transition: transform .55s cubic-bezier(.2,.7,.2,1);
+  }
+  .cf-step{
+    flex: 0 0 100%; min-width: 0;
+    margin: 0; padding: 4px 0; border: 0;
+    transition: opacity .4s ease;
+  }
+  .cf-step[inert]{ opacity: 0; }
+  .cf-q{
+    float: left; width: 100%;
+    font-family: var(--display);
+    margin: 16px 0 20px; padding: 0;
+    font-size: clamp(22px, 2vw, 28px); font-weight: 500; letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .cf-q + *{ clear: both; }
+
+  .cf-opt{
+    position: relative;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(228,228,228,.16);
+    background: rgba(255,255,255,.02);
+    font-size: 15px; color: rgba(228,228,228,.88);
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease, color .2s ease;
+  }
+  .cf-opt:hover{ border-color: rgba(228,228,228,.32); background: rgba(255,255,255,.04); }
+  .cf-opt > input[type="radio"]{ position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .cf-dot{
+    flex: none; width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid rgba(228,228,228,.45);
+    display: grid; place-items: center;
+    transition: border-color .2s ease;
+  }
+  .cf-dot::after{
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--violet-2);
+    transform: scale(0); transition: transform .25s cubic-bezier(.2,.7,.2,1);
+  }
+  .cf-opt:has(> input:checked){ border-color: rgba(184,157,255,.7); background: rgba(138,107,255,.14); color: #fff; }
+  .cf-opt:has(> input:checked) .cf-dot{ border-color: var(--violet-2); }
+  .cf-opt:has(> input:checked) .cf-dot::after{ transform: scale(1); }
+  .cf-opt:has(> input:focus-visible){ outline: 2px solid var(--violet-2); outline-offset: 2px; }
+
+  /* "Other": the free-text field unfolds once the option is picked */
+  .cf-opt input.cf-other,
+  .cf-field input{
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(228,228,228,.16);
+    background: rgba(0,0,0,.22);
+    color: var(--paper);
+    font: 15px/1.4 var(--font);
+    outline: none;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .cf-opt input.cf-other::placeholder,
+  .cf-field input::placeholder{ color: rgba(228,228,228,.38); }
+  .cf-opt input.cf-other:focus,
+  .cf-field input:focus{ border-color: var(--violet-2); background: rgba(0,0,0,.3); }
+  .cf-opt input.cf-other{
+    flex-basis: 100%;
+    max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: 0;
+    opacity: 0; border-width: 0;
+    transition: max-height .3s ease, padding .3s ease, margin .3s ease, opacity .25s ease;
+  }
+  .cf-opt-other:has(> input:checked) input.cf-other{
+    max-height: 60px; padding-top: 11px; padding-bottom: 11px; margin-top: 12px;
+    opacity: 1; border-width: 1px;
+  }
+  .cf-field input.is-invalid,
+  .cf-opt input.cf-other.is-invalid{ border-color: #ff9f86; }
+
+  .cf-channels{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .cf-channels .cf-opt{ margin-bottom: 0; }
+  .cf-fields{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .cf-field > span{
+    display: block; margin-bottom: 8px;
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  .cf-summary{ margin: 0 0 22px; }
+  .cf-summary div{
+    display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(228,228,228,.1);
+  }
+  .cf-summary div:first-child{ border-top: 1px solid rgba(228,228,228,.1); }
+  .cf-summary dt{ font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); padding-top: 2px; }
+  .cf-summary dd{ margin: 0; font-size: 15px; color: #fff; overflow-wrap: anywhere; }
+  .final-cta .cf-send{ width: 100%; justify-content: center; padding: 16px 24px; font-size: 15px; background: var(--paper); color: var(--ink); }
+  .final-cta .cf-send:hover{ background: #fff; }
+  .cf-note{ margin: 14px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--mute); text-align: center; }
+  .cf-note a{ color: rgba(228,228,228,.85); text-decoration: underline; text-underline-offset: 3px; }
+  .cf-note a:hover{ color: #fff; }
+
+  .cf-nav{ display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  .cf-btn{
+    padding: 10px 20px; border-radius: 999px;
+    font: 500 13.5px/1 var(--font);
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, opacity .2s ease, transform .2s ease;
+  }
+  .cf-back{ background: transparent; color: var(--paper); border: 1px solid rgba(228,228,228,.28); }
+  .cf-back:hover:not(:disabled){ background: rgba(228,228,228,.06); }
+  .cf-back:disabled{ opacity: .35; cursor: default; }
+  .cf-next{ background: var(--paper); color: var(--ink); border: 1px solid transparent; }
+  .cf-next:hover{ background: #fff; transform: translateY(-1px); }
+  .cf-card.is-review .cf-next{ visibility: hidden; }
+  .cf-btn:focus-visible{ outline: 2px solid var(--violet-2); outline-offset: 2px; }
+  .cf-error{ margin: 12px 0 0; font-size: 13px; color: #ffb39f; }
+  .cf-error:empty{ display: none; }
+
+  /* "Or book a call": quiet link under the form, opens the Cal.com modal.
+     The negative margin pulls it closer than the layout gap. */
+  .final-call{
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: calc(20px - clamp(40px, 6vh, 64px));
+    padding: 10px 4px;
+    background: none; border: 0;
+    font: 500 16px/1 var(--font); letter-spacing: -0.01em;
+    color: rgba(228,228,228,.72);
+    cursor: pointer;
+    transition: color .25s ease;
+  }
+  .final-call svg{ width: 16px; height: 16px; transition: transform .3s ease; }
+  .final-call:hover{ color: #fff; }
+  .final-call:hover svg{ transform: translateX(4px); }
+  .final-call:focus-visible{ outline: 2px solid var(--violet-2); outline-offset: 4px; border-radius: 6px; }
+
+  @media (max-width: 560px){
+    .cf-card{ padding: 22px 18px 18px; border-radius: 18px; }
+    .cf-channels{ grid-template-columns: 1fr; gap: 8px; }
+    .cf-fields{ grid-template-columns: 1fr; }
+    .cf-summary div{ grid-template-columns: 1fr; gap: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .cf-track, .cf-viewport, .cf-bar, .cf-step{ transition: none; }
+  }
+  /* ============================================
+     Contact stickers (zero.university style)
+     Two glossy app icons on either side of the brief. Each one rests on a
+     recessed slot with a handwritten note that only shows once the icon is
+     moved away. Left: grab, throw, bounce off the section edges, stays where
+     dropped. Right (.is-magnetic): leans toward the cursor and springs back
+     to its slot on release (contact-stickers.js).
+     The layer ignores the pointer so the form stays usable; only the tiles
+     catch it. Position = CSS anchor (.stk-spot) + JS offset in --x/--y, so a
+     resize keeps them in their column instead of on top of the form.
+     ============================================ */
+  .stk-layer{ position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .stk-spot{
+    --size: clamp(104px, 9.4vw, 140px);
+    position: absolute;
+    width: var(--size); height: var(--size);
+  }
+  .stk-left{ left: calc(50% - min(46vw, 620px)); top: 56%; }
+  .stk-right{ left: calc(50% + min(46vw, 620px) - var(--size)); top: 36%; }
+
+  /* recessed slot under the icon (zero: translucent + inset shadow) */
+  .stk-slot{
+    --reveal: 0;
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    padding: 12%;
+    border-radius: 24%;
+    transform: rotate(var(--rot));
+    background: rgba(0,0,0,.28);
+    box-shadow: inset 0 3px 4px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.05);
+    font: 500 clamp(19px, 1.7vw, 25px)/.9 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+    letter-spacing: -.02em;
+    text-align: center;
+    color: #fff;
+    text-wrap: balance;
+  }
+  /* the note fades in as the icon leaves (no peeking during the idle bob) */
+  .stk-slot span{ opacity: var(--reveal); }
+  /* one long word: size it to the slot (cqi) so it stays on one line inside
+     the rounded corners; on small tiles it breaks at the &shy; instead */
+  .stk-right .stk-slot{ container-type: inline-size; padding: 8%; }
+  .stk-right .stk-slot span{ font-size: 17cqi; hyphens: manual; }
+
+  .stk{
+    --x: 0px; --y: 0px; --tilt: 0deg; --s: 1;
+    position: absolute; inset: 0;
+    transform: translate(var(--x), var(--y)) rotate(calc(var(--rot) + var(--tilt))) scale(var(--s));
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none; -webkit-user-select: none;
+  }
+  .stk.is-grabbed{ cursor: grabbing; }
+
+  /* idle bob lives on the tile, so it never fights the drag transform */
+  .stk-tile{
+    position: relative;
+    width: 100%; height: 100%;
+    display: grid; place-items: center;
+    border-radius: 24%;
+    background:
+      radial-gradient(120% 90% at 30% 10%, rgba(255,255,255,.55) 0%, transparent 55%),
+      linear-gradient(150deg, #f6f2e9 0%, #e6dfd0 50%, #c9bfab 100%);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255,255,255,.8),
+      inset 0 -3px 6px rgba(90,70,40,.22),
+      inset 0 0 0 1px rgba(255,255,255,.25),
+      0 18px 34px rgba(0,0,0,.45),
+      0 4px 10px rgba(0,0,0,.3);
+    transition: box-shadow .25s ease;
+    animation: stk-bob 6s ease-in-out infinite;
+  }
+  .stk-right .stk-tile{
+    background:
+      radial-gradient(120% 90% at 30% 10%, rgba(255,255,255,.28) 0%, transparent 55%),
+      linear-gradient(150deg, #a58dff 0%, #7a5af5 50%, #4d33b8 100%);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255,255,255,.3),
+      inset 0 -2px 6px rgba(20,0,80,.35),
+      inset 0 0 0 1px rgba(255,255,255,.08),
+      0 18px 34px rgba(0,0,0,.45),
+      0 4px 10px rgba(0,0,0,.3);
+    animation-delay: -3s;
+  }
+  /* glossy logo: ink on the beige tile, glowing white on the violet one */
+  .stk-logo{
+    width: 64%; height: 64%;
+    color: #1F1F1E;
+    filter: drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 2px 3px rgba(90,70,40,.25));
+  }
+  .stk-right .stk-logo{
+    color: #f5f5f5;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,.45)) drop-shadow(0 2px 3px rgba(40,20,110,.45));
+  }
+
+  .stk:hover .stk-tile{ animation-play-state: paused; }
+  .stk:hover .stk-tile, .stk.is-grabbed .stk-tile{
+    box-shadow:
+      inset 0 1.5px 0 rgba(255,255,255,.6),
+      inset 0 -3px 6px rgba(0,0,0,.2),
+      0 34px 54px rgba(0,0,0,.5),
+      0 8px 18px rgba(0,0,0,.3);
+  }
+
+  @keyframes stk-bob{
+    0%, 100%{ transform: translateY(0); }
+    50%{ transform: translateY(-8px); }
+  }
+
+  /* narrow screens: smaller, tucked into the top corners above the headline */
+  @media (max-width: 900px){
+    .stk-spot{ --size: 68px; }
+    .stk-left{ left: 14px; top: 76px; }
+    .stk-right{ left: calc(100% - 14px - var(--size)); top: 84px; }
+    .stk-slot{ font-size: 13px; padding: 8%; }
+    .stk-right .stk-slot span{ font-size: 13px; }
+    .stk-tile{ animation: none; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .stk-tile{ animation: none; }
+  }
+
+  /* On highbuilds.com Contacto slid over the FAQ; here it closes the page. */
+  .legacy-contact .final-cta{ box-shadow: none; }
+</style>

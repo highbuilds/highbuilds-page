@@ -170,3 +170,79 @@
     transition: none;
   }
 }
+.lg h1,
+.lg h2,
+.lg h3,
+.lg h4 {
+  font-family: var(--display);
+}
+.lg .h-display {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(40px, 6.4vw, 96px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.lg .h-display .it {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.lg .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.lg .btn:hover {
+  transform: translateY(-1px);
+}
+.lg .btn-primary {
+  background: var(--paper);
+  color: var(--ink);
+}
+.lg .btn-primary:hover {
+  background: #fff;
+}
+.lg .btn-ghost {
+  background: transparent;
+  color: var(--paper);
+  border-color: var(--line-strong);
+}
+.lg .btn-ghost:hover {
+  background: rgba(228, 228, 228, 0.06);
+}
+.lg .theme-cream .btn-primary,
+.lg.theme-cream .btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lg .theme-cream .btn-primary:hover,
+.lg.theme-cream .btn-primary:hover {
+  background: #000;
+}
+.lg .theme-cream .btn-ghost,
+.lg.theme-cream .btn-ghost {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.lg .btn .arr {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lg .btn:hover .arr {
+  transform: translateX(3px);
+}

@@ -1,0 +1,55 @@
+---
+// highbuilds.com's blog-progress.js: the reading rail (skiper95) on articles.
+---
+
+<script>
+  /* ============================================
+     Blog article — scroll progress rail (skiper95)
+     Progress runs from the top of the article to the moment its end reaches
+     the bottom of the viewport. The marker eases toward the target each
+     frame (a light spring feel); reduced motion snaps instead.
+     ============================================ */
+  const spRail = document.getElementById('spRail');
+  const spArticle = document.getElementById('post');
+  if(spRail && spArticle){
+    const spFill = spRail.querySelector('.sp-ticks.is-fill');
+    const spMark = spRail.querySelector('.sp-mark');
+    const spNum = spMark.querySelector('span');
+    const spReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let spTarget = 0, spCur = 0, spRaf = 0, spShown = -1;
+
+    const spMeasure = () => {
+      const r = spArticle.getBoundingClientRect();
+      const range = r.height - window.innerHeight;
+      const p = range > 0 ? -r.top / range : (r.top < 0 ? 1 : 0);
+      spTarget = Math.min(1, Math.max(0, p));
+      // hide while the header is still in view and after the article ends
+      spRail.classList.toggle('is-on', r.top < window.innerHeight * 0.4 && r.bottom > window.innerHeight * 0.5);
+    };
+
+    const spPaint = () => {
+      const h = spRail.clientHeight;
+      spFill.style.clipPath = `inset(0 0 ${((1 - spCur) * 100).toFixed(2)}% 0)`;
+      spMark.style.transform = `translateY(${(spCur * h).toFixed(2)}px)`;
+      const n = Math.round(spCur * 100);
+      if(n !== spShown){ spShown = n; spNum.textContent = n; }
+    };
+
+    const spTick = () => {
+      const d = spTarget - spCur;
+      spCur = spReduce.matches || Math.abs(d) < 0.0005 ? spTarget : spCur + d * 0.18;
+      spPaint();
+      spRaf = spCur !== spTarget ? requestAnimationFrame(spTick) : 0;
+    };
+
+    const spUpdate = () => {
+      spMeasure();
+      if(!spRaf) spRaf = requestAnimationFrame(spTick);
+    };
+
+    window.addEventListener('scroll', spUpdate, { passive: true });
+    window.addEventListener('resize', spUpdate);
+    if(window.ResizeObserver) new ResizeObserver(spUpdate).observe(spArticle);
+    spUpdate();
+  }
+</script>

@@ -1,0 +1,129 @@
+<div class="pblur pblur-top" aria-hidden="true"></div><div class="pblur pblur-bottom" aria-hidden="true"></div>
+<div class="sp-rail" id="spRail" aria-hidden="true">
+  <div class="sp-ticks is-track"></div>
+  <div class="sp-ticks is-fill"></div>
+  <div class="sp-mark"><span>0</span></div>
+</div>
+
+  <header class="post-head">
+    <div class="post-col">
+      <a class="post-back" href="/blog/" data-reveal>← Todos los artículos</a>
+      <div><span class="eyebrow" data-reveal style="--d:60ms">SEO e IA</span></div>
+      <h1 class="h-section post-title" data-reveal style="--d:120ms">Cómo lograr que ChatGPT, Gemini y Perplexity <span class="it">recomienden</span> tu negocio</h1>
+      <p class="post-lead" data-reveal style="--d:180ms">Tus clientes ya no solo buscan en Google: le preguntan a una IA a quién contratar. Así deciden los asistentes qué negocios citar, y lo que puedes hacer desde tu sitio para estar en esa respuesta.</p>
+      <div class="bl-meta" data-reveal style="--d:240ms">
+        <img src="/media/team/kevin.webp" alt="" width="34" height="34" decoding="async">
+        <span class="bl-who">
+          <span class="bl-author">Kevin Rodríguez</span>
+          <span class="bl-when"><time datetime="2026-09-03">3 sep 2026</time> <span class="bl-dot">·</span> 7 min de lectura</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-cover bl-4" data-reveal style="--d:300ms">
+    <div class="bl-cover" role="img" aria-label="Portada abstracta en tonos índigo y turquesa"></div>
+  </div>
+
+  <article class="post-body" id="post">
+    <div class="post-col">
+      <p>Antes, alguien que necesitaba un sitio web para su consultorio escribía "diseño web Bogotá" y abría diez pestañas. Hoy, cada vez más gente le pregunta a ChatGPT "¿qué estudio me recomiendas para hacer la página de mi consultorio?" y lee una respuesta con tres nombres. Si el tuyo no está ahí, no existes en esa conversación.</p>
+      <p>La buena noticia es que los asistentes con IA no se inventan sus recomendaciones. Buscan en la web, leen páginas y citan fuentes. Y eso se puede trabajar.</p>
+
+      <div class="post-summary">
+        <span class="eyebrow">En resumen</span>
+        <ul>
+          <li>Los asistentes con búsqueda (ChatGPT, Gemini, Perplexity, Copilot, Claude) consultan índices web en tiempo real y enlazan las páginas que usan.</li>
+          <li>Para aparecer necesitas tres cosas: que sus rastreadores puedan entrar a tu sitio, contenido que responda preguntas concretas y señales fuera de tu sitio de que tu negocio es real y confiable.</li>
+          <li>No es un truco aparte del SEO. Es SEO bien hecho, escrito para que sea fácil de citar.</li>
+        </ul>
+      </div>
+
+      <h2>Cómo decide una IA a <span class="it">quién</span> citar</h2>
+      <p>Cuando le haces una pregunta a un asistente con búsqueda activada, el proceso se parece a esto: convierte tu pregunta en varias búsquedas, consulta un índice web (propio o de un buscador como Bing o Google), lee los resultados más relevantes y redacta una respuesta con enlaces a las fuentes que usó.</p>
+      <p>Google lo dice en su documentación para propietarios de sitios: sus funciones de IA, como AI Overviews y AI Mode, se apoyan en los mismos sistemas de la Búsqueda, y no hay requisitos técnicos adicionales para aparecer en ellas. Dicho de otra forma: si Google no encuentra tu sitio, Gemini tampoco.</p>
+      <blockquote>La IA no recomienda al que más grita. Recomienda al que mejor responde.</blockquote>
+
+      <h2>Paso 1: deja entrar a los <span class="it">rastreadores</span> correctos</h2>
+      <p>Antes de hablar de contenido, revisa que no estés cerrando la puerta. Cada empresa usa rastreadores con nombres distintos en tu <code>robots.txt</code>, y no todos hacen lo mismo: unos buscan en tiempo real y otros recopilan contenido para entrenar modelos.</p>
+      <div class="post-table is-wrap">
+        <table>
+          <thead><tr><th>Rastreador</th><th>Empresa</th><th>Para qué sirve</th></tr></thead>
+          <tbody>
+            <tr><td>Googlebot</td><td>Google</td><td>Indexar para la Búsqueda, incluidos AI Overviews y AI Mode.</td></tr>
+            <tr><td>Google&#8209;Extended</td><td>Google</td><td>No es un robot aparte: es una instrucción que controla si tu contenido se usa en los modelos Gemini. No afecta tu posición en la Búsqueda.</td></tr>
+            <tr><td>Bingbot</td><td>Microsoft</td><td>Indexar para Bing y Copilot. Varios asistentes se apoyan en resultados de Bing.</td></tr>
+            <tr><td>OAI&#8209;SearchBot</td><td>OpenAI</td><td>Mostrar tu sitio en las búsquedas de ChatGPT.</td></tr>
+            <tr><td>GPTBot</td><td>OpenAI</td><td>Recopilar contenido para entrenar modelos de OpenAI.</td></tr>
+            <tr><td>PerplexityBot</td><td>Perplexity</td><td>Indexar para las respuestas de Perplexity.</td></tr>
+            <tr><td>Claude&#8209;SearchBot</td><td>Anthropic</td><td>Indexar para las búsquedas de Claude.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Puedes bloquear el entrenamiento (GPTBot, Google-Extended) y seguir permitiendo la búsqueda (OAI-SearchBot, Googlebot). Es una decisión de negocio válida. Lo que no tiene sentido es bloquear los de búsqueda y después preguntarse por qué la IA no te menciona.</p>
+      <p class="post-note">Si tu dominio está en Cloudflare, revisa también su configuración de bots: desde julio de 2025 permite bloquear rastreadores de IA con un clic y en dominios nuevos lo propone activado. Un <code>robots.txt</code> perfecto no sirve si el firewall bloquea antes.</p>
+
+      <h2>Paso 2: escribe para ser <span class="it">citado</span></h2>
+      <p>Un asistente cita fragmentos, no páginas completas. Las páginas que más se citan comparten estos rasgos:</p>
+      <ul>
+        <li><b>Responden arriba.</b> La respuesta a la pregunta principal está en las primeras líneas, en dos o tres frases, antes de desarrollar. Como el resumen al inicio de este artículo.</li>
+        <li><b>Usan subtítulos que suenan a preguntas reales:</b> "¿Cuánto cuesta…?", "¿Qué diferencia hay entre…?", "¿Cómo se hace…?".</li>
+        <li><b>Traen datos verificables</b> con su fuente: cifras, fechas, nombres de estudios o documentación oficial.</li>
+        <li><b>Comparan con tablas y listas.</b> Son fáciles de extraer sin que pierdan sentido.</li>
+        <li><b>Dicen quién escribe</b> y por qué sabe del tema: nombre, cargo, experiencia.</li>
+        <li><b>Son específicas.</b> "Diseño web para clínicas dentales en Bogotá" compite mejor en una respuesta que "soluciones digitales integrales".</li>
+      </ul>
+      <p>Hay evidencia de que funciona. En el estudio <i>GEO: Generative Engine Optimization</i> (investigadores de Princeton, Georgia Tech, el Allen Institute for AI y el IIT Delhi, 2023), añadir citas a fuentes, estadísticas y citas textuales aumentó la visibilidad de las páginas en respuestas generadas hasta en un 40% en sus pruebas. Repetir palabras clave, en cambio, no ayudó.</p>
+
+      <h2>Paso 3: datos estructurados que las máquinas <span class="it">entienden</span></h2>
+      <p>Los datos estructurados (vocabulario schema.org, normalmente en formato JSON-LD) le dicen a los buscadores sin ambigüedad qué es cada cosa: cómo se llama tu empresa, en qué ciudad está, qué servicios ofrece y quién escribió cada artículo y cuándo. Lo mínimo para un negocio de servicios:</p>
+      <ul>
+        <li><b>Organization</b> o <b>LocalBusiness</b>: nombre, logo, dirección, teléfono y perfiles oficiales (<code>sameAs</code>).</li>
+        <li><b>Service</b> para cada servicio principal.</li>
+        <li><b>BlogPosting</b> o <b>Article</b> con autor y fecha en cada artículo.</li>
+        <li><b>FAQPage</b> donde tengas preguntas frecuentes reales. Google ya casi no las muestra como resultado enriquecido, pero el marcado sigue ayudando a entender la página.</li>
+      </ul>
+      <p>Valídalos gratis con la <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener">Prueba de resultados enriquecidos</a> de Google y con el <a href="https://validator.schema.org/" target="_blank" rel="noopener">validador de schema.org</a>.</p>
+
+      <h2>Paso 4: que otros <span class="it">hablen</span> de ti</h2>
+      <p>Los asistentes contrastan fuentes. Si tu sitio dice que eres "la mejor agencia del país" y nadie más te menciona, esa frase pesa poco. Lo que sí suma:</p>
+      <ul>
+        <li>Un <a href="/blog/aparecer-en-google-maps/">Perfil de Empresa en Google</a> completo y con reseñas recientes.</li>
+        <li>El mismo nombre, dirección y teléfono en todas partes: sitio, Google, directorios y redes.</li>
+        <li>Menciones en medios, gremios, directorios de tu industria y sitios de tus clientes.</li>
+        <li>Presencia donde la gente conversa en público: LinkedIn, YouTube, foros y comunidades de tu sector.</li>
+        <li>Una página "Nosotros" con personas reales, trayectoria y proyectos que se puedan comprobar.</li>
+      </ul>
+
+      <h2>¿Y el archivo <span class="it">llms.txt</span>?</h2>
+      <p>Es una propuesta de 2024: un archivo en Markdown en la raíz del sitio que resume su contenido para modelos de lenguaje. Es barato de hacer y no hace daño, pero hoy ninguno de los grandes buscadores ha confirmado que lo use para decidir qué citar. Tómalo como complemento, no como estrategia.</p>
+
+      <h2>Mide si ya te <span class="it">mencionan</span></h2>
+      <ol>
+        <li>Pregúntale a ChatGPT, Gemini, Perplexity y Copilot lo mismo que preguntaría un cliente: "¿Quién hace [tu servicio] en [tu ciudad]?". Anota si apareces y qué fuentes citan.</li>
+        <li>Repite con variaciones: por presupuesto, por industria y en inglés si vendes fuera del país.</li>
+        <li>En Google Analytics, revisa las visitas que llegan desde <code>chatgpt.com</code>, <code>perplexity.ai</code>, <code>gemini.google.com</code> o <code>copilot.microsoft.com</code>.</li>
+        <li>Mira las fuentes que la IA sí cita para tus preguntas. Ahí tienes la lista de sitios donde te conviene estar.</li>
+      </ol>
+
+      <h2>Cómo lo hacemos en <span class="it">HighBuilds</span></h2>
+      <p>Cada sitio que entregamos sale con <code>robots.txt</code> y sitemap revisados, datos estructurados, versiones en español e inglés cuando aplica y una estructura de contenido pensada para responder las preguntas reales de tus clientes. Es lo mismo que aplicamos en este blog.</p>
+
+      <h2>Preguntas <span class="it">frecuentes</span></h2>
+      <h3>¿El SEO para IA reemplaza al SEO tradicional?</h3>
+      <p>No, lo complementa. Los asistentes con búsqueda se apoyan en índices web, así que un sitio rápido, indexado y con buen contenido sigue siendo la base.</p>
+      <h3>¿Cuánto tarda en notarse?</h3>
+      <p>Los cambios técnicos, como desbloquear rastreadores o enviar el sitemap, pueden reflejarse en semanas. La autoridad que viene de menciones externas se construye en meses.</p>
+      <h3>¿Se puede pagar para aparecer en las respuestas de ChatGPT?</h3>
+      <p>Las respuestas orgánicas de los asistentes no se venden. Donde existen anuncios, van separados y marcados como publicidad.</p>
+
+      <div class="post-cta">
+        <h2>¿La IA ya recomienda <span class="it">tu</span> negocio?</h2>
+        <p>Te enviamos un diagnóstico corto: qué responden los asistentes cuando preguntan por tu servicio y qué ajustaríamos primero en tu sitio.</p>
+        <a class="btn btn-primary" href="https://wa.me/573508475497?text=Hola%2C%20quiero%20saber%20si%20la%20IA%20recomienda%20mi%20negocio" target="_blank" rel="noopener">
+          <span>Pedir diagnóstico por WhatsApp</span>
+          <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </article>

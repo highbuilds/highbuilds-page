@@ -1,0 +1,200 @@
+  /* ============================================
+     Blog
+     ============================================ */
+  /* cream like Team; sits between Team and FAQ. Sticks once its bottom meets
+     the screen edge (--blog-stick from faq-cover.js) so FAQ covers it. */
+  #blog{
+    position: sticky;
+    top: var(--blog-stick, 0px);
+    z-index: 1;
+    /* little air above (Team already ends with padding), more below */
+    padding: clamp(24px, 3vh, 40px) 0 clamp(110px, 16vh, 180px);
+  }
+
+  .blog-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .bl-card{
+    position: relative;
+    display: flex; flex-direction: column;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: #F6F3EC;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 18px 40px -30px rgba(31,31,30,.45);
+    transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+  }
+  .bl-card:hover{
+    transform: translateY(-4px);
+    border-color: var(--line-strong);
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 28px 50px -30px rgba(31,31,30,.55);
+  }
+
+  /* cover: gradient + film grain */
+  .bl-cover{
+    position: relative;
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+  }
+  .bl-cover::before{
+    content: ""; position: absolute; inset: -10%;
+    background: var(--cover);
+    transition: transform .9s cubic-bezier(.2,.7,.2,1);
+  }
+  .bl-card:hover .bl-cover::before{ transform: scale(1.06); }
+  .bl-cover::after{
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    opacity: .55;
+  }
+  .bl-1 .bl-cover{
+    --cover:
+      radial-gradient(120% 90% at 80% 110%, #3b1c0e 0%, transparent 55%),
+      linear-gradient(118deg, #6b6450 0%, #b9857a 34%, #e7b08f 52%, #c07a4a 68%, #4a2412 100%);
+  }
+  .bl-2 .bl-cover{
+    --cover:
+      radial-gradient(90% 120% at 0% 100%, #e0415a 0%, transparent 55%),
+      radial-gradient(90% 120% at 100% 0%, #3f7fe0 0%, transparent 60%),
+      linear-gradient(135deg, #8a3fc9 0%, #5b2bb8 60%, #3a2aa8 100%);
+  }
+  .bl-3 .bl-cover{
+    --cover:
+      linear-gradient(160deg, transparent 58%, #1f1d14 80%),
+      linear-gradient(118deg, #4aa6b5 0%, #f1ecd8 30%, #e7c98c 48%, #f0d34a 62%, #8a6bff 78%, #2b2a24 100%);
+  }
+  /* covers for /blog/ articles beyond the three home cards */
+  .bl-4 .bl-cover{
+    --cover:
+      radial-gradient(80% 110% at 85% 10%, #b89dff 0%, transparent 55%),
+      radial-gradient(70% 90% at 10% 100%, #2fd3c1 0%, transparent 60%),
+      linear-gradient(140deg, #1d1a3a 0%, #3b2f8f 55%, #151427 100%);
+  }
+  .bl-5 .bl-cover{
+    --cover:
+      radial-gradient(100% 90% at 20% 0%, #f4e7c4 0%, transparent 60%),
+      linear-gradient(125deg, #c9b98a 0%, #8f9a6b 40%, #3f5b3c 75%, #1f2a1d 100%);
+  }
+  .bl-6 .bl-cover{
+    --cover:
+      radial-gradient(90% 120% at 100% 100%, #0b3d2e 0%, transparent 55%),
+      linear-gradient(115deg, #d9f7c9 0%, #5fd48a 35%, #1f9e6a 62%, #0f4f47 100%);
+  }
+  .bl-7 .bl-cover{
+    --cover:
+      radial-gradient(40% 60% at 68% 42%, #f25c4a 0%, transparent 70%),
+      linear-gradient(150deg, #e9eef2 0%, #9fc3e0 38%, #4f86c6 66%, #1d3557 100%);
+  }
+  .bl-8 .bl-cover{
+    --cover:
+      radial-gradient(60% 120% at 100% 50%, #2b2a24 0%, transparent 70%),
+      linear-gradient(100deg, #f3d2c9 0%, #e79aa6 30%, #b58cf0 62%, #5a3fa8 100%);
+  }
+  .bl-9 .bl-cover{
+    --cover:
+      radial-gradient(90% 100% at 0% 0%, #ffd27a 0%, transparent 55%),
+      linear-gradient(130deg, #f0a93b 0%, #c2562b 45%, #5a2418 75%, #1f1d14 100%);
+  }
+  .bl-10 .bl-cover{
+    --cover:
+      radial-gradient(70% 100% at 90% 90%, #7ff0d8 0%, transparent 55%),
+      linear-gradient(135deg, #0c2f3a 0%, #13606e 45%, #2aa6a0 75%, #0a1f26 100%);
+  }
+  .bl-11 .bl-cover{
+    --cover:
+      radial-gradient(60% 80% at 18% 20%, #d4f56a 0%, transparent 60%),
+      linear-gradient(150deg, #2a2366 0%, #4b3fc4 50%, #1a1640 100%);
+  }
+  .bl-12 .bl-cover{
+    --cover:
+      radial-gradient(80% 100% at 100% 0%, #8a6bff 0%, transparent 60%),
+      radial-gradient(45% 60% at 12% 90%, #b8b3a6 0%, transparent 70%),
+      linear-gradient(120deg, #2b2a24 0%, #45423a 45%, #1f1f1e 100%);
+  }
+  /* AI agents guide: the three 3D characters on their own light-gray render */
+  .bl-13 .bl-cover{
+    --cover: url("/media/blog/agentes/portada.webp") center / contain no-repeat, #EEEEEE;
+  }
+  /* the shared ::before bleeds 10% past the card, which clipped Muse's head:
+     keep the whole render in view (its edges are the same flat gray) */
+  .bl-13 .bl-cover::before{ inset: 0; }
+  /* automation guide: the 3D worker at his desk on the guide's own lavender */
+  .bl-14 .bl-cover{
+    --cover: url("/media/blog/automatizar/portada.webp") center 62% / auto 86% no-repeat, #B19CF8;
+  }
+  .bl-14 .bl-cover::before{ inset: 0; }
+
+  .bl-read{
+    position: absolute; top: 16px; right: 18px; z-index: 2;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 500;
+    color: #fff;
+    text-shadow: 0 1px 8px rgba(0,0,0,.35);
+  }
+  .bl-read svg{ width: 13px; height: 13px; transition: transform .3s ease; }
+  .bl-card:hover .bl-read svg{ transform: translate(2px, -2px); }
+
+  .bl-body{
+    flex: 1;
+    display: flex; flex-direction: column;
+    padding: 26px 26px 24px;
+  }
+  .bl-title{
+    font-size: clamp(19px, 1.5vw, 22px);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.24;
+    margin: 0 0 12px;
+  }
+  .bl-excerpt{
+    color: var(--mute);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 26px;
+  }
+
+  /* avatar + name, with date · read time underneath */
+  .bl-meta{
+    margin-top: auto;
+    display: flex; align-items: center; gap: 10px;
+    min-width: 0;
+  }
+  .bl-meta img{
+    width: 34px; height: 34px;
+    border-radius: 999px;
+    object-fit: cover; object-position: center 18%;
+    flex: none;
+  }
+  .bl-who{
+    display: flex; flex-direction: column; gap: 2px;
+    min-width: 0;
+  }
+  .bl-author{
+    font-size: 13.5px;
+    color: var(--fg); font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bl-when{
+    font-size: 12.5px;
+    color: var(--mute);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bl-dot{ opacity: .5; margin: 0 2px; }
+
+  /* the whole card is clickable via the title link */
+  .bl-title a::after{ content: ""; position: absolute; inset: 0; z-index: 3; }
+  .bl-title a:focus-visible{ outline: none; }
+  .bl-card:has(.bl-title a:focus-visible){ outline: 2px solid var(--violet); outline-offset: 3px; }
+
+  @media (max-width: 980px){
+    .blog-grid{ grid-template-columns: 1fr 1fr; }
+    .bl-card:last-child{ display: none; }
+  }
+  @media (max-width: 640px){
+    .blog-grid{ grid-template-columns: 1fr; }
+    .bl-card:last-child{ display: flex; }
+  }

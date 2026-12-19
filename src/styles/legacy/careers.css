@@ -1,0 +1,209 @@
+  /* ============================================
+     Careers page (/unetenos/ · /en/join-us/)
+     Standalone light page modeled on hear.ai/careers: hero, four "why"
+     cards, open roles grouped by area (filter chips + accordion rows,
+     rendered by careers.js from one data table for both languages) and a
+     closing "don't see your role?" call.
+     White dominates: the page redefines the base tokens so shared pieces
+     (buttons, eyebrow, section titles) flip to dark-on-white. The footer
+     keeps the site's dark tokens. The shared nav reads the white page
+     behind it and turns into a dark pill on its own (nav-knockout.js).
+     ============================================ */
+  html{ background: #fff; }
+  .cr-page{
+    --bg: #fff;
+    --fg: #1F1F1E;
+    --paper: #fff;
+    --mute: #6a6a62;
+    --line: rgba(31,31,30,.09);
+    --line-strong: rgba(31,31,30,.18);
+    --cr-accent: #5f4dbd;
+    --cr-soft: #F7F7F5;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .cr-page .btn-primary{ background: var(--ink); color: #fff; }
+  .cr-page .btn-primary:hover{ background: #000; }
+  .cr-page .h-section .it,
+  .cr-page .h-display .it{ color: var(--cr-accent); }
+
+  /* ---- Hero ---- */
+  .cr-hero{
+    position: relative; isolation: isolate; overflow: hidden;
+    padding: clamp(150px, 24vh, 240px) 0 clamp(80px, 12vh, 130px);
+    text-align: center;
+  }
+  .cr-hero::before{
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background:
+      radial-gradient(60% 55% at 50% 0%, rgba(138,107,255,.16) 0%, transparent 65%),
+      radial-gradient(40% 40% at 85% 70%, rgba(231,201,140,.18) 0%, transparent 70%);
+    /* fade out before the section edge so the glow has no visible seam */
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+  .cr-hero::after{
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background-image:
+      linear-gradient(rgba(31,31,30,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(31,31,30,.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(60% 70% at 50% 30%, #000 0%, transparent 80%);
+    mask-image: radial-gradient(60% 70% at 50% 30%, #000 0%, transparent 80%);
+  }
+  .cr-hero .eyebrow::before{ display: none; }
+  .cr-hero .eyebrow{ letter-spacing: .32em; }
+  .cr-hero .h-display{
+    margin: 22px auto 0; max-width: 15ch; color: var(--fg); text-wrap: balance;
+  }
+  .cr-hero .lead{
+    margin: 26px auto 0; max-width: 54ch;
+    font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6;
+    color: var(--mute);
+  }
+  .cr-hero .btn{ margin-top: 36px; }
+
+  .cr-h2{ text-align: center; }
+  .cr-h2 .h-section{ color: var(--fg); }
+  .cr-h2 p{
+    margin: 16px auto 0; max-width: 46ch;
+    color: var(--mute); font-size: clamp(15px, 1.1vw, 17px); line-height: 1.55;
+  }
+
+  /* ---- Why ---- */
+  .cr-why{ padding: clamp(40px, 6vh, 70px) 0 clamp(80px, 12vh, 130px); }
+  .cr-why-grid{
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    max-width: 1040px; margin: 48px auto 0;
+  }
+  .cr-card{
+    padding: 28px 28px 30px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: var(--cr-soft);
+    transition: border-color .3s ease, transform .3s ease, box-shadow .3s ease, background .3s ease;
+  }
+  .cr-card:hover{
+    border-color: var(--line-strong); background: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 22px 44px -30px rgba(31,31,30,.35);
+  }
+  .cr-ico{
+    width: 38px; height: 38px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: rgba(95,77,189,.08); color: var(--cr-accent);
+    border: 1px solid rgba(95,77,189,.18);
+  }
+  .cr-ico svg{ width: 18px; height: 18px; }
+  .cr-card h3{
+    margin: 20px 0 10px;
+    font-size: 21px; font-weight: 500; letter-spacing: -0.015em; color: var(--fg);
+  }
+  .cr-card p{
+    margin: 0;
+    font-size: 12.5px; line-height: 1.7; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--mute);
+  }
+  @media (max-width: 720px){ .cr-why-grid{ grid-template-columns: 1fr; } }
+
+  /* ---- Open roles ---- */
+  .cr-roles{ padding: 0 0 clamp(80px, 12vh, 130px); scroll-margin-top: 96px; }
+  .cr-list-wrap{ max-width: 1040px; margin: 0 auto; }
+  .cr-filters{
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    margin: 36px 0 44px;
+  }
+  .cr-chip{
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    color: #4a4a44;
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    transition: background .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .cr-chip:hover{ color: var(--fg); border-color: rgba(31,31,30,.4); }
+  .cr-chip .n{ font-size: 11px; opacity: .55; font-variant-numeric: tabular-nums; }
+  .cr-chip[aria-pressed="true"]{ background: var(--ink); color: #fff; border-color: var(--ink); }
+  .cr-chip[aria-pressed="true"] .n{ opacity: .6; }
+
+  .cr-group + .cr-group{ margin-top: 40px; }
+  .cr-group-h{
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    margin: 0 4px 14px;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 500;
+    color: var(--mute);
+  }
+  .cr-group-h span{ font-family: var(--display); font-style: normal; font-size: 15px; letter-spacing: 0; text-transform: none; }
+
+  .cr-role{
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: #fff;
+    transition: border-color .3s ease, background .3s ease, box-shadow .3s ease;
+  }
+  .cr-role + .cr-role{ margin-top: 10px; }
+  .cr-role:hover{ border-color: var(--line-strong); }
+  .cr-role.open{ border-color: var(--line-strong); background: var(--cr-soft); }
+  .cr-role-q{
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 24px;
+    text-align: left;
+  }
+  .cr-role-t{
+    display: block;
+    font-size: clamp(16px, 1.3vw, 19px); font-weight: 500; letter-spacing: .02em;
+    text-transform: uppercase; color: var(--fg);
+  }
+  .cr-tags{ display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 12px; color: var(--mute); }
+  .cr-tags .area{ color: var(--cr-accent); }
+  .cr-plus{
+    flex: none; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 1px solid var(--line-strong); color: var(--fg);
+    transition: transform .3s ease, background .3s ease, border-color .3s ease, color .3s ease;
+  }
+  .cr-plus svg{ width: 14px; height: 14px; }
+  .cr-role.open .cr-plus{ transform: rotate(45deg); background: var(--violet); border-color: var(--violet); color: #fff; }
+  .cr-role-a{
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows .45s cubic-bezier(.2,.7,.2,1);
+  }
+  .cr-role.open .cr-role-a{ grid-template-rows: 1fr; }
+  .cr-role-a > div{ overflow: hidden; }
+  .cr-role-body{
+    margin: 0 24px; padding: 20px 0 26px;
+    border-top: 1px solid var(--line);
+    color: #4a4a44; font-size: 15px; line-height: 1.65;
+  }
+  .cr-role-body h4{ margin: 0 0 8px; font-size: 15px; font-weight: 500; color: var(--fg); }
+  .cr-role-body p{ margin: 0 0 20px; max-width: 70ch; }
+  .cr-role-body ul{ margin: 0 0 24px; padding-left: 1.1em; }
+  .cr-role-body li{ margin: 0 0 6px; }
+  .cr-role-body li::marker{ color: var(--cr-accent); }
+  .cr-role-body .btn{ padding: 12px 20px; }
+  @media (max-width: 640px){
+    .cr-role-q{ padding: 18px; }
+    .cr-role-body{ margin: 0 18px; }
+  }
+
+  /* ---- Don't see your role ---- */
+  .cr-open{
+    padding: clamp(70px, 10vh, 110px) 0 clamp(100px, 14vh, 150px);
+    text-align: center;
+  }
+  .cr-open .btn{ margin-top: 30px; }
+
+  /* the footer stays dark: give it back the site's dark tokens */
+  .cr-page .footer{
+    --paper: #E4E4E4;
+    --mute: #8c8c84;
+    --line: rgba(228,228,228,.10);
+  }
+  .cr-page .footer-bottom{ border-top: 0; padding-top: 0; }
+
+  @media (prefers-reduced-motion: reduce){
+    .cr-role-a, .cr-plus, .cr-card{ transition: none; }
+  }

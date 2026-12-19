@@ -8,6 +8,7 @@ import Philosophy from '../components/sections/about/Philosophy.astro';
 import Team from '../components/sections/about/Team.astro';
 import Showcase from '../components/sections/about/Showcase.astro';
 import Blog from '../components/sections/about/Blog.astro';
+import Reveal from '../components/legacy/Reveal.astro';
 import '../styles/legacy.css';
 ---
 
@@ -24,23 +25,8 @@ import '../styles/legacy.css';
     <Showcase />
     <Blog />
   </div>
+  <Reveal />
 </BaseLayout>
-
-<script>
-  // Reveal on scroll (highbuilds.com's reveal.js) for the ported sections.
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add('in');
-          io.unobserve(e.target);
-        }
-      });
-    },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-  );
-  document.querySelectorAll('.lg [data-reveal]').forEach((el) => io.observe(el));
-</script>
 
 <style>
   /* The page starts with Nosotros: room for the floating nav above it. */

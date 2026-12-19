@@ -1,0 +1,130 @@
+<div class="pblur pblur-top" aria-hidden="true"></div><div class="pblur pblur-bottom" aria-hidden="true"></div>
+<div class="sp-rail" id="spRail" aria-hidden="true">
+  <div class="sp-ticks is-track"></div>
+  <div class="sp-ticks is-fill"></div>
+  <div class="sp-mark"><span>0</span></div>
+</div>
+
+  <header class="post-head">
+    <div class="post-col">
+      <a class="post-back" href="/blog/" data-reveal>← Todos los artículos</a>
+      <div><span class="eyebrow" data-reveal style="--d:60ms">Software a medida</span></div>
+      <h1 class="h-section post-title" data-reveal style="--d:120ms">¿Software a medida o una suscripción más? Cuándo conviene construir tu propio <span class="it">sistema</span></h1>
+      <p class="post-lead" data-reveal style="--d:180ms">Un CRM, una app de inventario, otra para turnos y un Excel que las une a todas. Muchas empresas no tienen un problema de software: tienen demasiados, y ninguno hace exactamente lo que necesitan.</p>
+      <div class="bl-meta" data-reveal style="--d:240ms">
+        <img src="/media/team/kevin.webp" alt="" width="34" height="34" decoding="async">
+        <span class="bl-who">
+          <span class="bl-author">Kevin Rodríguez</span>
+          <span class="bl-when"><time datetime="2026-10-04">4 oct 2026</time> <span class="bl-dot">·</span> 7 min de lectura</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-cover bl-12" data-reveal style="--d:300ms">
+    <div class="bl-cover" role="img" aria-label="Portada abstracta en tonos grafito y violeta"></div>
+  </div>
+
+  <article class="post-body" id="post">
+    <div class="post-col">
+      <p>Soy ingeniero de software y, aun así, lo primero que le digo a quien nos pide un desarrollo a medida es que quizá no lo necesita. Construir cuesta, y lo que se construye hay que mantenerlo. Pero hay casos en que seguir adaptando tu operación a una herramienta genérica sale más caro que tener la tuya. Esta guía es para distinguirlos.</p>
+
+      <div class="post-summary">
+        <span class="eyebrow">En resumen</span>
+        <ul>
+          <li>Si tu proceso es estándar (contabilidad, nómina, correo), usa software por suscripción: no tiene sentido reconstruir lo que ya está resuelto.</li>
+          <li>Construye a medida cuando el proceso es lo que te diferencia, cuando pagas licencias que casi no se usan o cuando tu equipo vive pasando datos de una herramienta a otra.</li>
+          <li>Compara el costo total a tres años, empieza con una versión mínima y deja por escrito que el código, los datos y las cuentas son de tu empresa.</li>
+        </ul>
+      </div>
+
+      <h2>Tres caminos, no <span class="it">dos</span></h2>
+      <div class="post-table is-wrap">
+        <table>
+          <thead><tr><th></th><th>Suscripción (SaaS)</th><th>Sin código</th><th>A medida</th></tr></thead>
+          <tbody>
+            <tr><td>Ejemplos</td><td>Software contable, CRM, tienda en línea por plan</td><td>Airtable, AppSheet, Glide, Notion</td><td>Una app web o móvil hecha para tu proceso</td></tr>
+            <tr><td>Arranque</td><td>Inmediato</td><td>Días o semanas</td><td>Semanas o meses</td></tr>
+            <tr><td>Costo</td><td>Mensualidad por usuario o por plan</td><td>Suscripción a la plataforma, que sube con usuarios y registros</td><td>Inversión inicial, más hosting y soporte</td></tr>
+            <tr><td>Ajuste al proceso</td><td>Tú te adaptas a la herramienta</td><td>Bastante, dentro de los límites de la plataforma</td><td>Total</td></tr>
+            <tr><td>Tus datos</td><td>En la plataforma; exportas lo que te deje</td><td>En la plataforma</td><td>En tu propia base de datos</td></tr>
+            <tr><td>Riesgo</td><td>Cambios de precio o de producto que no controlas</td><td>Topes de la plataforma cuando creces</td><td>Depender de quien lo construyó si no te entrega el código</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>El camino sin código es el que más se olvida y, para muchos equipos pequeños, el punto de partida correcto: permite probar un proceso nuevo antes de invertir en construirlo.</p>
+
+      <h2>Cinco señales de que toca <span class="it">construir</span></h2>
+
+      <h3>1. Tu equipo es el pegamento entre herramientas</h3>
+      <p>Alguien pasa cada día datos del CRM a la hoja de cálculo y de la hoja a la facturación. Si las herramientas sirven y solo falta conectarlas, a veces basta con <a href="/blog/procesos-automatizar-ia-pymes/">automatizar el proceso</a>. Si ninguna hace lo que necesitas, toca construir.</p>
+
+      <h3>2. Pagas licencias que casi no se usan</h3>
+      <p>Quince operarios con licencia completa de una plataforma en la que solo registran una cosa al día. Las suscripciones por usuario castigan justo a los equipos grandes con tareas simples.</p>
+
+      <h3>3. El proceso es tu ventaja</h3>
+      <p>Si tu forma de cotizar, producir o atender es lo que te diferencia, meterla en el molde de una herramienta genérica la deja igual a la de tu competencia, que usa la misma herramienta.</p>
+
+      <h3>4. El trabajo pasa donde la herramienta no llega</h3>
+      <p>En la bodega, en la obra, en el taller, con el celular en una mano y sin señal. Muchas plataformas están pensadas para alguien sentado frente a un computador.</p>
+
+      <h3>5. No puedes sacar tus datos</h3>
+      <p>Reportes que la plataforma no permite, exportaciones limitadas o pagas un plan superior solo para descargar lo que es tuyo.</p>
+
+      <h2>Un caso <span class="it">real</span></h2>
+      <p>En el taller de Hermanos Javela, cada mueble terminado se fotografiaba y después alguien en la oficina tipeaba sus datos en una planilla de Excel. Ningún software genérico encajaba en esa forma de trabajar, así que construimos <a href="https://highbuilds.com/proyectos/#javela-app">Registro de muebles</a>, una app web interna: el operario escanea con el celular el código de barras del sello, la app toma la foto sola y todo queda registrado contra el proyecto. Funciona sin señal dentro del taller y al final del día descarga el Excel con las fotos en la misma planilla que el taller ya usaba.</p>
+      <p>No le cambiamos el proceso al taller: le quitamos el tipeo. Esa es la mejor señal de que un desarrollo a medida tiene sentido.</p>
+
+      <h2>Haz la cuenta a tres <span class="it">años</span></h2>
+      <p>Comparar la mensualidad contra la cotización del desarrollo es la trampa más común. Hay que sumar todo, en el mismo horizonte, incluido el tiempo que tu equipo pierde.</p>
+      <div class="post-calc">
+        <span class="eyebrow">Ejemplo ilustrativo</span>
+        <p><b>Suscripción:</b> 12 usuarios a $95.000 al mes durante 36 meses suman $41.040.000. Además, alguien dedica 10 horas a la semana a pasar datos a Excel, a $25.000 la hora: $39.000.000 en tres años. Total: <b>$80.040.000</b>.</p>
+        <p><b>A medida:</b> desarrollo por $45.000.000, hosting y soporte por $600.000 al mes ($21.600.000 en tres años) y el 20% del trabajo manual que todavía queda ($7.800.000). Total: <b>$74.400.000</b>.</p>
+        <p class="big">$5.640.000 menos a tres años, y desde el cuarto año la brecha crece</p>
+      </div>
+      <p class="post-note">Los valores son hipotéticos para mostrar el cálculo. Si con tus números sale al revés, quédate con la suscripción: es una respuesta igual de válida.</p>
+
+      <h2>Qué exigir antes de <span class="it">firmar</span></h2>
+      <ul>
+        <li><b>Los derechos sobre el código, por escrito.</b> En Colombia el software se protege por derecho de autor (Decreto 1360 de 1989). Que el contrato diga de forma explícita que te ceden los derechos patrimoniales evita discusiones el día que cambies de proveedor.</li>
+        <li><b>Acceso al repositorio desde el primer día,</b> en una cuenta de tu empresa.</li>
+        <li><b>Base de datos, hosting y dominio a nombre de la empresa,</b> no del desarrollador.</li>
+        <li><b>Tus datos exportables</b> en un formato estándar.</li>
+        <li><b>Documentación mínima</b> para que otro equipo pueda continuar el trabajo.</li>
+        <li><b>Qué cubre el soporte:</b> corrección de errores, actualizaciones de seguridad y tiempos de respuesta.</li>
+      </ul>
+      <blockquote>Si no puedes llevarte el código mañana, no compraste software: lo estás alquilando sin contrato.</blockquote>
+
+      <h2>Empieza <span class="it">pequeño</span></h2>
+      <p>Lo que más hunde proyectos a medida no es la tecnología: es intentar construirlo todo de una vez.</p>
+      <ol>
+        <li><b>Elige el proceso que más duele</b> y un área que lo use primero.</li>
+        <li><b>Construye la versión mínima</b> que lo resuelva. Semanas, no meses.</li>
+        <li><b>Úsala con datos reales</b> junto al método anterior durante unas semanas.</li>
+        <li><b>Mide horas, errores y quejas</b> antes y después.</li>
+        <li><b>Añade lo siguiente</b> solo cuando la primera parte se use todos los días.</li>
+      </ol>
+      <p>Y conecta en vez de reemplazar: tu sistema puede convivir con el software contable o con la facturación electrónica que ya tienes. No hace falta construirlo todo.</p>
+
+      <h2>Cómo lo hacemos en <span class="it">HighBuilds</span></h2>
+      <p>Empezamos por el proceso, no por la tecnología: lo vemos funcionar en tu operación, buscamos primero si una herramienta existente o una automatización lo resuelve y solo proponemos construir cuando los números y el encaje lo justifican. Cuando construimos, el código, los datos y las cuentas quedan a nombre de tu empresa.</p>
+
+      <h2>Preguntas <span class="it">frecuentes</span></h2>
+      <h3>¿Cuánto tarda un software a medida?</h3>
+      <p>Depende del alcance. Una versión mínima enfocada en un proceso suele estar lista en semanas; un sistema que reemplaza varias herramientas, en meses. Empezar por lo mínimo reduce el riesgo y el tiempo hasta ver resultados.</p>
+      <h3>¿Qué pasa si la empresa que lo construyó desaparece?</h3>
+      <p>Si tienes el código, los accesos y la documentación, otro equipo puede continuar. Por eso conviene exigirlos por contrato desde el inicio, no al final.</p>
+      <h3>¿Un software a medida necesita mantenimiento?</h3>
+      <p>Sí: actualizaciones de seguridad, dependencias al día y ajustes cuando cambia tu operación. Inclúyelo en el costo total desde el principio, porque no es cero.</p>
+
+      <div class="post-cta">
+        <h2>¿Qué herramienta se te está quedando <span class="it">pequeña</span>?</h2>
+        <p>Cuéntanos el proceso y te decimos si te conviene una suscripción, una automatización o construirlo a medida.</p>
+        <a class="btn btn-primary" href="https://wa.me/573508475497?text=Hola%2C%20quiero%20evaluar%20un%20software%20a%20medida%20para%20mi%20empresa" target="_blank" rel="noopener">
+          <span>Hablar por WhatsApp</span>
+          <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </article>

@@ -1,0 +1,25 @@
+---
+// Pages ported from highbuilds.com (blog, careers, legal, FAQ): their original
+// markup, rendered inside the site's nav and footer. `html` is the page body
+// as it was on highbuilds.com; `pageClass` is the class its <body> carried,
+// now on a wrapper so the page's own CSS (src/styles/legacy) applies.
+import BaseLayout from './BaseLayout.astro';
+import Reveal from '../components/legacy/Reveal.astro';
+import '../styles/legacy.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  html: string;
+  pageClass: string;
+  jsonld?: string[];
+}
+const { title, description, html, pageClass, jsonld = [] } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  {jsonld.map((j) => <script slot="head" type="application/ld+json" set:html={j} />)}
+  <div class:list={["lg", pageClass]} set:html={html} />
+  <slot />
+  <Reveal />
+</BaseLayout>

@@ -1,0 +1,110 @@
+  /* ============================================
+     Legal page (/tyc/, /en/terms/)
+     Cream reading page with the side scroll navigation from Skiper UI
+     (skiper60): a sticky index on the left over a hairline track, and a
+     dark marker that slides to the section being read. legal-nav.js sets
+     the marker's --lg-y / --lg-h and the active link; clicks scroll there.
+     ============================================ */
+  html{ background: #ECE7DC; }
+  .legal-page{
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100vh;
+  }
+  .legal-page .h-display .it{ color: #5f4dbd; }
+
+  .lg-hero{ padding: clamp(140px, 22vh, 210px) 0 clamp(40px, 6vh, 64px); }
+  .lg-hero .h-display{ margin-top: 20px; max-width: 14ch; }
+  .lg-hero .lead{
+    font-size: clamp(17px, 1.3vw, 20px);
+    line-height: 1.55;
+    color: var(--mute);
+    max-width: 52ch;
+    margin: 24px 0 0;
+  }
+  .lg-updated{ margin: 22px 0 0; font-size: 13px; color: var(--mute); }
+
+  .lg-body{
+    display: grid;
+    grid-template-columns: 240px minmax(0, 760px);
+    gap: clamp(48px, 7vw, 120px);
+    align-items: start;
+    padding: clamp(24px, 4vh, 48px) 0 clamp(100px, 14vh, 160px);
+    border-top: 1px solid var(--line);
+  }
+
+  /* ---- Side index ---- */
+  .lg-toc{
+    position: sticky; top: 104px;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 20px 0 8px;
+  }
+  .lg-toc::-webkit-scrollbar{ display: none; }
+  .lg-track{ position: relative; border-left: 1px solid var(--line-strong); }
+  .lg-toc ol{ list-style: none; margin: 0; padding: 0; }
+  .lg-toc a{
+    display: block;
+    padding: 6px 0 6px 16px;
+    font-size: 14px; line-height: 1.35;
+    color: var(--mute);
+    transition: color .25s ease;
+  }
+  .lg-toc a:hover{ color: var(--fg); }
+  .lg-toc a.is-active{ color: var(--fg); }
+  .lg-toc a:focus-visible{ outline: 2px solid var(--violet); outline-offset: -2px; border-radius: 4px; }
+  .lg-ind{
+    position: absolute; left: -1px; top: 0;
+    width: 2px; height: var(--lg-h, 0px);
+    background: var(--fg);
+    border-radius: 2px;
+    transform: translateY(var(--lg-y, 0px));
+    transition: transform .45s cubic-bezier(.3,.9,.3,1), height .45s cubic-bezier(.3,.9,.3,1);
+  }
+
+  /* ---- Content ---- */
+  .lg-content section{
+    scroll-margin-top: 110px;
+    padding: 20px 0 36px;
+  }
+  .lg-content h2{
+    margin: 0 0 16px;
+    font-size: clamp(24px, 2.2vw, 30px);
+    font-weight: 500; letter-spacing: -0.025em; line-height: 1.15;
+    color: var(--fg);
+  }
+  .lg-content h3{
+    margin: 26px 0 8px;
+    font-size: 17px; font-weight: 500; letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+  .lg-content p,
+  .lg-content li{
+    font-size: 16.5px; line-height: 1.7;
+    color: #5a5a53;
+  }
+  .lg-content p{ margin: 0 0 12px; }
+  .lg-content ul{ margin: 4px 0 14px; padding-left: 20px; }
+  .lg-content li{ margin: 0 0 6px; }
+  .lg-content li::marker{ color: rgba(31,31,30,.35); }
+  .lg-content strong{ font-weight: 500; color: var(--fg); }
+  .lg-content a{ color: var(--fg); text-decoration: underline; text-decoration-color: rgba(31,31,30,.3); text-underline-offset: 3px; }
+  .lg-content a:hover{ text-decoration-color: currentColor; }
+
+  /* short answer first, like the blog's summary box */
+  .lg-content .lg-tldr{
+    margin-bottom: 20px;
+    padding: clamp(24px, 3vw, 36px) clamp(22px, 3vw, 40px) clamp(14px, 2vw, 24px);
+    border-radius: var(--r-lg);
+    background: rgba(255,255,255,.5);
+    border: 1px solid var(--line);
+  }
+
+  @media (max-width: 900px){
+    .lg-body{ grid-template-columns: 1fr; gap: 0; }
+    .lg-toc{ display: none; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .lg-ind{ transition: none; }
+  }
