@@ -13,6 +13,13 @@ const { title, summary } = Astro.props;
 ---
 
 <section class="section section--paper placeholder" aria-labelledby="placeholder-title">
+  {
+    Astro.slots.has('media') && (
+      <Container>
+        <slot name="media" />
+      </Container>
+    )
+  }
   <Container width="narrow">
     <p class="tag">Página en construcción</p>
     <h1 id="placeholder-title">{title}</h1>

@@ -1,11 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PagePlaceholder from '../components/ui/PagePlaceholder.astro';
+import ProductWindow from '../components/sections/product/ProductWindow.astro';
 ---
 
 <BaseLayout title="HighPOS · HighBuilds">
   <PagePlaceholder
     title="HighPOS"
     summary="El punto de venta para restaurantes y cafeterías, conectado a HighBOS."
-  />
+  >
+    <ProductWindow slot="media" product="highpos" />
+  </PagePlaceholder>
 </BaseLayout>

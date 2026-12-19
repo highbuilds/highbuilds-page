@@ -151,3 +151,44 @@ textarea {
   background: var(--ink);
   color: var(--paper);
 }
+
+/* ==== Page transitions ====
+   Cross-document View Transitions (Chrome/Edge 126+, Safari 18.2+; elsewhere
+   the page just loads). Pages crossfade, and the product windows named
+   win-highbos / win-highpos zoom open from the home card into the product
+   page, like a macOS window. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+::view-transition-group(win-highbos),
+::view-transition-group(win-highpos) {
+  animation-duration: 0.6s;
+  animation-timing-function: var(--ease-out);
+}
+
+/* The window stays on top of the crossfading pages while it grows. */
+::view-transition-group(win-highbos),
+::view-transition-group(win-highpos) {
+  z-index: 10;
+}
+
+::view-transition-old(win-highbos),
+::view-transition-old(win-highpos),
+::view-transition-new(win-highbos),
+::view-transition-new(win-highpos) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

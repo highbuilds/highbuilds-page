@@ -96,16 +96,16 @@ const pains = [
     z-index: 3;
     padding-block: clamp(80px, 14vh, 160px);
     border-radius: var(--radius-xl);
-    border-block: 1px solid rgb(228 228 228 / 0.1);
-    background: var(--ink);
-    color: var(--paper);
+    border-block: 1px solid var(--line-light);
+    /* White: the nav pill turns dark over it and its letters show the page through. */
+    background: var(--white);
+    color: var(--ink);
     /* top: casts on the hero as it covers it; bottom: lifts off the next section */
     box-shadow:
       0 -40px 80px rgb(31 31 30 / 0.22),
-      0 40px 80px rgb(0 0 0 / 0.55);
+      0 40px 80px rgb(0 0 0 / 0.35);
     overflow: hidden;
     isolation: isolate;
-    --focus-ring: var(--lavender);
   }
 
   /* Motion mode only: the hero holds its pin one extra viewport, this covers it. */
@@ -118,9 +118,9 @@ const pains = [
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(80% 60% at 50% 30%, rgb(138 107 255 / 0.35) 0%, transparent 60%),
-      radial-gradient(60% 60% at 80% 80%, rgb(231 201 140 / 0.18) 0%, transparent 60%),
-      linear-gradient(180deg, #1a1a19 0%, #0e0e0d 100%);
+      radial-gradient(80% 60% at 50% 30%, rgb(177 156 248 / 0.22) 0%, transparent 60%),
+      radial-gradient(60% 60% at 80% 80%, rgb(236 231 220 / 0.7) 0%, transparent 60%),
+      var(--white);
   }
 
   .grid-lines {
@@ -128,8 +128,8 @@ const pains = [
     inset: 0;
     z-index: -1;
     background-image:
-      linear-gradient(rgb(228 228 228 / 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(228 228 228 / 0.04) 1px, transparent 1px);
+      linear-gradient(rgb(31 31 30 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(31 31 30 / 0.05) 1px, transparent 1px);
     background-size: 64px 64px;
     mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, transparent 80%);
   }
@@ -144,7 +144,7 @@ const pains = [
     font-weight: 700;
     letter-spacing: 0.32em;
     text-transform: uppercase;
-    color: rgb(228 228 228 / 0.6);
+    color: var(--ink-muted);
   }
 
   .head h2 {
@@ -153,11 +153,11 @@ const pains = [
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.035em;
-    color: var(--white);
+    color: var(--ink);
   }
 
   .it {
-    color: var(--lavender);
+    color: var(--violet);
   }
 
   .pains {
@@ -173,12 +173,12 @@ const pains = [
     align-content: start;
     gap: var(--space-xs);
     padding: var(--space-l);
-    border: 1px solid rgb(228 228 228 / 0.13);
+    border: 1px solid var(--line-light);
     border-radius: var(--radius-l);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.025));
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.6));
     box-shadow:
-      0 30px 80px rgb(0 0 0 / 0.35),
-      inset 0 1px 0 rgb(255 255 255 / 0.06);
+      0 30px 80px rgb(31 31 30 / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.9);
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
   }
@@ -187,16 +187,16 @@ const pains = [
     font-family: var(--font-display);
     font-size: var(--step-1);
     font-weight: 600;
-    color: var(--lavender);
+    color: var(--violet-strong);
   }
 
   .pain__title {
     font-size: var(--step-2);
-    color: var(--white);
+    color: var(--ink);
   }
 
   .pain__text {
-    color: var(--paper-muted);
+    color: var(--ink-muted);
   }
 
   .bridge {
@@ -209,15 +209,15 @@ const pains = [
   }
 
   .bridge a {
-    color: var(--white);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--lavender);
+    text-decoration-color: var(--violet);
     text-decoration-thickness: 3px;
     text-underline-offset: 5px;
   }
 
   .bridge a:hover {
-    color: var(--lavender);
+    color: var(--violet-strong);
   }
 
   /* The section revealed from underneath (set by the script above). */

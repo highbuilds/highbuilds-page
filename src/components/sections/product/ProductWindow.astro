@@ -1,0 +1,55 @@
+---
+// The product's window (HighBOS board / HighPOS tablet) at the top of its page.
+// It is the same mockup as the "Dos productos" card on the home page and shares
+// its view-transition-name, so "Conocer …" zooms the card's window open, macOS
+// style, into this one (cross-document View Transitions; see global.css).
+// The mockup keeps the internal width it has in the card and is scaled up with
+// `zoom`, so it opens with the same proportions instead of reflowing.
+import HighbosMock from './HighbosMock.astro';
+import HighposMock from './HighposMock.astro';
+
+interface Props {
+  product: 'highbos' | 'highpos';
+}
+
+const { product } = Astro.props;
+---
+
+<div class:list={['pw', `pw--${product}`]} style={`view-transition-name: win-${product}`}>
+  {product === 'highbos' ? <HighbosMock /> : <HighposMock />}
+</div>
+
+<style>
+  .pw {
+    margin-inline: auto;
+    margin-bottom: var(--space-xl);
+  }
+
+  /* Internal width = the window's width in the home card at desktop. */
+  .pw--highbos {
+    width: 620px;
+    zoom: 1.7;
+  }
+  .pw--highpos {
+    width: 400px;
+    zoom: 2.1;
+  }
+
+  @media (max-width: 1240px) {
+    .pw--highbos {
+      zoom: 1.35;
+    }
+    .pw--highpos {
+      zoom: 1.6;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .pw--highbos,
+    .pw--highpos {
+      width: 100%;
+      max-width: 620px;
+      zoom: 1;
+    }
+  }
+</style>
