@@ -538,8 +538,9 @@ const isCurrent = (href: string) => current === href;
     .nav {
       /* Wide enough a shoulder of the hero panel on each side of the tab for
          its rounded corner and the tab's concave flare, as on desktop: with
-         less, all that is left of the panel up there is two small bumps. */
-      --tab-w: calc(100% - 2 * (var(--frame) + 60px));
+         less, all that is left of the panel up there is two small bumps.
+         Capped to just the logo and the menu button with a small gap. */
+      --tab-w: min(calc(100% - 2 * (var(--frame) + 60px)), 212px);
       --pill-w: calc(100% - 2 * (var(--frame) + 28px));
     }
     .nav__bar {
