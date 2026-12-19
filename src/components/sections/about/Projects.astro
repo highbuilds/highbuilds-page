@@ -1,0 +1,411 @@
+---
+// Ported from highbuilds.com (repo highbuilds-preview, index.html #portafolio):
+// same markup, CSS and script, with the asset paths moved to /public/media.
+// Style rules are global on purpose (they are the original files, scoped by
+// their own class names) and lean on the tokens in src/styles/legacy.css.
+---
+<section class="section theme-cream" id="portafolio">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="eyebrow">Proyectos</span>
+        <h2 class="h-section" style="margin-top:18px">
+          Portafolio: páginas web, automatizaciones y <span class="it">software a medida</span>
+        </h2>
+      </div>
+      <p class="lead">
+        Una selección reciente: sitios, plataformas y software a medida.
+        Pasa el cursor por cada proyecto para abrirlo.
+      </p>
+    </div>
+
+    <!-- skiper52-style strip (src/js/portfolio-strip.js): hovering, focusing or
+         tapping a panel expands it. Covers are 5:4 site screenshots
+         (<img class="px-art">, assets/proyectos/); --n in portfolio.css = panel count -->
+    <div class="px-strip-wrap">
+    <div class="px-strip" id="pxStrip">
+      <a class="px-item is-active is-white" href="https://sophicol.org" target="_blank" rel="noopener" aria-label="SoPhIC" data-reveal>
+        <img class="px-art" src="/media/proyectos/sophic.webp" alt="" data-n="01" width="1200" height="960" loading="lazy" decoding="async">
+        <span class="px-label" aria-hidden="true"><span class="px-num">01</span><span>SoPhIC</span></span>
+        <span class="px-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <div class="px-info">
+          <div>
+            <h3 class="px-name">SoPhIC</h3>
+            <p class="px-tag">Red científica · investigadores · web</p>
+          </div>
+          <span class="px-code"># 01</span>
+        </div>
+      </a>
+      <a class="px-item is-white" href="https://lemorita.com" target="_blank" rel="noopener" aria-label="Le Morita" data-reveal style="--d:50ms">
+        <img class="px-art" src="/media/proyectos/lemorita.webp" alt="" data-n="02" width="1200" height="960" loading="lazy" decoding="async">
+        <span class="px-label" aria-hidden="true"><span class="px-num">02</span><span>Le Morita</span></span>
+        <span class="px-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <div class="px-info">
+          <div>
+            <h3 class="px-name">Le Morita</h3>
+            <p class="px-tag">Cafetería · pastelería · web</p>
+          </div>
+          <span class="px-code"># 02</span>
+        </div>
+      </a>
+      <a class="px-item is-white" href="https://glassitas.com" target="_blank" rel="noopener" aria-label="Glassitas" data-reveal style="--d:100ms">
+        <img class="px-art" src="/media/proyectos/glassitas.webp" alt="" data-n="03" width="1200" height="960" loading="lazy" decoding="async">
+        <span class="px-label" aria-hidden="true"><span class="px-num">03</span><span>Glassitas</span></span>
+        <span class="px-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <div class="px-info">
+          <div>
+            <h3 class="px-name">Glassitas</h3>
+            <p class="px-tag">Óptica · gafas · web</p>
+          </div>
+          <span class="px-code"># 03</span>
+        </div>
+      </a>
+      <a class="px-item is-lilac" href="https://javelahermanos.com" target="_blank" rel="noopener" aria-label="Hermanos Javela" data-reveal style="--d:150ms">
+        <img class="px-art" src="/media/proyectos/javela.webp" alt="" data-n="04" width="1200" height="960" loading="lazy" decoding="async">
+        <span class="px-label" aria-hidden="true"><span class="px-num">04</span><span>Hermanos Javela</span></span>
+        <span class="px-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <div class="px-info">
+          <div>
+            <h3 class="px-name">Hermanos Javela</h3>
+            <p class="px-tag">Carpintería · mobiliario · web</p>
+          </div>
+          <span class="px-code"># 04</span>
+        </div>
+      </a>
+      <a class="px-item is-lilac" href="https://aro.jugo.workers.dev" target="_blank" rel="noopener" aria-label="Aro" data-reveal style="--d:200ms">
+        <img class="px-art" src="/media/proyectos/aro.webp" alt="" data-n="05" width="1200" height="960" loading="lazy" decoding="async">
+        <span class="px-label" aria-hidden="true"><span class="px-num">05</span><span>Aro</span></span>
+        <span class="px-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <div class="px-info">
+          <div>
+            <h3 class="px-name">Aro</h3>
+            <p class="px-tag">Producto · landing · web</p>
+          </div>
+          <span class="px-code"># 05</span>
+        </div>
+      </a>
+      <a class="px-item is-lilac" href="https://cads.jugo.workers.dev" target="_blank" rel="noopener" aria-label="CaDS" data-reveal style="--d:250ms">
+        <img class="px-art" src="/media/proyectos/cads.webp" alt="" data-n="06" width="1200" height="960" loading="lazy" decoding="async">
+        <span class="px-label" aria-hidden="true"><span class="px-num">06</span><span>CaDS</span></span>
+        <span class="px-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <div class="px-info">
+          <div>
+            <h3 class="px-name">CaDS</h3>
+            <p class="px-tag">Institucional · servicios · contacto</p>
+          </div>
+          <span class="px-code"># 06</span>
+        </div>
+      </a>
+      <a class="px-item is-violet" href="https://kaleina.jugo.workers.dev" target="_blank" rel="noopener" aria-label="KBot" data-reveal style="--d:300ms">
+        <img class="px-art" src="/media/proyectos/kbot.webp" alt="" data-n="07" width="1200" height="960" loading="lazy" decoding="async">
+        <span class="px-label" aria-hidden="true"><span class="px-num">07</span><span>KBot</span></span>
+        <span class="px-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <div class="px-info">
+          <div>
+            <h3 class="px-name">KBot</h3>
+            <p class="px-tag">Identidad · experiencia · web</p>
+          </div>
+          <span class="px-code"># 07</span>
+        </div>
+      </a>
+      <a class="px-item is-violet" href="https://phishingnt.jugo.workers.dev" target="_blank" rel="noopener" aria-label="Phishingn't" data-reveal style="--d:350ms">
+        <img class="px-art" src="/media/proyectos/phish.webp" alt="" data-n="08" width="1200" height="960" loading="lazy" decoding="async">
+        <span class="px-label" aria-hidden="true"><span class="px-num">08</span><span>Phishingn't</span></span>
+        <span class="px-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <div class="px-info">
+          <div>
+            <h3 class="px-name">Phishingn't</h3>
+            <p class="px-tag">Extensión Chrome · antiphishing</p>
+          </div>
+          <span class="px-code"># 08</span>
+        </div>
+      </a>
+      <a class="px-item is-violet" href="https://highseo.jugo.workers.dev" target="_blank" rel="noopener" aria-label="SEO Analyzer" data-reveal style="--d:400ms">
+        <img class="px-art" src="/media/proyectos/seo.webp" alt="" data-n="09" width="1200" height="960" loading="lazy" decoding="async">
+        <span class="px-label" aria-hidden="true"><span class="px-num">09</span><span>SEO Analyzer</span></span>
+        <span class="px-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <div class="px-info">
+          <div>
+            <h3 class="px-name">SEO Analyzer</h3>
+            <p class="px-tag">Extensión Chrome · auditoría SEO</p>
+          </div>
+          <span class="px-code"># 09</span>
+        </div>
+      </a>
+    </div>
+    </div>
+
+    <div class="more-link-row" data-reveal>
+      <a class="more-link" href="https://highbuilds.com/proyectos/">
+        <span>Ver todos los proyectos</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* ============================================
+     Portfolio strip (skiper52 "expand on hover")
+     One panel is open at a time. A mouse opens a panel on hover; touch
+     has no hover, so the first tap on a closed panel only opens it (the
+     link follows on the second tap). Keyboard focus opens it too, so Tab
+     walks the strip. The last opened panel stays open when the pointer
+     leaves, like the original.
+     ============================================ */
+  // every .px-strip on the page (Portfolio and Clients) works on its own
+  document.querySelectorAll('.px-strip').forEach(pxStrip => {
+    const pxItems = Array.from(pxStrip.querySelectorAll('.px-item'));
+    const pxOpen = (item) => {
+      pxItems.forEach(it => it.classList.toggle('is-active', it === item));
+    };
+    pxItems.forEach(item => {
+      item.addEventListener('pointerenter', e => {
+        if(e.pointerType === 'mouse') pxOpen(item);
+      });
+      item.addEventListener('focusin', () => pxOpen(item));
+      item.addEventListener('click', e => {
+        if(!item.classList.contains('is-active')){
+          e.preventDefault();
+          pxOpen(item);
+        }
+      });
+    });
+  });
+
+</script>
+
+<style is:global>
+  /* ============================================
+     Portfolio
+     Home: a strip of 9 panels in the style of skiper52 ("expand on
+     hover"): one panel is open, the rest are slivers with a vertical label.
+     Hover, focus or tap opens another (portfolio-strip.js). Sizes come from
+     flex-grow so the strip always fills the wrap and the change animates.
+     On phones the strip turns vertical and the same grow drives height.
+     Covers (.px-art) are drawn at a fixed size and centered, so the art is
+     cropped, not squeezed, while a panel opens.
+     Also shared with /proyectos/: the .pf-card canvases and .px-art covers.
+     ============================================ */
+  /* Portfolio (cream) lifts off over Team (theme.js scrubs the side inset +
+     bottom radius); both are cream, so Team's top padding is the only gap.
+     #clientes was a temporary copy of Portfolio and was removed; its rule
+     stays for when a real clients section comes back. */
+  #clientes{ z-index: 2; transition: none; }
+  #portafolio{ z-index: 1; transition: none; padding-bottom: 0; }
+  html.is-revealing, html.is-revealing body{ background: var(--reveal-bg, #ECE7DC); }
+
+  /* The open panel shows the whole screenshot (5:4, nav included) with no
+     crop, and a violet bar under it carries the name. Its width is known up
+     front: the strip's width minus the gaps, times the open share of the
+     grow (7 of 7 + n - 1). The strip's height follows from it, so the image
+     always fits exactly. --n must match the number of panels. */
+  .px-strip-wrap{ container-type: inline-size; }
+  .px-strip{
+    --n: 9; --gap: 6px; --bar: 104px;
+    --open-w: calc((100cqw - (var(--n) - 1) * var(--gap)) * 7 / (var(--n) + 6));
+    --img-h: calc(var(--open-w) * .8);
+    display: flex; gap: var(--gap);
+    height: calc(var(--img-h) + var(--bar));
+  }
+  /* higher specificity than [data-reveal] so the grow transition survives */
+  .px-strip .px-item{
+    position: relative; flex: 1 1 0; min-width: 0;
+    overflow: hidden; isolation: isolate;
+    border-radius: var(--r-lg);
+    background: var(--violet);
+    color: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      flex-grow .3s cubic-bezier(.42,0,.58,1),
+      opacity .8s cubic-bezier(.2,.7,.2,1),
+      transform .8s cubic-bezier(.2,.7,.2,1);
+    transition-delay: 0s, var(--d, 0ms), var(--d, 0ms);
+  }
+  .px-strip .px-item.is-active{ flex-grow: 7; cursor: default; }
+  .px-strip a.px-item.is-active{ cursor: pointer; }
+  .px-item:focus-visible{ outline: 2px solid var(--violet); outline-offset: 3px; }
+
+  /* film grain over the cover + bottom shade when open */
+  .px-item::before,
+  .px-item::after{ content: ""; position: absolute; inset: 0; pointer-events: none; }
+  .px-item::before{
+    z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay; opacity: .45;
+  }
+  .px-item::after{
+    z-index: 2;
+    background: linear-gradient(to top, rgba(0,0,0,.62) 0%, rgba(0,0,0,.18) 38%, transparent 60%);
+    opacity: .55;
+    transition: opacity .3s ease;
+  }
+  .px-item.is-active::after{ opacity: 0; }
+  /* the shade covers the image only, so closed bars keep their true tone */
+  .px-strip .px-item::after{ bottom: var(--bar); }
+
+  /* bar tones, three per group of the strip: white, pale lilac, violet (default) */
+  .px-strip .px-item.is-white{ background: #fff; }
+  .px-strip .px-item.is-lilac{ background: #C5B5FF; }
+  .px-item:is(.is-white, .is-lilac) .px-info{ color: #1F1F1E; }
+  .px-item:is(.is-white, .is-lilac) .px-tag{ color: rgba(31,31,30,.62); }
+  .px-item:is(.is-white, .is-lilac) .px-go{ color: #fff; background: #1F1F1E; }
+
+  /* ---- label on closed panels ---- */
+  .px-label{
+    position: absolute; z-index: 3; left: 50%; bottom: calc(var(--bar) + 18px);
+    display: flex; align-items: center; gap: 12px;
+    writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg);
+    font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(255,255,255,.86);
+    transition: opacity .15s ease .15s;
+  }
+  .px-num{ font-family: var(--display); font-style: normal; font-size: 16px; letter-spacing: 0; text-transform: none; opacity: .65; }
+  .px-item.is-active .px-label{ opacity: 0; transition-delay: 0s; }
+
+  /* ---- info on the open panel ---- */
+  .px-info{
+    position: absolute; z-index: 3; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    padding: 24px 26px;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .15s ease, transform .15s ease;
+    pointer-events: none;
+  }
+  .px-strip .px-info{
+    height: var(--bar); align-items: center;
+    padding: 0 84px 0 26px;
+  }
+  .px-strip .px-code{ display: none; }
+  .px-item.is-active .px-info{
+    opacity: 1; transform: none;
+    transition: opacity .3s ease .12s, transform .35s cubic-bezier(.2,.7,.2,1) .12s;
+  }
+  .px-info > div{ min-width: 0; }
+  .px-name{
+    margin: 0; font-size: clamp(22px, 2vw, 30px);
+    font-weight: 500; letter-spacing: -0.02em; line-height: 1.05;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .px-tag{
+    margin: 8px 0 0;
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: rgba(255,255,255,.8);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .px-code{ flex: none; font-size: 12px; color: rgba(255,255,255,.5); }
+  .px-go{
+    position: absolute; z-index: 3; right: 26px; bottom: calc((var(--bar) - 40px) / 2);
+    display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    color: var(--ink); background: rgba(255,255,255,.92);
+    opacity: 0; transform: scale(.6);
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  .px-go svg{ width: 16px; height: 16px; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+  .px-item.is-active .px-go{
+    opacity: 1; transform: none;
+    transition: opacity .3s ease .12s, transform .35s cubic-bezier(.2,.7,.2,1) .12s;
+  }
+  .px-item.is-active:hover .px-go svg{ transform: translate(2px, -2px); }
+
+  /* ---- covers: site screenshots (img.px-art, assets/proyectos/); .px-app is CSS art ---- */
+  .px-art{ position: absolute; inset: 0; overflow: hidden; }
+  /* drawn at the open size, pinned to the top and centered: closed panels
+     show a dimmed slice of it, the open one shows all of it */
+  .px-strip .px-art{
+    inset: auto; left: 50%; top: 0;
+    width: var(--open-w); height: var(--img-h);
+    transform: translateX(-50%);
+    transition: filter .3s ease;
+  }
+  .px-strip .px-item:not(.is-active) .px-art{ filter: brightness(.5) saturate(.8); }
+  img.px-art{ width: 100%; height: 100%; object-fit: cover; }
+  .px-art::before, .px-art::after{ content: ""; position: absolute; }
+
+  /* Registro de muebles (private app, no site to capture): a barcode sticker under a scan line */
+  .px-app{
+    background:
+      radial-gradient(60% 55% at 50% 45%, rgba(138,107,255,.28), transparent 70%),
+      linear-gradient(180deg, #1b1a22 0%, #121116 100%);
+  }
+  .px-app::before{
+    left: 50%; top: 45%; width: 42%; height: 30%;
+    transform: translate(-50%, -50%) rotate(-3deg);
+    border-radius: 12px;
+    background:
+      repeating-linear-gradient(90deg, #1F1F1E 0 3px, transparent 3px 5px, #1F1F1E 5px 6px, transparent 6px 10px, #1F1F1E 10px 14px, transparent 14px 16px) 50% 62% / 76% 46% no-repeat,
+      linear-gradient(#1F1F1E, #1F1F1E) 12% 18% / 34% 7% no-repeat,
+      linear-gradient(rgba(31,31,30,.35), rgba(31,31,30,.35)) 12% 30% / 22% 5% no-repeat,
+      #ECE7DC;
+    box-shadow: 0 30px 60px rgba(0,0,0,.5);
+  }
+  .px-app::after{
+    left: 24%; right: 24%; top: 40%; height: 2px;
+    background: #b39cff;
+    box-shadow: 0 0 18px 4px rgba(138,107,255,.7);
+    opacity: .9;
+  }
+  .px-item.is-active .px-app::after{ animation: px-scan 2.4s ease-in-out infinite alternate; }
+  @keyframes px-scan{ from{ top: 33%; } to{ top: 58%; } }
+
+  @media (max-width: 980px){
+    .px-info{ padding: 20px; }
+  }
+  /* Phones: vertical accordion, same grow ratio drives height */
+  @media (max-width: 720px){
+    /* full-width panels; the closed ones get 1/7 of the open height */
+    .px-strip{
+      --bar: 88px; --open-w: 100cqw;
+      flex-direction: column;
+      height: calc((var(--n) - 1) * var(--gap) + (var(--img-h) + var(--bar)) * (var(--n) + 6) / 7);
+    }
+    .px-strip .px-info{ padding: 0 72px 0 20px; }
+    .px-go{ right: 20px; }
+    .px-label{
+      left: 20px; right: 20px; bottom: auto; top: 50%;
+      writing-mode: horizontal-tb; transform: translateY(-50%);
+      font-size: 11px;
+    }
+    .px-num{ font-size: 15px; }
+    /* A closed bar is ~55px tall and the art is drawn at the open size, so the bar
+       crops a thin strip out of its middle: the shapes inside the cover
+       (screens, panels, lettering) land there as a hard-edged block that
+       runs past the bar's rounded corners and reads as a square card inside
+       a round one. Only the cover's own background — a gradient, so it fills
+       the bar edge to edge and follows the radius — is kept; the shapes come
+       back the moment the panel opens. Then shade it so the label reads. */
+    .px-strip .px-item:not(.is-active) .px-art::before,
+    .px-strip .px-item:not(.is-active) .px-art::after{ display: none; }
+    .px-strip .px-item:not(.is-active)::after{ bottom: 0; background: rgba(18,18,18,.74); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .px-strip .px-item, .px-item::after, .px-label, .px-info, .px-go, .px-strip .px-art{ transition: none !important; }
+    .px-item.is-active .px-app::after{ animation: none; }
+  }
+
+  /* ============================================
+     Project canvases (used by /proyectos/)
+     ============================================ */
+  .pf-card{
+    position:relative;
+    border-radius: var(--r-lg);
+    aspect-ratio: 4/3;
+    overflow:hidden;
+    border: 1px solid var(--line);
+    background: var(--ink-2);
+    isolation:isolate;
+    cursor: pointer;
+  }
+  .pf-card .pf-canvas{
+    position:absolute; inset:0;
+    transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .6s ease;
+  }
+
+  @media (max-width: 820px){
+    .pf-card{ aspect-ratio: 5/4; }
+  }
+
+</style>

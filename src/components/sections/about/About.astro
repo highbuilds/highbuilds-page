@@ -1,0 +1,856 @@
+---
+// Ported from highbuilds.com (repo highbuilds-preview, index.html #nosotros):
+// same markup, CSS and script, with the asset paths moved to /public/media.
+// Style rules are global on purpose (they are the original files, scoped by
+// their own class names) and lean on the tokens in src/styles/legacy.css.
+---
+<section class="section" id="nosotros">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="eyebrow">Nosotros</span>
+        <h2 class="h-section" style="margin-top:18px">
+          Construimos software y lo escalamos con <span class="it">inteligencia artificial</span>
+        </h2>
+      </div>
+      <p class="lead">
+        Dale play y te contamos en un minuto quiénes somos: cuatro preguntas,
+        cuatro respuestas directas.
+      </p>
+    </div>
+
+    <div class="ab" id="about" data-reveal>
+      <div class="ab-frame">
+        <div class="ab-bg" aria-hidden="true"></div>
+        <div class="ab-grain" aria-hidden="true"></div>
+
+        <span class="ab-rec" aria-hidden="true"><i></i><span id="abTime">0:00</span></span>
+
+        <div class="ab-window">
+          <header class="ab-tb">
+            <span class="ab-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="ab-url">highbuilds.com/nosotros</span>
+          </header>
+          <div class="ab-slides">
+            <article class="ab-slide is-active">
+              <div class="ab-copy">
+                <h3 class="ab-num">01 / Quiénes somos</h3>
+                <p class="ab-title">No somos una agencia digital cualquiera.</p>
+                <p>Somos un estudio que solo levanta grandes construcciones: arquitectura propia, código a medida y un equipo con nombre detrás de cada entrega. Nada de plantillas armadas en una tarde.</p>
+              </div>
+              <div class="ab-widget abw-time" aria-hidden="true">
+                <div class="abw-cal">
+                  <i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                  <i class="on"></i><i class="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><i></i><i></i><i></i>
+                </div>
+                <div class="abw-track"><i></i></div>
+              </div>
+            </article>
+
+            <article class="ab-slide">
+              <div class="ab-copy">
+                <h3 class="ab-num">02 / Qué hacemos</h3>
+                <p class="ab-title">Productos digitales que marcan la diferencia.</p>
+                <p>Sitios, aplicaciones, agentes de IA y automatizaciones, diseñados sobre tu operación real: lo que vendes, quién te escribe y qué te quita horas. Se entregan funcionando y listos para crecer.</p>
+              </div>
+              <div class="ab-widget abw-design" aria-hidden="true">
+                <span class="abw-aa">Aa</span>
+                <div class="abw-swatches"><i></i><i></i><i></i><i></i></div>
+                <span class="abw-btn"></span>
+              </div>
+            </article>
+
+            <article class="ab-slide">
+              <div class="ab-copy">
+                <h3 class="ab-num">03 / Por qué lo hacemos</h3>
+                <p class="ab-title">Estamos viviendo una revolución.</p>
+                <p>La IA cambió lo que un negocio puede hacer en un día. El que no innova y digitaliza queda mirando; construimos para que esa ventaja quede de tu lado.</p>
+              </div>
+              <div class="ab-widget abw-grow" aria-hidden="true">
+                <span class="abw-chip">+184%</span>
+                <div class="abw-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+            </article>
+
+            <article class="ab-slide">
+              <div class="ab-copy">
+                <h3 class="ab-num">04 / Cuánto cobramos</h3>
+                <p class="ab-title">Cada caso es distinto y nos ajustamos a tu presupuesto.</p>
+                <p>Nada de paquetes cerrados. Miramos alcance, urgencia y lo que ya tienes andando, y armamos una propuesta por fases con precio fijo: empiezas por lo que mueve la aguja hoy.</p>
+              </div>
+              <div class="ab-widget abw-clear" aria-hidden="true">
+                <div class="abw-row"><b></b><i></i></div>
+                <div class="abw-row"><b></b><i></i></div>
+                <div class="abw-row"><b></b><i></i></div>
+                <div class="abw-total"><b></b><strong>$</strong></div>
+              </div>
+            </article>
+            <video class="ab-promo" id="abPromo" muted playsinline preload="auto" aria-hidden="true">
+              <source src="/media/nosotros/promo.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+
+        <!-- Audio toggle (skiper-ui "Music toggle btn"): the label lives here, so
+             the button is a pill while the take is silent. Pressing it turns the
+             sound on and rewinds the take to the start — the pill folds into the
+             round dial of bars, which ripple while the sound is on; pressing it
+             again only mutes and the label comes back (about-video.js). -->
+        <button type="button" class="ab-audio" id="abAudio" aria-pressed="false" aria-label="Toca aquí para el sonido">
+          <span class="ab-audio-lbl">Toca</span>
+          <span class="ab-audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="ab-audio-lbl">aquí</span>
+        </button>
+
+        <button type="button" class="ab-face" id="abFace" aria-pressed="false" aria-label="Toca para sonido">
+          <span class="face-avatar ab-bubble" id="abBubble">
+            <video id="abVideo" muted playsinline preload="metadata" poster="/media/nosotros/kevin-frame0.jpg" aria-hidden="true">
+              <source src="/media/nosotros/kevin.mp4" type="video/mp4">
+            </video>
+            <video class="ab-intro" id="abIntro" muted playsinline loop preload="auto" poster="/media/nosotros/hero-face-frame0.jpg" aria-hidden="true">
+              <source src="/media/nosotros/hero-face.mp4" type="video/mp4">
+            </video>
+          </span>
+        </button>
+
+        <span class="ab-tag">
+          <img src="/images/logo-icon.svg" alt="" width="16" height="16" decoding="async">
+          <span class="ab-tag-take">Kevin Rodríguez · <span>Founder</span></span>
+          <span class="ab-tag-intro">Kaleina · <span>Mascota</span></span>
+        </span>
+      </div>
+
+      <div class="ab-tabs" role="tablist" aria-label="Principios">
+        <button type="button" role="tab" class="ab-tab is-active" aria-selected="true">
+          <span class="ab-tab-k">01 / Quiénes somos</span>
+          <span class="ab-tab-bar"><i></i></span>
+        </button>
+        <button type="button" role="tab" class="ab-tab" aria-selected="false">
+          <span class="ab-tab-k">02 / Qué hacemos</span>
+          <span class="ab-tab-bar"><i></i></span>
+        </button>
+        <button type="button" role="tab" class="ab-tab" aria-selected="false">
+          <span class="ab-tab-k">03 / Por qué lo hacemos</span>
+          <span class="ab-tab-bar"><i></i></span>
+        </button>
+        <button type="button" role="tab" class="ab-tab" aria-selected="false">
+          <span class="ab-tab-k">04 / Cuánto cobramos</span>
+          <span class="ab-tab-bar"><i></i></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// The i18n table lived in highbuilds.com's shared scope; these are the two
+// labels the script reads from it.
+const i18n = {
+  'ab.soundOn': { es: 'Toca aquí para el sonido' },
+  'ab.soundOff': { es: 'Silenciar' },
+};
+  /* ============================================
+     Nosotros — founder video
+     Two acts, once per visit, muted, from the moment the page loads. First the
+     promo plays inside the window (in place of chapter 01) while the bubble
+     loops the character's face; when the promo ends the window moves to 02 and
+     the bubble dissolves into the founder take, Kevin talking. The audio
+     button (and the bubble itself) turns the sound on and rewinds whatever is
+     playing — the promo or the take starts over, now audible; pressing again
+     only mutes it, the picture keeps running. The sound carries over from the
+     promo into the take and back. Chapter tabs auto-advance the window once
+     the take is on; during the promo the 01 bar follows the promo instead.
+     Coming back to 01 (its tab, or the chapters cycling round while the take
+     still runs) brings the promo and the character's face back from the top.
+     ============================================ */
+  const ab = document.getElementById('about');
+  if(ab){
+    const video = document.getElementById('abVideo');
+    const promo = document.getElementById('abPromo');
+    const intro = document.getElementById('abIntro');
+    const face = document.getElementById('abFace');
+    const timeEl = document.getElementById('abTime');
+    const audioBtn = document.getElementById('abAudio');
+    const slides = ab.querySelectorAll('.ab-slide');
+    const tabList = ab.querySelector('.ab-tabs');
+    const tabs = ab.querySelectorAll('.ab-tab');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let inView = false;
+    // 'intro' = promo in the window + character face in the bubble; 'take' = Kevin
+    let phase = promo ? 'intro' : 'take';
+    if(phase === 'intro') ab.classList.add('is-intro');
+    const media = () => phase === 'intro' ? promo : video;
+
+    /* ---- chapters ---- */
+    function showSlide(i, auto){
+      current = (i + slides.length) % slides.length;
+      // 01 is the promo's chapter: arriving there plays it again — by hand
+      // always, on the auto cycle only while the take has not run out
+      if(current === 0 && phase === 'take' && (!auto || !passDone)) startIntro();
+      slides.forEach((s, k) => s.classList.toggle('is-active', k === current));
+      tabs.forEach((t, k) => {
+        const on = k === current;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        // restart the progress animation on the newly active bar
+        if(on){ const bar = t.querySelector('.ab-tab-bar i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+      });
+      // mobile: tabs are a horizontal strip — keep the active one visible
+      // without scrolling the page
+      if(inView && tabList.scrollWidth > tabList.clientWidth){
+        const pad = parseFloat(getComputedStyle(tabList).paddingLeft) || 0;
+        tabList.scrollTo({ left: tabs[current].offsetLeft - pad, behavior: 'smooth' });
+      }
+    }
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => {
+        // a chapter picked during the promo cuts it short and starts the take there
+        if(phase === 'intro'){ if(k !== 0) endIntro(k); return; }
+        showSlide(k);
+      });
+      t.querySelector('.ab-tab-bar i').addEventListener('animationend', () => {
+        if(k === current) showSlide(current + 1, true);
+      });
+    });
+    if(!reduceMotion) ab.classList.add('is-auto');
+    // hold the chapter while the pointer is over the window
+    const win = ab.querySelector('.ab-window');
+    win.addEventListener('pointerenter', () => ab.classList.add('is-held'));
+    win.addEventListener('pointerleave', () => ab.classList.remove('is-held'));
+
+    /* ---- video ---- */
+    const sources = video.querySelectorAll('source');
+    const lastSource = sources[sources.length - 1];
+    const markNoVideo = () => { ab.classList.add('no-video'); document.documentElement.classList.add('no-face-video'); };
+    if(lastSource) lastSource.addEventListener('error', markNoVideo);
+    video.addEventListener('error', markNoVideo);
+
+    const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    video.addEventListener('timeupdate', () => { if(phase === 'take') timeEl.textContent = fmt(video.currentTime); });
+
+    const playIt = el => { const p = el.play(); if(p && p.catch) p.catch(() => {}); };
+    const tryPlay = () => {
+      playIt(media());
+      if(phase === 'intro' && intro) playIt(intro);
+    };
+
+    /* ---- act one: the promo ----
+       The 01 bar is the promo's progress bar (--p), not the 7s chapter clock. */
+    const introBar = tabs[0] && tabs[0].querySelector('.ab-tab-bar i');
+    if(promo){
+      promo.addEventListener('timeupdate', () => {
+        if(phase !== 'intro') return;
+        timeEl.textContent = fmt(promo.currentTime);
+        if(introBar && promo.duration) introBar.style.setProperty('--p', (promo.currentTime / promo.duration).toFixed(4));
+      });
+      // Kevin's take only starts loading once the promo is actually running
+      promo.addEventListener('playing', () => { if(video.preload !== 'auto') video.preload = 'auto'; }, { once: true });
+      promo.addEventListener('ended', () => endIntro(1));
+      const promoSources = promo.querySelectorAll('source');
+      const promoFail = () => { if(phase === 'intro') endIntro(0, true); };
+      if(promoSources.length) promoSources[promoSources.length - 1].addEventListener('error', promoFail);
+      promo.addEventListener('error', promoFail);
+    }
+    // promo allowed at all (off with reduced motion, a metered connection or
+    // no file — endIntro(…, true) clears it)
+    let introOk = !!promo;
+    function startIntro(){
+      if(!introOk || phase === 'intro' || !opened) return;
+      const loud = !video.muted;
+      video.pause();
+      video.muted = true;
+      phase = 'intro';
+      passDone = false;
+      ab.classList.add('is-intro');
+      promo.muted = !loud;
+      try{ promo.currentTime = 0; }catch(e){}
+      if(introBar) introBar.style.setProperty('--p', '0');
+      if(!away) tryPlay();
+    }
+    // hand over to the take: the sound state carries over, the window moves to
+    // chapter k and Kevin starts from the top. quiet = the promo never ran
+    // (reduced motion, metered connection, no file): nothing starts playing.
+    function endIntro(k, quiet){
+      if(phase !== 'intro') return;
+      if(quiet) introOk = false;
+      const loud = !promo.muted;
+      phase = 'take';
+      promo.pause();
+      promo.muted = true;
+      ab.classList.remove('is-intro');
+      if(introBar) introBar.style.removeProperty('--p');
+      if(intro) setTimeout(() => { if(phase === 'take') intro.pause(); }, 600);   // after the dissolve
+      showSlide(k);
+      if(quiet) return;
+      video.muted = !loud;
+      try{ video.currentTime = 0; }catch(e){}
+      if(!away) playIt(video);
+    }
+
+    /* ---- sound ----
+       One switch for the button under the window and for the bubble: both say
+       the same thing, so both carry the same pressed state and the same copy
+       (read off the i18n table by hand — this runs after applyLang, and the
+       data-i18n-label attribute keeps later language changes in sync). */
+    const waveBars = audioBtn ? audioBtn.querySelectorAll('.ab-audio-bars i') : [];
+    let waveTimer = 0;
+    const ripple = () => waveBars.forEach(b => { b.style.height = (4 + Math.random() * 14).toFixed(1) + 'px'; });
+
+    /* The label folds by max-width, and a max-width wider than the text itself
+       animates nothing: each word carries its real width in --w so the whole
+       fold is visible from the first frame. Re-measured when the fonts land
+       and whenever the words change (the language switch rewrites them). */
+    const labels = audioBtn ? audioBtn.querySelectorAll('.ab-audio-lbl') : [];
+    function measureLabels(){
+      labels.forEach(l => {
+        l.style.removeProperty('--w');
+        // +1: scrollWidth rounds down and half a pixel of the last letter
+        // would sit outside the clip
+        l.style.setProperty('--w', (Math.ceil(l.scrollWidth) + 1) + 'px');
+      });
+    }
+    if(labels.length){
+      measureLabels();
+      // rAF never fires in a background tab, and a timer does: either way the
+      // fold is only armed once the measured width is on the element
+      requestAnimationFrame(() => audioBtn.classList.add('is-ready'));
+      setTimeout(() => audioBtn.classList.add('is-ready'), 250);
+      if(document.fonts && document.fonts.ready) document.fonts.ready.then(measureLabels);
+      new MutationObserver(measureLabels).observe(audioBtn, { childList: true, subtree: true, characterData: true });
+    }
+
+    function say(el, key){
+      el.dataset.i18nLabel = key;
+      const entry = (typeof i18n !== 'undefined' && i18n[key]) || null;
+      const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+      if(entry && entry[lang]) el.setAttribute('aria-label', entry[lang]);
+    }
+
+    function setSound(on){
+      ab.classList.toggle('has-sound', on);
+      media().muted = !on;
+      face.setAttribute('aria-pressed', on ? 'true' : 'false');
+      say(face, on ? 'ab.soundOff' : 'ab.soundOn');
+      if(!audioBtn) return;
+      audioBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      // "Toca aquí para el sonido" carries the visible "Toca … aquí" inside it,
+      // so the spoken name stays true to the label while it shows — and still
+      // says something once the label folds away
+      say(audioBtn, on ? 'ab.soundOff' : 'ab.soundOn');
+      clearInterval(waveTimer);
+      if(on && !reduceMotion){ ripple(); waveTimer = setInterval(ripple, 240); }
+      else waveBars.forEach(b => { b.style.height = ''; });
+    }
+
+    function toggleSound(){
+      if(ab.classList.contains('no-video')) return;
+      const el = media();
+      if(el.muted){
+        // sound on: the promo / the take starts over so nobody comes in
+        // halfway (the take begins at chapter 02). The fold
+        // starts on this frame and the heavy part (seek, decode, the chapter
+        // reset with its forced reflow) waits for the next one, so it does not
+        // land on top of the button's first frames.
+        setSound(true);
+        requestAnimationFrame(() => {
+          el.currentTime = 0;
+          showSlide(phase === 'intro' ? 0 : 1);
+          tryPlay();
+        });
+      } else {
+        setSound(false);   // just mute; the picture carries on
+      }
+    }
+    face.addEventListener('click', toggleSound);
+    if(audioBtn) audioBtn.addEventListener('click', toggleSound);
+
+    // end of the take: back to the opening frame, so the bubble is a portrait
+    // again until someone asks for sound
+    let passDone = false;
+    video.addEventListener('ended', () => { passDone = true; setSound(false); video.currentTime = 0; });
+
+    /* ---- the silent pass, once per visit ----
+       Held back until the page has loaded (or 1.5s, whichever comes first) so
+       it does not race the hero for bandwidth; skipped on a metered connection
+       and with reduced motion, where the buttons still work. */
+    let away = false;   // the bubble has flown off to the Servicios dock
+    const conn = navigator.connection || null;
+    const thin = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));
+    let opened = false;
+    function openPass(){
+      if(opened) return;
+      opened = true;
+      if(reduceMotion || thin || ab.classList.contains('no-video')){ passDone = true; endIntro(0, true); return; }
+      if(phase === 'intro' && intro) playIt(intro);
+      const p = media().play();
+      // blocked (iOS low power mode): run it on the first gesture instead
+      if(p && p.catch) p.catch(() => { document.addEventListener('pointerdown', tryPlay, { once: true }); });
+    }
+    if(document.readyState === 'complete') openPass();
+    else { window.addEventListener('load', openPass, { once: true }); setTimeout(openPass, 1500); }
+    // a tab opened in the background gets its muted playback suspended, and the
+    // browser does not resume it on its own: pick the take back up on arrival
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden || passDone || !opened || away) return;
+      if(media().paused) tryPlay();
+    });
+
+    /* ---- the take belongs to this window ----
+       The bubble detaches into the Servicios dock (services.js) and what
+       travels is the poster, not the <video>: past that point there is no
+       window to read along with, so the picture freezes and the sound goes
+       with it. Scrolling back up picks the take up where it stopped. */
+    document.addEventListener('face:away', () => {
+      away = true;
+      if(!media().muted) setSound(false);
+      media().pause();
+      if(intro) intro.pause();
+    });
+    document.addEventListener('face:home', () => {
+      away = false;
+      if(!opened || passDone || !media().paused) return;
+      // fade the picture back in over the portrait instead of snapping it on
+      const pic = phase === 'intro' && intro ? intro : video;
+      if(!reduceMotion){
+        pic.classList.add('is-waking');
+        void pic.offsetWidth;
+      }
+      tryPlay();
+      requestAnimationFrame(() => pic.classList.remove('is-waking'));
+    });
+
+    // The take is not tied to how much of the section shows — it runs on its
+    // own clock from the moment the page loads — but the sound is: a voice
+    // coming from a bubble that left the screen makes no sense.
+    // threshold 0: any pixel of Nosotros still on screen means the bubble is
+    // there to be looked at. On the way down the detach gets here first, so
+    // this covers the ways out that skip it (a jump to another section, the
+    // narrow layout where the bubble never flies).
+    const abObs = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      ab.classList.toggle('in-view', inView);
+      if(!inView && !media().muted) setSound(false);
+    }, { threshold: 0 });
+    abObs.observe(ab);
+  }
+
+</script>
+
+<style is:global>
+  /* ============================================
+     Nosotros — founder video
+     A "screen recording" frame: app window in the middle cycling through
+     the four principles, the founder's face in a bubble at the bottom-left,
+     chapter tabs underneath (src/js/about-video.js).
+     ============================================ */
+  .ab-frame{
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    isolation: isolate;
+    background: #121211;
+    box-shadow: 0 30px 70px -30px rgba(0,0,0,.7);
+  }
+
+  /* aurora streaks + grain */
+  .ab-bg{
+    position:absolute; inset: -12%;
+    z-index: -2;
+    background:
+      linear-gradient(118deg,
+        transparent 18%,
+        rgba(138,107,255,.55) 30%, rgba(184,157,255,.4) 36%,
+        transparent 45%, transparent 55%,
+        rgba(231,201,140,.4) 62%, rgba(201,123,91,.5) 69%,
+        transparent 80%),
+      radial-gradient(55% 70% at 8% 95%, rgba(126,166,201,.45), transparent 60%),
+      radial-gradient(45% 55% at 95% 5%, rgba(138,107,255,.45), transparent 60%);
+    filter: blur(28px) saturate(1.15);
+    animation: abDrift 22s ease-in-out infinite alternate;
+  }
+  .ab-grain{
+    position:absolute; inset:0; z-index: -1;
+    pointer-events:none; opacity:.14; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.6'/></svg>");
+  }
+  @keyframes abDrift{
+    from{ transform: translate3d(-3%, -2%, 0) rotate(-2deg); }
+    to  { transform: translate3d(3%, 2%, 0) rotate(2deg); }
+  }
+
+  /* chrome: rec timer, fullscreen, tag */
+  .ab-rec, .ab-tag{
+    position:absolute; z-index: 3;
+    display:inline-flex; align-items:center; gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255,255,255,.9);
+    background: rgba(18,18,17,.6);
+    border: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .ab-rec{ top: 16px; left: 16px; }
+  .ab-rec i{
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #ef4444;
+    animation: abRec 1.6s ease-in-out infinite;
+  }
+  @keyframes abRec{ 0%,100%{ opacity: 1; } 50%{ opacity: .35; } }
+  .ab-tag{ right: 18px; bottom: 18px; padding: 7px 12px; border-radius: 999px; }
+  .ab-tag img{ width: 16px; height: 16px; border-radius: 4px; }
+  /* the tag names whoever is in the bubble: Kaleina during the promo, Kevin after */
+  .ab-tag-intro{ display: none; }
+  .ab.is-intro .ab-tag-intro{ display: inline; }
+  .ab.is-intro .ab-tag-take{ display: none; }
+  .ab.no-video .ab-rec,
+  .ab.no-video .ab-audio{ display: none; }
+  .ab.no-video .ab-face{ cursor: default; }
+
+  /* app window */
+  .ab-frame{ --ab-win-top: 11%; --ab-win-h: 76%; }
+  .ab-window{
+    position:absolute; left: 50%; top: var(--ab-win-top);
+    width: 64%; height: var(--ab-win-h);
+    transform: translateX(-50%);
+    display:flex; flex-direction:column;
+    border-radius: 12px;
+    background: rgba(28,28,27,.94);
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,.8);
+    overflow: hidden;
+    transition: width .6s cubic-bezier(.2,.7,.2,1), height .6s cubic-bezier(.2,.7,.2,1);
+  }
+  /* Promo: the window grows a step and its body takes the promo's own 16:9.
+     The frame is 16:9 too, so a body as wide as N% of the frame is N% of its
+     height: the window is that plus the title bar (fixed at 42px) and its
+     1px borders — the promo is shown whole, never cropped. */
+  .ab.is-intro .ab-window{ width: 66%; height: calc(66% + 44px); }
+  .ab-tb{
+    flex: none;
+    height: 42px;
+    display:flex; align-items:center; gap: 14px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .ab-lights{ display:flex; gap: 6px; }
+  .ab-lights i{ width: 10px; height: 10px; border-radius: 50%; }
+  .ab-lights i:nth-child(1){ background:#FF5F57; }
+  .ab-lights i:nth-child(2){ background:#FEBC2E; }
+  .ab-lights i:nth-child(3){ background:#28C840; }
+  .ab-url{ font-size: 12px; color: rgba(255,255,255,.55); }
+
+  .ab-slides{ position: relative; flex: 1; }
+  .ab-slide{
+    position:absolute; inset: 0;
+    display:grid; grid-template-columns: 1.15fr 1fr;
+    align-items: center; gap: clamp(20px, 3vw, 44px);
+    padding: clamp(20px, 3.4vw, 48px);
+    opacity: 0; transform: translateY(14px);
+    transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1);
+    pointer-events: none;
+    color: var(--paper);
+  }
+  .ab-slide.is-active{ opacity: 1; transform: none; pointer-events: auto; }
+
+  /* Opening promo: it takes the place of chapter 01 inside the window while
+     .is-intro is on (about-video.js), then fades out as the window moves to 02
+     and the founder take starts in the bubble. */
+  .ab-promo{
+    position:absolute; inset: 0; z-index: 2;
+    display:block; width: 100%; height: 100%;
+    object-fit: contain;
+    background: #1f1f1f;
+    opacity: 0; visibility: hidden;
+    transition: opacity .5s ease, visibility 0s linear .5s;
+    pointer-events: none;
+  }
+  .ab.is-intro .ab-promo{ opacity: 1; visibility: visible; transition: opacity .5s ease; }
+  .ab.is-intro .ab-slide:first-child{ opacity: 0; }
+  .ab-num{
+    margin: 0;
+    font-family: var(--display); font-style: normal; font-weight: 400;
+    font-size: clamp(16px, 1.5vw, 22px);
+    color: var(--violet-2);
+  }
+  .ab-copy .ab-title{
+    margin: 10px 0 12px;
+    font-size: clamp(20px, 2.1vw, 32px);
+    line-height: 1.08; letter-spacing: -0.02em; font-weight: 500;
+    text-wrap: balance;
+  }
+  .ab-copy p:not(.ab-title){
+    margin: 0;
+    font-size: clamp(13px, 1.05vw, 15px); line-height: 1.55;
+    color: #9a9a92;
+    max-width: 40ch;
+  }
+
+  /* widgets */
+  .ab-widget{
+    aspect-ratio: 1 / .82;
+    border-radius: 14px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    padding: 8%;
+    display:flex; flex-direction:column; justify-content:center; gap: 10%;
+  }
+  .abw-cal{ display:grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .abw-cal i{
+    aspect-ratio: 1; border-radius: 7px;
+    background: rgba(255,255,255,.06);
+    display:grid; place-items:center;
+  }
+  .abw-cal i.on{ background: rgba(138,107,255,.35); }
+  .abw-cal i.done{ background: var(--violet); color: #fff; }
+  .abw-cal i.done svg{ width: 60%; height: 60%; }
+  .abw-track{ height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .abw-track i{
+    display:block; height: 100%; width: 100%;
+    background: linear-gradient(90deg, var(--violet), var(--violet-2));
+    transform-origin: 0 50%; transform: scaleX(.12);
+    transition: transform 1.6s cubic-bezier(.2,.7,.2,1) .2s;
+  }
+  .ab-slide.is-active .abw-track i{ transform: scaleX(.72); }
+
+  .abw-design{ align-items: flex-start; }
+  .abw-aa{
+    font-family: var(--display); font-style: normal;
+    font-size: clamp(40px, 5vw, 72px); line-height: .9;
+  }
+  .abw-swatches{ display:flex; gap: 8px; }
+  .abw-swatches i{ width: clamp(22px, 2.4vw, 34px); aspect-ratio: 1; border-radius: 50%; }
+  .abw-swatches i:nth-child(1){ background: var(--violet); }
+  .abw-swatches i:nth-child(2){ background: var(--amber); }
+  .abw-swatches i:nth-child(3){ background: var(--rust); }
+  .abw-swatches i:nth-child(4){ background: var(--paper); }
+  .abw-btn{ width: 58%; height: 14%; min-height: 20px; border-radius: 99px; background: var(--paper); }
+
+  .abw-clear{ gap: 0; justify-content: space-between; }
+  .abw-row, .abw-total{ display:flex; align-items:center; justify-content: space-between; gap: 12px; }
+  .abw-row b{ height: 7px; width: 58%; border-radius: 4px; background: rgba(255,255,255,.22); }
+  .abw-row:nth-child(2) b{ width: 44%; }
+  .abw-row i{
+    width: 18px; height: 18px; border-radius: 50%;
+    background: rgba(154,163,122,.9);
+    position: relative;
+  }
+  .abw-row i::after{
+    content:""; position:absolute; left: 6px; top: 4px;
+    width: 4px; height: 8px;
+    border: solid #1c1c1b; border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .abw-total{ padding-top: 12px; border-top: 1px dashed rgba(255,255,255,.18); }
+  .abw-total b{ height: 10px; width: 40%; border-radius: 4px; background: rgba(255,255,255,.5); }
+  .abw-total strong{ font-family: var(--display); font-style: normal; font-weight: 400; font-size: clamp(24px, 2.6vw, 38px); color: var(--amber); }
+
+  .abw-grow{ justify-content: flex-end; gap: 12px; position: relative; }
+  .abw-chip{
+    position:absolute; top: 10%; right: 8%;
+    font-size: 12px; font-weight: 600;
+    padding: 5px 10px; border-radius: 99px;
+    background: rgba(126,166,201,.2); color: #b9d3ea;
+  }
+  .abw-bars{ display:flex; align-items:flex-end; gap: 8%; height: 62%; }
+  .abw-bars i{
+    flex: 1; border-radius: 5px 5px 2px 2px;
+    background: linear-gradient(180deg, #7ea6c9, rgba(126,166,201,.25));
+    transform-origin: 50% 100%; transform: scaleY(.15);
+    transition: transform .9s cubic-bezier(.2,.7,.2,1);
+  }
+  .abw-bars i:nth-child(1){ height: 22%; }
+  .abw-bars i:nth-child(2){ height: 34%; transition-delay: .06s; }
+  .abw-bars i:nth-child(3){ height: 30%; transition-delay: .12s; }
+  .abw-bars i:nth-child(4){ height: 52%; transition-delay: .18s; }
+  .abw-bars i:nth-child(5){ height: 70%; transition-delay: .24s; }
+  .abw-bars i:nth-child(6){ height: 100%; transition-delay: .3s; }
+  .ab-slide.is-active .abw-bars i{ transform: none; }
+
+  /* face bubble */
+  .ab-face{
+    position:absolute; z-index: 4;
+    left: clamp(16px, 3.2%, 44px); bottom: clamp(16px, 5%, 44px);
+    display:flex; align-items:flex-end;
+    padding: 0; text-align: left;
+  }
+  .ab-bubble{
+    --size: clamp(92px, 11vw, 150px);
+    position: relative;
+    display:block;
+    width: var(--size); height: var(--size);
+    border-radius: 50%;
+    border: 4px solid rgba(255,255,255,.92);
+    overflow: hidden;
+    box-shadow: 0 16px 40px -10px rgba(0,0,0,.7);
+    transition: width .5s cubic-bezier(.2,.7,.2,1), height .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .ab-face:hover .ab-bubble{ --size: clamp(98px, 11.6vw, 158px); }
+  /* the bubble keeps its size with the sound on: the promo in the window is
+     what there is to watch */
+  /* Every face container (bubble, services dock, the morphing copy) carries
+     Kaleina, the same portrait the chat uses. The <video> stays in the bubble
+     and covers it there; the dock and the morphing copy have nothing else, so
+     she is who flies over and lands in Servicios once the take has stopped —
+     and services.js dissolves Kevin's last frame into her. The <video> keeps
+     its own poster (frame 0 of the take), so the bubble does not flash
+     another face before the first frame paints. The team photo is left for
+     when there is no recording at all. */
+  .face-avatar{
+    background: #2a2a28 url("/media/nosotros/kaleina-poster.jpg") 50% 50% / cover no-repeat;
+  }
+  .no-face-video .face-avatar{
+    background-image: url("/media/team/kevin-square.webp");
+    background-position: 50% 12%;
+    background-size: 190% auto;
+  }
+  .no-face-video #abVideo{ visibility: hidden; }
+  /* Coming back from Servicios the take picks up again, and it does it over
+     the portrait: the <video> fades in instead of snapping back on
+     (about-video.js arms it with .is-waking on the frame it resumes). */
+  .ab-bubble video{ transition: opacity .42s ease; }
+  .ab-bubble video.is-waking{ opacity: 0; transition: none; }
+  /* During the promo the bubble loops the character's face on top of the
+     founder take (paused on its first frame underneath); it dissolves into
+     Kevin when the promo ends. */
+  .ab-bubble .ab-intro{ position:absolute; inset: 0; opacity: 0; object-position: 50% 50%; }
+  .ab.is-intro .ab-bubble .ab-intro{ opacity: 1; }
+  .ab.is-intro .ab-bubble .ab-intro.is-waking{ opacity: 0; }
+  .ab-face.is-away{ visibility: hidden; }
+  .ab-face:focus-visible .ab-bubble{ outline: 2px solid var(--violet-2); outline-offset: 3px; }
+
+  /* chapter tabs */
+  /* audio toggle — centred in the strip under the window. It carries the
+     invitation ("Toca para sonido"): a pill with the label while the take is
+     silent, and when it is pressed the label folds away and the pill closes
+     into the round dial of five bars that ripple while the sound is on
+     (about-video.js). The width is the animation, so the padding and the gap
+     are what transition — never the label's own font. */
+  .ab-audio{
+    position: absolute; z-index: 3;
+    left: 50%;
+    top: calc((var(--ab-win-top) + var(--ab-win-h) + 100%) / 2);
+    transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 10px;
+    padding: clamp(10px, 1.1vw, 14px) clamp(16px, 1.7vw, 20px);
+    border-radius: 999px;
+    background: #1F1F1E;
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 10px 24px -10px rgba(0,0,0,.7);
+    color: #fff;
+    font-size: 13px; font-weight: 600; letter-spacing: -.01em; line-height: 1;
+    white-space: nowrap;
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1), border-color .25s ease,
+                padding var(--fold) cubic-bezier(.2,.8,.2,1), gap var(--fold) cubic-bezier(.2,.8,.2,1);
+  }
+  /* --w is the label's own width, measured in about-video.js. It matters: a
+     max-width bigger than the text animates nothing, so with a fixed 14em the
+     first 80% of the fold was dead time and the pill looked like it stalled
+     before closing. --fold keeps every part of the fold on the same clock. */
+  .ab-audio{ --fold: .4s; }
+  .ab-audio-lbl{
+    display: block; max-width: var(--w, 8em); overflow: hidden;
+  }
+  /* the transition waits for .is-ready: the very first --w lands after the
+     first paint, and without this the labels would animate down from the 8em
+     fallback on their own the moment the page settles */
+  .ab-audio.is-ready .ab-audio-lbl{
+    transition: max-width var(--fold) cubic-bezier(.2,.8,.2,1), opacity calc(var(--fold) * .6) ease;
+  }
+  .ab.has-sound .ab-audio{ padding: clamp(10px, 1.1vw, 14px); gap: 0; }
+  .ab.has-sound .ab-audio-lbl{ max-width: 0; opacity: 0; }
+  .ab-audio:hover{ transform: translate(-50%, -50%) scale(1.08); border-color: rgba(255,255,255,.2); }
+  .ab-audio:active{ transform: translate(-50%, -50%) scale(.94); }
+  .ab-audio:focus-visible{ outline: 2px solid var(--violet-2); outline-offset: 3px; }
+  /* square box so the collapsed pill is a circle and not an egg */
+  .ab-audio-bars{
+    display: flex; align-items: center; justify-content: space-between;
+    width: 18px; height: 18px;
+  }
+  .ab-audio-bars i{
+    display: block;
+    width: 1px; height: 4px;
+    border-radius: 1px;
+    background: #fff;
+    transition: height .28s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .ab-tabs{
+    position: relative;  /* offsetParent for the tabs (about-video.js) */
+    display:grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .ab-tab{
+    position: relative;
+    display:flex; flex-direction:column; gap: 6px;
+    padding: 14px 16px 18px;
+    text-align: left;
+    border-radius: var(--r);
+    border: 1px solid var(--line);
+    background: rgba(228,228,228,.02);
+    color: var(--mute);
+    overflow: hidden;
+    transition: border-color .3s ease, background .3s ease, color .3s ease;
+  }
+  .ab-tab:hover{ border-color: var(--line-strong); color: var(--paper); }
+  .ab-tab.is-active{ border-color: var(--line-strong); background: rgba(228,228,228,.05); color: var(--paper); }
+  .ab-tab-k{ font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  .ab-tab.is-active .ab-tab-k{ color: var(--violet-2); }
+  .ab-tab-bar{ position:absolute; left: 0; right: 0; bottom: 0; height: 2px; background: transparent; }
+  .ab-tab-bar i{
+    display:block; height: 100%; width: 100%;
+    background: var(--violet-2);
+    transform-origin: 0 50%; transform: scaleX(0);
+  }
+  .ab-tab.is-active .ab-tab-bar i{ transform: scaleX(1); }
+  .ab.is-auto .ab-tab.is-active .ab-tab-bar i{ animation: abProgress var(--ab-dur, 7s) linear forwards; }
+  .ab.is-auto:not(.in-view) .ab-tab.is-active .ab-tab-bar i,
+  .ab.is-auto.is-held .ab-tab.is-active .ab-tab-bar i{ animation-play-state: paused; }
+  /* during the promo the 01 bar is the promo's own progress (--p, about-video.js) */
+  .ab.is-intro .ab-tab.is-active .ab-tab-bar i{ animation: none; transform: scaleX(var(--p, 0)); }
+  @keyframes abProgress{ from{ transform: scaleX(0); } to{ transform: scaleX(1); } }
+
+  @media (max-width: 900px){
+    .ab-window{ width: 78%; }
+    .ab-slide{ grid-template-columns: 1fr; }
+    .ab-widget{ display:none; }
+    .ab-tag{ display:none; }
+  }
+  /* The window has to hold the four answers in one column (the widget is
+     already hidden at 900px) and still end above the bubble, so the frame
+     grows taller here instead of the window overlapping the face. */
+  @media (max-width: 720px){
+    .ab-frame{ aspect-ratio: 4 / 5.6; --ab-win-top: 13%; --ab-win-h: 60%; }
+    .ab-window{ width: 88%; }
+    /* the frame is not 16:9 here: the window keeps its size and the promo
+       sits letterboxed inside it */
+    .ab.is-intro .ab-window{ width: 88%; height: var(--ab-win-h); }
+    .ab-bubble{ --size: 96px; }
+    .ab-face:hover .ab-bubble{ --size: 96px; }
+    .ab-tabs{
+      display:flex; overflow-x:auto; scroll-snap-type: x mandatory;
+      margin-left: calc(-1 * var(--pad-x)); margin-right: calc(-1 * var(--pad-x));
+      padding: 0 var(--pad-x);
+      scroll-padding: 0 var(--pad-x);
+      scrollbar-width: none;
+    }
+    .ab-tabs::-webkit-scrollbar{ display:none; }
+    .ab-tab{ flex: 0 0 72%; scroll-snap-align: start; }
+  }
+  /* Narrow screens: the pill is wide enough to run into the bubble in the
+     bottom-left corner, so it moves over to the right instead of centring
+     (the founder tag that used to sit there is already hidden). */
+  @media (max-width: 560px){
+    .ab-audio{ left: auto; right: clamp(12px, 4%, 20px); transform: translate(0, -50%); }
+    .ab-audio:hover{ transform: translate(0, -50%) scale(1.08); }
+    .ab-audio:active{ transform: translate(0, -50%) scale(.94); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ab-bg, .ab-rec i{ animation: none; }
+  }
+
+</style>

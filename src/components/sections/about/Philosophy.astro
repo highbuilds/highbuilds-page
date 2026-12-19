@@ -1,0 +1,98 @@
+---
+// "Nuestra filosofía": how HighBuilds works, in the words the brand already uses
+// across highbuilds.com (Nosotros, Servicios, the promo) and this site.
+import Container from '../../ui/Container.astro';
+
+const principles = [
+  {
+    title: 'Solo hacemos grandes construcciones',
+    text: 'Arquitectura propia y código a medida. Nada de plantillas armadas en una tarde.',
+  },
+  {
+    title: 'Primero tu operación',
+    text: 'Diseñamos sobre lo que vendes, quién te escribe y qué te quita horas, no sobre una idea genérica de negocio.',
+  },
+  {
+    title: 'Por fases y con precio fijo',
+    text: 'Sabes qué recibes antes de empezar, y empiezas por lo que mueve la aguja hoy.',
+  },
+  {
+    title: 'Un equipo con nombre',
+    text: 'Detrás de cada entrega hay personas que responden por ella, antes y después del lanzamiento.',
+  },
+];
+---
+
+<section class="section section--paper philosophy" aria-labelledby="filosofia-title">
+  <Container>
+    <div class="head">
+      <p class="eyebrow">Sobre nosotros</p>
+      <h2 id="filosofia-title">Nuestra filosofía</h2>
+      <p class="lede">
+        La IA cambió lo que un negocio puede hacer en un día. Construimos para que esa ventaja quede de
+        tu lado, con tecnología hecha para durar.
+      </p>
+    </div>
+    <ol class="grid" role="list">
+      {
+        principles.map((p, i) => (
+          <li class="card">
+            <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Container>
+</section>
+
+<style>
+  .head {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 46rem;
+    margin-bottom: var(--space-xl);
+  }
+  .eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--violet-strong);
+  }
+  h2 {
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+  }
+  .lede {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+  }
+  .grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-m);
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background: var(--white);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--violet-strong);
+  }
+  .card h3 {
+    font-size: var(--step-1);
+  }
+  .card p {
+    color: var(--ink-muted);
+  }
+</style>

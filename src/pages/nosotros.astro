@@ -1,11 +1,48 @@
 ---
+// /nosotros: Nosotros (the window with the four questions and the founder take),
+// our philosophy, the projects strip and the blog, the first, third and fourth
+// ported from highbuilds.com.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PagePlaceholder from '../components/ui/PagePlaceholder.astro';
+import About from '../components/sections/about/About.astro';
+import Philosophy from '../components/sections/about/Philosophy.astro';
+import Projects from '../components/sections/about/Projects.astro';
+import Blog from '../components/sections/about/Blog.astro';
+import '../styles/legacy.css';
 ---
 
-<BaseLayout title="Nosotros · HighBuilds">
-  <PagePlaceholder
-    title="Nosotros"
-    summary="Somos HighBuilds S.A.S, una empresa de software, IA y automatización de Bogotá."
-  />
+<BaseLayout
+  title="Nosotros · HighBuilds"
+  description="Quiénes somos, cómo trabajamos y lo que hemos construido: HighBuilds S.A.S, software, IA y automatización desde Bogotá."
+>
+  <div class="lg about-page">
+    <About />
+  </div>
+  <Philosophy />
+  <div class="lg">
+    <Projects />
+    <Blog />
+  </div>
 </BaseLayout>
+
+<script>
+  // Reveal on scroll (highbuilds.com's reveal.js) for the ported sections.
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+  );
+  document.querySelectorAll('.lg [data-reveal]').forEach((el) => io.observe(el));
+</script>
+
+<style>
+  /* The page starts with Nosotros: room for the floating nav above it. */
+  .about-page :global(#nosotros) {
+    padding-top: calc(clamp(80px, 12vh, 140px) + var(--nav-height));
+  }
+</style>
