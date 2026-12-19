@@ -33,27 +33,29 @@ const PIN_LENGTH = 2.4;
 const HOLD = 1;
 /**
  * Scroll it takes the next section to cover the card, in viewports: longer
- * than HOLD, so it rises slower than the page (1 / HOLD_SCROLL of the scroll
- * speed) and the end of the swipe stays in view. It is pulled up by HOLD, so
- * during the hold it is moved up by the difference, which shrinks to 0 as it
- * lands.
+ * than HOLD, so it rises slower than the page (its pace is set by coverAt)
+ * and the swipe stays in view. It is pulled up by HOLD, so during the hold it
+ * is moved by the difference, which shrinks to 0 as it lands.
  */
-const HOLD_SCROLL = 1.8;
+const HOLD_SCROLL = 2.6;
 /**
  * Second sequence, on the finished card: Kaleina swipes up on the phone and
  * drops it (public/images/hero/swipe, re-framed to the first sequence's frame
  * by scripts/hero-swipe-frames.py). It runs from frame 0 to SWIPE_AT over SWIPE_LEAD
- * viewports, then the phone drop (SWIPE_AT to DROP_AT) plays over DROP_SCROLL
- * viewports with the card still in full view, and only her reaction plays
- * during the hold, while the next section rises. SWIPE_AT is the frame right
- * after her finger touches the screen; DROP_AT is the frame after the phone
- * has left the bottom of the frame.
+ * viewports, then the rest plays during the hold, while the next section
+ * rises: SWIPE_AT is the frame right after her finger touches the screen and
+ * starts sliding up.
  */
 const SWIPE_COUNT = 130;
 const SWIPE_AT = 50;
 const SWIPE_LEAD = 1.8;
-const DROP_AT = 96;
-const DROP_SCROLL = 1.2;
+/**
+ * How the next section covers the card over the hold (t = hold progress, 0 to
+ * 1, returns the covered share of the viewport): it starts slow, so the phone
+ * drop (frames ~60 to ~92) stays in view while the section is already coming
+ * in, and speeds up once she is only reacting.
+ */
+const coverAt = (t: number) => t * t;
 /** Timeline progress at which the sequence reaches its last frame. */
 const FRAMES_END = 0.86;
 /** Timeline progress at which the panel has become the card. */
@@ -365,7 +367,7 @@ function setupMotion(r: Refs) {
     scrollTrigger: {
       trigger: r.hero,
       start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + SWIPE_LEAD + DROP_SCROLL + HOLD_SCROLL))}`,
+      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + SWIPE_LEAD + HOLD_SCROLL))}`,
       pin: true,
       scrub: 0.6,
       anticipatePin: 1,
@@ -391,15 +393,10 @@ function setupMotion(r: Refs) {
     .fromTo(r.clients, { opacity: 0, y: 20 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.12 }, 0.76)
     // On the finished card Kaleina swipes up on the phone...
     .to(state, { q: SWIPE_AT, duration: SWIPE_LEAD / PIN_LENGTH, onUpdate: render }, 1)
-    // ...lets the phone go, with the card still in full view...
-    .to(state, { q: DROP_AT, duration: DROP_SCROLL / PIN_LENGTH, onUpdate: render }, 1 + SWIPE_LEAD / PIN_LENGTH)
-    // ...and the hold starts once it has fallen: the next section rises over
-    // the card while she reacts.
-    .to(
-      state,
-      { q: SWIPE_COUNT - 1, duration: HOLD_SCROLL / PIN_LENGTH, onUpdate: render },
-      1 + (SWIPE_LEAD + DROP_SCROLL) / PIN_LENGTH,
-    );
+    // ...and the hold starts right after her finger starts sliding: the next
+    // section rises over the card (slowly at first, see coverAt) while she
+    // lets the phone go.
+    .to(state, { q: SWIPE_COUNT - 1, duration: HOLD_SCROLL / PIN_LENGTH, onUpdate: render }, 1 + SWIPE_LEAD / PIN_LENGTH);
 
   // The slow rise of the next section, straight from the scroll position
   // (no scrub smoothing: a lag would leave it short of its place when the pin
@@ -412,9 +409,11 @@ function setupMotion(r: Refs) {
     const st = tl.scrollTrigger;
     if (!st || !followers.length) return;
     const vh = window.innerHeight;
-    const holdStart = st.start + vh * (PIN_LENGTH + SWIPE_LEAD + DROP_SCROLL);
+    const holdStart = st.start + vh * (PIN_LENGTH + SWIPE_LEAD);
     const t = clamp((window.scrollY - holdStart) / (vh * HOLD_SCROLL), 0, 1);
-    gsap.set(followers, { y: -Math.round(vh * (HOLD_SCROLL - HOLD) * (1 - t)) });
+    // Offset that puts the section's top at (1 - coverAt(t)) of the viewport:
+    // the page has scrolled t * HOLD_SCROLL of it, the CSS pull-up is HOLD.
+    gsap.set(followers, { y: Math.round(vh * (t * HOLD_SCROLL - coverAt(t) - HOLD_SCROLL + HOLD)) });
   };
   window.addEventListener('scroll', lift, { passive: true });
   ScrollTrigger.addEventListener('refresh', lift);
