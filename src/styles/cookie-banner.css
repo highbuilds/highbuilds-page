@@ -1,0 +1,192 @@
+/* Cookie card, ported from the old highbuilds.com (src/css/cookie-banner.css). */
+  /* ============================================
+     Cookie banner (src/js/cookie-banner.js)
+     Bottom-left card, self-contained like the chat panel: fixed dark
+     colours instead of theme tokens, so it looks the same whether the
+     page (or the body, after Portafolio) is dark or cream. Sits away from
+     the bottom-right chat launcher so the two never overlap.
+     ============================================ */
+  .cookie-banner{
+    position: fixed;
+    left: clamp(14px, 3vw, 28px);
+    bottom: clamp(14px, 3vw, 28px);
+    z-index: 116;
+    max-width: 380px;
+    padding: 18px 20px;
+    border-radius: var(--r-lg, 22px);
+    background: #1F1F1E;
+    color: #E4E4E4;
+    box-shadow: 0 18px 40px -14px rgba(0,0,0,.55);
+    font-family: var(--font);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity .3s ease, transform .35s cubic-bezier(.2,.7,.2,1), visibility 0s linear .35s;
+  }
+  .cookie-banner.is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .3s ease, transform .35s cubic-bezier(.2,.7,.2,1), visibility 0s;
+  }
+  .cookie-banner-title{
+    margin: 0 0 6px;
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 500;
+    color: #E4E4E4;
+  }
+  .cookie-banner-txt{
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #E4E4E4;
+  }
+  .cookie-banner-txt a{
+    color: var(--violet);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  /* The two text buttons split the row evenly and fill it; the gear (main
+     view only) keeps its fixed circle at the end. */
+  .cookie-banner-actions{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cookie-banner-actions .cookie-banner-ok,
+  .cookie-banner-actions .cookie-banner-necessary{
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  /* The view the gear swaps in fades up so the card doesn't just blink. */
+  .cookie-banner-view:not([hidden]){ animation: cookie-banner-in .25s ease; }
+  @keyframes cookie-banner-in{ from{ opacity: 0; transform: translateY(4px); } }
+
+  /* Icon-only buttons: gear (opens settings) and back arrow. White glyph,
+     hairline ring so they still read as buttons next to the filled pills. */
+  .cookie-banner-gear,
+  .cookie-banner-back{
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    width: 36px; height: 36px;
+    flex: none;
+    padding: 0;
+    border: 1px solid rgba(228,228,228,.28);
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+  }
+  .cookie-banner-gear svg,
+  .cookie-banner-back svg{ width: 18px; height: 18px; }
+  .cookie-banner-gear svg{ transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .cookie-banner-gear:hover svg{ transform: rotate(60deg); }
+  .cookie-banner-gear:hover,
+  .cookie-banner-back:hover{ background: rgba(228,228,228,.1); border-color: rgba(228,228,228,.5); }
+  .cookie-banner-gear:focus-visible,
+  .cookie-banner-back:focus-visible{ outline: 2px solid #E4E4E4; outline-offset: 3px; }
+
+  .cookie-banner-head{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .cookie-banner-head .cookie-banner-title{ margin: 0; }
+  .cookie-banner-back{ width: 32px; height: 32px; }
+
+  .cookie-banner-cats{
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .cookie-banner-cat{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+  }
+  .cookie-banner-cat b{
+    display: block;
+    font-family: var(--display);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .cookie-banner-cat small{
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: rgba(228,228,228,.6);
+  }
+  /* Square white box like the reference; the locked "necessary" one goes
+     grey so it reads as fixed, not just pre-ticked. */
+  .cookie-banner-cat input{
+    appearance: none;
+    flex: none;
+    width: 20px; height: 20px;
+    margin: 0;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background .15s ease;
+  }
+  .cookie-banner-cat input::after{
+    content: "";
+    width: 10px; height: 6px;
+    margin-top: -2px;
+    border: solid #1F1F1E;
+    border-width: 0 0 2px 2px;
+    transform: rotate(-45deg) scale(0);
+    transition: transform .15s ease;
+  }
+  .cookie-banner-cat input:checked{ background: var(--violet); }
+  .cookie-banner-cat input:checked::after{ transform: rotate(-45deg) scale(1); }
+  .cookie-banner-cat input:disabled{ background: #8a8a88; cursor: default; }
+  .cookie-banner-cat:has(input:disabled){ cursor: default; }
+  .cookie-banner-cat input:focus-visible{ outline: 2px solid var(--violet); outline-offset: 3px; }
+  .cookie-banner-necessary,
+  .cookie-banner-ok{
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: background .2s ease, opacity .2s ease;
+  }
+  .cookie-banner-necessary{
+    background: #E4E4E4;
+    color: #1F1F1E;
+  }
+  .cookie-banner-necessary:hover{ opacity: .85; }
+  .cookie-banner-necessary:focus-visible{ outline: 2px solid #E4E4E4; outline-offset: 3px; }
+  .cookie-banner-ok{
+    background: var(--violet);
+    color: #1F1F1E;
+  }
+  .cookie-banner-ok:hover{ opacity: .85; }
+  .cookie-banner-ok:focus-visible{ outline: 2px solid var(--violet); outline-offset: 3px; }
+  @media (max-width: 480px){
+    .cookie-banner{ max-width: none; right: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .cookie-banner{ transition: opacity .2s ease, visibility 0s linear .2s; transform: none; }
+    .cookie-banner.is-visible{ transition: opacity .2s ease, visibility 0s; }
+    .cookie-banner-view:not([hidden]){ animation: none; }
+    .cookie-banner-gear svg{ transition: none; }
+  }

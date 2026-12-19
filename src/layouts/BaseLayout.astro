@@ -6,6 +6,8 @@ import Footer from '../components/footer/Footer.astro';
 import Contact from '../components/legacy/Contact.astro';
 import Reveal from '../components/legacy/Reveal.astro';
 import '../styles/legacy.css';
+import '../styles/kaleina-widget.css';
+import '../styles/cookie-banner.css';
 
 interface Props {
   title: string;
@@ -109,6 +111,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       )
     }
     <Reveal />
+    <script>
+      // From the old highbuilds.com: the cookie card and Kaleina's floating
+      // chat (the face bottom right). Each builds its own DOM.
+      import '../scripts/cookie-banner.js';
+      import '../scripts/kaleina-widget.js';
+    </script>
   </body>
 </html>
 
