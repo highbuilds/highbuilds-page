@@ -256,20 +256,28 @@ export const RIGHT_CUT = { first: 4, last: 81 } as const;
 /** Frames whose content touches the source's top edge. */
 export const TOP_CUT = { first: 20, last: 57 } as const;
 
+/** Frame ranges where the cover scale eases in and back out (continuous frame index). */
+const GROW = { from: 0, to: RIGHT_CUT.first + 8 } as const;
+const SHRINK = { from: TOP_CUT.last - 6, to: FRAME.count - 4 } as const;
+
 /**
  * Desktop: Kaleina is not cut by the card, she runs over the ink frame up to
- * the screen's top and right edges. While a frame has content cut by the
+ * the screen's top and right edges. While the frames have content cut by the
  * source's right or top edge, the box grows (about the phone, its bottom on the
- * card's bottom) until that edge is off screen; it eases in before and out
- * after those frames, back to the box it was given. `frame` is the continuous
- * frame index; `edge` px of ink frame sit around the stage.
+ * card's bottom) so that edge stays off screen. Growing and shrinking are both
+ * spread over many frames (GROW, SHRINK) so her size changes gently; while she
+ * is smaller than the cover scale, the source edges are faded in the draw
+ * instead of showing a hard cut. `frame` is the continuous frame index; `edge`
+ * px of ink frame sit around the stage.
  */
 export function coverBox(box: Box, frame: number, pw: number, edge: number): Box {
   const k = box.w / FRAME.w;
   const ax = box.x + INTRO.phoneCx * k;
   const ay = box.y + FRAME.bottom * k;
-  const wR = smoothstep(RIGHT_CUT.first - 3.5, RIGHT_CUT.first - 0.5, frame) * (1 - smoothstep(RIGHT_CUT.last + 0.5, RIGHT_CUT.last + 6.5, frame));
-  const wT = smoothstep(TOP_CUT.first - 6.5, TOP_CUT.first - 0.5, frame) * (1 - smoothstep(TOP_CUT.last + 0.5, TOP_CUT.last + 6.5, frame));
+  // Both weights fall together over SHRINK, so she settles into the card in one long ease.
+  const out = 1 - smoothstep(SHRINK.from, SHRINK.to, frame);
+  const wR = smoothstep(GROW.from, GROW.to, frame) * out;
+  const wT = smoothstep(TOP_CUT.first - 10, TOP_CUT.first, frame) * out;
   const sR = (pw + edge + 2 - ax) / ((FRAME.right - INTRO.phoneCx) * k);
   const sT = (ay + edge + 2) / ((FRAME.bottom - FRAME.inset) * k);
   const s = Math.max(1, 1 + wR * (sR - 1), 1 + wT * (sT - 1));

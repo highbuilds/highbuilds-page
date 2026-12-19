@@ -273,22 +273,22 @@ function setupMotion(r: Refs) {
       (bottom - inset) * k,
     );
 
-    // Mobile only: the sequence box sits inside the card there, so soften the
-    // source edges that cut the character. On desktop coverBox() keeps those
-    // edges off screen and nothing is faded.
-    if (mobile) {
-      ctx.globalCompositeOperation = 'destination-out';
-      const fadeR = ctx.createLinearGradient(box.x + box.w * 0.955, 0, box.x + right * k, 0);
-      fadeR.addColorStop(0, 'rgba(0,0,0,0)');
-      fadeR.addColorStop(1, 'rgba(0,0,0,1)');
-      ctx.fillStyle = fadeR;
-      ctx.fillRect(box.x + box.w * 0.955, box.y, box.w * 0.05, box.h);
-      const fadeT = ctx.createLinearGradient(0, box.y + inset * k, 0, box.y + box.h * 0.14);
-      fadeT.addColorStop(0, 'rgba(0,0,0,1)');
-      fadeT.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = fadeT;
-      ctx.fillRect(box.x, box.y, box.w, box.h * 0.14);
-    }
+    // Soften the source edges that cut the character. On mobile the sequence
+    // box sits inside the card; on desktop coverBox() keeps those edges off
+    // screen while the frames are cut there, and the fades only show while she
+    // eases back to her size in the card.
+    ctx.globalCompositeOperation = 'destination-out';
+    const fadeR = ctx.createLinearGradient(box.x + box.w * 0.955, 0, box.x + right * k, 0);
+    fadeR.addColorStop(0, 'rgba(0,0,0,0)');
+    fadeR.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.fillStyle = fadeR;
+    ctx.fillRect(box.x + box.w * 0.955, box.y, box.w * 0.05, box.h);
+    const topFade = mobile ? 0.14 : 0.08;
+    const fadeT = ctx.createLinearGradient(0, box.y + inset * k, 0, box.y + box.h * topFade);
+    fadeT.addColorStop(0, 'rgba(0,0,0,1)');
+    fadeT.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fadeT;
+    ctx.fillRect(box.x, box.y, box.w, box.h * topFade);
     ctx.globalCompositeOperation = 'source-over';
   };
 
