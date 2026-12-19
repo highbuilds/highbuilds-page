@@ -56,16 +56,15 @@ const pains = [
        it slides up over the nav and covers it until it has scrolled past. */
     z-index: 110;
     padding-block: clamp(80px, 14vh, 160px);
+    /* longer below the cards: Dos productos comes in after some white */
+    padding-bottom: clamp(160px, 30vh, 340px);
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     border-top: 1px solid var(--line-light);
     /* White: the nav pill turns dark over it and its letters show the page through. */
     background: var(--white);
     color: var(--ink);
-    /* top: casts on the hero as it covers it; bottom (inset): the next section's
-       shade on this one, so the next one reads as lying on top */
-    box-shadow:
-      0 -40px 80px rgb(31 31 30 / 0.22),
-      inset 0 -48px 48px -40px rgb(31 31 30 / 0.12);
+    /* top: casts on the hero as it covers it. The bottom ends in plain white. */
+    box-shadow: 0 -40px 80px rgb(31 31 30 / 0.22);
     overflow: hidden;
     isolation: isolate;
   }
@@ -81,8 +80,10 @@ const pains = [
     z-index: -1;
     background:
       radial-gradient(80% 60% at 50% 30%, rgb(177 156 248 / 0.22) 0%, transparent 60%),
-      radial-gradient(60% 60% at 80% 80%, rgb(236 231 220 / 0.7) 0%, transparent 60%),
+      radial-gradient(60% 50% at 80% 55%, rgb(236 231 220 / 0.7) 0%, transparent 60%),
       var(--white);
+    /* the tints fade out before the bottom edge: it ends in plain white */
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 85%);
   }
 
   .grid-lines {
@@ -93,7 +94,9 @@ const pains = [
       linear-gradient(rgb(31 31 30 / 0.05) 1px, transparent 1px),
       linear-gradient(90deg, rgb(31 31 30 / 0.05) 1px, transparent 1px);
     background-size: 64px 64px;
-    mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, transparent 80%);
+    mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, transparent 80%),
+      linear-gradient(to bottom, #000 55%, transparent 85%);
+    mask-composite: intersect;
   }
 
   .head {

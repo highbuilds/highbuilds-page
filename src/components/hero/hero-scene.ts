@@ -53,7 +53,7 @@ const HOLD_SCROLL = 1.8;
  */
 const SWIPE_COUNT = 130;
 const SWIPE_AT = 50;
-const SWIPE_LEAD = 1;
+const SWIPE_LEAD = 1.8;
 /** Timeline progress at which the sequence reaches its last frame. */
 const FRAMES_END = 0.86;
 /** Timeline progress at which the panel has become the card. */
@@ -388,14 +388,25 @@ function setupMotion(r: Refs) {
     // ...and the hold starts right after her finger starts sliding: the next
     // section rises over the card while she lets the phone go.
     .to(state, { q: SWIPE_COUNT - 1, duration: HOLD_SCROLL / PIN_LENGTH, onUpdate: render }, 1 + SWIPE_LEAD / PIN_LENGTH);
-  if (next) {
-    tl.fromTo(
-      next,
-      { y: () => -Math.round(window.innerHeight * (HOLD_SCROLL - HOLD)) },
-      { y: 0, duration: HOLD_SCROLL / PIN_LENGTH, immediateRender: false },
-      1 + SWIPE_LEAD / PIN_LENGTH,
-    );
+
+  // The slow rise of the next section, straight from the scroll position
+  // (no scrub smoothing: a lag would leave it short of its place when the pin
+  // ends). Everything after it moves with it, so nothing opens a gap below.
+  const followers: HTMLElement[] = [];
+  for (let el = next; el; el = el.nextElementSibling as HTMLElement | null) {
+    if (!/^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) followers.push(el);
   }
+  const lift = () => {
+    const st = tl.scrollTrigger;
+    if (!st || !followers.length) return;
+    const vh = window.innerHeight;
+    const holdStart = st.start + vh * (PIN_LENGTH + SWIPE_LEAD);
+    const t = clamp((window.scrollY - holdStart) / (vh * HOLD_SCROLL), 0, 1);
+    gsap.set(followers, { y: -Math.round(vh * (HOLD_SCROLL - HOLD) * (1 - t)) });
+  };
+  window.addEventListener('scroll', lift, { passive: true });
+  ScrollTrigger.addEventListener('refresh', lift);
+  lift();
 
   ScrollTrigger.addEventListener('refresh', relayout);
 
@@ -422,7 +433,9 @@ function setupMotion(r: Refs) {
     window.removeEventListener('load', startLoading);
     r.card.removeEventListener('focusin', onFocusIn);
     root.classList.remove('has-hero-hold');
-    if (next) gsap.set(next, { clearProps: 'transform' });
+    window.removeEventListener('scroll', lift);
+    ScrollTrigger.removeEventListener('refresh', lift);
+    gsap.set(followers, { clearProps: 'transform' });
     root.style.removeProperty('--hero-hold');
     ctx.clearRect(0, 0, r.canvas.width, r.canvas.height);
     clearInline(r);
