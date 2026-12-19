@@ -3,6 +3,10 @@
 // same markup and CSS, asset paths moved to /public/media. Style rules are
 // global on purpose (the original files, scoped by their own class names)
 // and lean on the tokens in src/styles/legacy.css.
+
+// Portafolio de Ángel: cambiar a https://angel.highbuilds.com cuando ese
+// sitio esté publicado (repo highbuilds/portfolio-angel).
+const angelPortfolio = 'https://untildead.github.io/Portafolio/';
 ---
 <section class="section theme-cream" id="equipo">
  <div class="team-pin" id="teamPin">
@@ -69,7 +73,7 @@
           <span class="chip ops">WhatsApp API</span><span class="chip ops">n8n</span>
           <span class="chip ops">Cloudflare Workers</span>
         </div>
-        <a class="tm-link" href="https://portafolio.jugo.workers.dev" target="_blank" rel="noopener" aria-label="Ver portafolio de Kevin Rodríguez">
+        <a class="tm-link" href="https://kevin.highbuilds.com" target="_blank" rel="noopener" aria-label="Ver portafolio de Kevin Rodríguez">
           <span>Ver portafolio</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg>
         </a>
@@ -95,7 +99,7 @@
           <span class="chip design">Dashboards</span><span class="chip design">Reportería / BI</span>
           <span class="chip design">Estadística</span>
         </div>
-        <a class="tm-link" href="https://untildead.github.io/Portafolio/" target="_blank" rel="noopener" aria-label="Ver portafolio de Ángel Ortiz">
+        <a class="tm-link" href={angelPortfolio} target="_blank" rel="noopener" aria-label="Ver portafolio de Ángel Ortiz">
           <span>Ver portafolio</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg>
         </a>
