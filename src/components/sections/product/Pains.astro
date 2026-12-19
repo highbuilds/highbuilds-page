@@ -3,7 +3,7 @@
 // - in: it slides up over the pinned hero card (the hero holds its pin for one
 //   extra viewport and sets --hero-hold; this section pulls itself up by it);
 // - out: it scrolls up off the next section, which waits underneath, slightly
-//   sunk and dimmed, and settles into place as it is uncovered (--reveal).
+//   sunk, and settles into place as it is uncovered (--reveal).
 import Container from '../../ui/Container.astro';
 
 const pains = [
@@ -104,7 +104,7 @@ const pains = [
     /* top: casts on the hero as it covers it; bottom: lifts off the next section */
     box-shadow:
       0 -40px 80px rgb(31 31 30 / 0.22),
-      0 40px 80px rgb(0 0 0 / 0.35);
+      0 30px 60px rgb(31 31 30 / 0.12);
     overflow: hidden;
     isolation: isolate;
   }
@@ -228,15 +228,8 @@ const pains = [
     transform: translateY(calc((var(--reveal, 1) - 1) * var(--reveal-shift, 0px)));
   }
 
-  :global(.cover-reveal)::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    background: #000;
-    opacity: calc((1 - var(--reveal, 1)) * 0.45);
-    pointer-events: none;
-  }
+  /* No dimming on the section underneath: as this card leaves, its rounded
+     bottom corners show the next section's own beige, not a dark veil. */
 
   @media (max-width: 720px) {
     .pains {
