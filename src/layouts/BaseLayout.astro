@@ -8,6 +8,7 @@ import Reveal from '../components/legacy/Reveal.astro';
 import '../styles/legacy.css';
 import '../styles/kaleina-widget.css';
 import '../styles/cookie-banner.css';
+import '../styles/hero-cursor.css';
 
 interface Props {
   title: string;
@@ -116,6 +117,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       // chat (the face bottom right). Each builds its own DOM.
       import '../scripts/cookie-banner.js';
       import '../scripts/kaleina-widget.js';
+      // The old site's mouse follower over the hero (home only)
+      import '../scripts/hero-cursor.js';
     </script>
   </body>
 </html>

@@ -1,0 +1,50 @@
+/* ==== Hero mouse follower (from the old highbuilds.com) ====
+   Over the hero (home) the native cursor is swapped for a lavender dot that
+   tracks it 1:1; anywhere else the dot hides and the native cursor is back.
+   Fine pointers only: hero-cursor.js doesn't start on touch.
+   [data-cur-fill] buttons: the dot melts into them. A circle the size of the
+   dot grows from where the dot was until it fills the button, and shrinks
+   away at the exit point on leave. Same color as the dot, so there is no
+   color change at the hand-over. */
+.cur-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483000;
+  width: 20px;
+  height: 20px;
+  border-radius: 2rem;
+  background: var(--violet);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+[data-cur-fill] {
+  position: relative;
+  isolation: isolate;
+}
+[data-cur-fill]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--violet);
+  clip-path: circle(var(--cur-r, 0px) at var(--cur-x, 50%) var(--cur-y, 50%));
+  transition: clip-path 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+[data-cur-fill].cur-snap::before {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-cur-fill]::before {
+    transition-duration: 0.01s;
+  }
+}
+html.cur-in-hero [data-hero],
+html.cur-in-hero [data-hero] *,
+html.cur-in-hero [data-nav],
+html.cur-in-hero [data-nav] * {
+  cursor: none !important;
+}
