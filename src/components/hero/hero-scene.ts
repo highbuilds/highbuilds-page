@@ -58,6 +58,10 @@ const SWIPE_LEAD = 1.8;
 const coverAt = (t: number) => t * t;
 /** Timeline progress at which the sequence reaches its last frame. */
 const FRAMES_END = 0.86;
+/** Timeline progress up to which the first screen counts as up. */
+const INTRO_UNTIL = 0.05;
+/** Where a click on Kaleina, on the card, takes you. */
+const KALEINA_URL = 'https://kaleina.highbuilds.com';
 /** Timeline progress at which the panel has become the card. */
 const MORPH_END = 0.72;
 
@@ -230,6 +234,8 @@ function setupMotion(r: Refs) {
   let dpr = 1;
   // Width of the ink frame around the stage: the canvas covers it too.
   let edge = 0;
+  /** The card's bottom edge, in the frames' own coordinates: Kaleina is cut there. */
+  let cutY = Infinity;
   // What is on the canvas, to skip redundant draws.
   let drawn = { index: -1, key: '' };
   let lastP = NaN;
@@ -315,6 +321,7 @@ function setupMotion(r: Refs) {
     const m = 1 - (1 - t) * (1 - t);
 
     const shape = morphShape(panel, layout.shape, m);
+    cutY = shape.y1;
     r.shape.style.clipPath = `path('${shapePath(shape)}')`;
 
     let box = lerpBox(intro, layout.character, m);
@@ -328,6 +335,10 @@ function setupMotion(r: Refs) {
       r.frames.style.clipPath = `path('M -4000 -4000 L 8000 -4000 L 8000 ${y1} L -4000 ${y1} Z')`;
     }
     draw(box, state.q > 0 ? swipeBase + Math.round(state.q) : index);
+    // "intro" while the first screen is up (the "Mantén presionado" ring lives
+    // there, see site-cursor.js), "card" once it starts turning into the card.
+    const stage = p < INTRO_UNTIL ? 'intro' : 'card';
+    if (r.hero.dataset.stage !== stage) r.hero.dataset.stage = stage;
   };
 
   const relayout = () => {
@@ -477,6 +488,59 @@ function setupMotion(r: Refs) {
 
   ScrollTrigger.addEventListener('refresh', relayout);
 
+  // On the card, Kaleina herself is a link to her page: a white outline while
+  // the pointer is on her (her own pixels, read from the canvas, not her box)
+  // and a click opens it. Not on the card's text and buttons.
+  const onKaleina = (x: number, y: number, target: EventTarget | null) => {
+    if (r.hero.dataset.stage !== 'card' || !ctx) return false;
+    if (target instanceof Element && target.closest('a, button, input, select, textarea, label')) return false;
+    const rect = r.canvas.getBoundingClientRect();
+    if (x < rect.left || y < rect.top || x >= rect.right || y >= rect.bottom) return false;
+    // the frames are clipped at the card's bottom edge (r.frames' clip-path)
+    if (y - r.frames.getBoundingClientRect().top > cutY) return false;
+    const px = Math.floor(((x - rect.left) * r.canvas.width) / rect.width);
+    const py = Math.floor(((y - rect.top) * r.canvas.height) / rect.height);
+    try {
+      return ctx.getImageData(px, py, 1, 1).data[3] > 60;
+    } catch {
+      return false;
+    }
+  };
+  let hoverQueued = false;
+  let hx = 0;
+  let hy = 0;
+  let hTarget: EventTarget | null = null;
+  const setHover = (on: boolean) => r.hero.classList.toggle('is-kaleina-hover', on);
+  const hoverTick = () => {
+    hoverQueued = false;
+    setHover(onKaleina(hx, hy, hTarget));
+  };
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return;
+    hx = e.clientX;
+    hy = e.clientY;
+    hTarget = e.target;
+    if (!hoverQueued) {
+      hoverQueued = true;
+      requestAnimationFrame(hoverTick);
+    }
+  };
+  const onScrollHover = () => {
+    if (!hTarget || hoverQueued) return;
+    hoverQueued = true;
+    requestAnimationFrame(() => {
+      hoverQueued = false;
+      setHover(onKaleina(hx, hy, document.elementFromPoint(hx, hy)));
+    });
+  };
+  const onClick = (e: MouseEvent) => {
+    if (e.button !== 0 || !onKaleina(e.clientX, e.clientY, e.target)) return;
+    window.open(KALEINA_URL, '_blank', 'noopener');
+  };
+  window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('scroll', onScrollHover, { passive: true });
+  r.hero.addEventListener('click', onClick);
+
   // Rest of the sequence once the page is in, so it never competes with the first paint.
   const startLoading = () => {
     loader.start();
@@ -503,6 +567,11 @@ function setupMotion(r: Refs) {
     window.removeEventListener('scroll', lift);
     ScrollTrigger.removeEventListener('refresh', refreshLift);
     heightWatch?.disconnect();
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('scroll', onScrollHover);
+    r.hero.removeEventListener('click', onClick);
+    r.hero.classList.remove('is-kaleina-hover');
+    delete r.hero.dataset.stage;
     liftAnims.forEach((a) => a.cancel());
     gsap.set(followers, { clearProps: 'transform' });
     root.style.removeProperty('--hero-hold');

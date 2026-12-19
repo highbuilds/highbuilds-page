@@ -317,6 +317,14 @@ const FRAMES = '/images/hero/frames';
     left: calc(-1 * var(--frame));
     width: calc(100% + 2 * var(--frame));
     height: calc(100% + 2 * var(--frame));
+    transition: filter 0.25s ease;
+  }
+
+  /* On the card, the pointer on Kaleina outlines her in white (she links to
+     her page; hero-scene.ts reads her pixels to know). */
+  .hero.is-kaleina-hover .frames canvas {
+    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff)
+      drop-shadow(0 -3px 0 #fff);
   }
 
   .hero.is-motion .card,

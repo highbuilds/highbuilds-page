@@ -200,7 +200,17 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     }
   };
   // Over the hero, and not on something that does its own thing when pressed.
-  const overHero = (el) => !!(hero && el && el.nodeType === 1 && hero.contains(el) && !el.closest('a, button, input, select, textarea, label'));
+  // Only on the first screen: with the scroll scene running, hero-scene.ts says
+  // which part is up (data-stage); without it, the intro section itself.
+  const overHero = (el) =>
+    !!(
+      hero &&
+      el &&
+      el.nodeType === 1 &&
+      hero.contains(el) &&
+      !el.closest('a, button, input, select, textarea, label') &&
+      (hero.dataset.stage ? hero.dataset.stage === 'intro' : !!el.closest('.hero__intro'))
+    );
 
   const holdStart = (e) => {
     if (e.button !== 0 || e.pointerType === 'touch' || !overHero(e.target)) return;
