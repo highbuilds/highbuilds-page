@@ -1,0 +1,288 @@
+---
+// /buscador: every business type with the HighBOS modules we propose for it and
+// the cheapest paid plan that covers them. Filtered in the page as you type.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import Button from '../components/ui/Button.astro';
+import { businesses, businessGroups, minimumPlan } from '../data/businesses';
+import { highbosModules } from '../data/pricing';
+import { formatPrice } from '../lib/format';
+
+const moduleName = Object.fromEntries(highbosModules.map((m) => [m.id, m.name]));
+const EMAIL = 'comercial@highbuilds.com';
+
+const fold = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+const groups = businessGroups.map((group) => ({
+  group,
+  items: businesses
+    .filter((b) => b.group === group)
+    .map((b) => {
+      const plan = minimumPlan(b.modules);
+      return {
+        ...b,
+        plan: plan.name,
+        price: formatPrice(plan.price),
+        search: fold([b.name, b.group, ...b.keywords, ...b.modules.map((m) => moduleName[m])].join(' ')),
+      };
+    }),
+}));
+---
+
+<BaseLayout
+  title="Buscador de negocios · HighBuilds"
+  description="Busca tu tipo de negocio y mira los módulos de HighBOS que te proponemos y el plan desde el que empiezas."
+>
+  <section class="section section--paper finder" aria-labelledby="finder-title">
+    <Container>
+      <header class="head">
+        <p class="eyebrow">Buscador</p>
+        <h1 id="finder-title">¿Qué necesita tu negocio?</h1>
+        <p class="lede">
+          Busca tu tipo de negocio y mira los módulos de HighBOS que te proponemos y el plan desde el que
+          empiezas.
+        </p>
+        <label class="search" for="finder-q">
+          <span class="visually-hidden">Busca tu tipo de negocio</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input id="finder-q" type="search" placeholder="Ej.: taller, ferretería, cafetería…" autocomplete="off" data-finder-q />
+        </label>
+        <p class="count" aria-live="polite" data-finder-count></p>
+      </header>
+
+      {
+        groups.map(({ group, items }) => (
+          <div class="group" data-finder-group>
+            <h2 class="group__title">{group}</h2>
+            <ul class="grid" role="list">
+              {items.map((b) => (
+                <li class="card" data-finder-item data-search={b.search}>
+                  <h3 class="name">{b.name}</h3>
+                  <ul class="mods" role="list" aria-label="Módulos propuestos">
+                    {b.modules.map((m) => (
+                      <li>{moduleName[m]}</li>
+                    ))}
+                    {b.pos && <li class="pos">HighPOS incluido</li>}
+                  </ul>
+                  <p class="plan">
+                    <span>Plan mínimo</span> <strong>{b.plan}</strong> · {b.price}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+
+      <p class="empty" hidden data-finder-empty>
+        No encontramos ese negocio en la lista. Escríbenos a <a href={`mailto:${EMAIL}`}>{EMAIL}</a> y armamos la propuesta contigo.
+      </p>
+
+      <aside class="note" aria-label="Aclaración">
+        <p>
+          Lo que ves corresponde al plan mínimo de pago para cada negocio. Los módulos se pueden ajustar a
+          la medida. Para más información, escríbenos a <a href={`mailto:${EMAIL}`}>{EMAIL}</a> o continúa
+          tu compra en la web.
+        </p>
+        <Button href="/highbos#planes" variant="primary">Ver planes</Button>
+      </aside>
+    </Container>
+  </section>
+</BaseLayout>
+
+<script>
+  const q = document.querySelector<HTMLInputElement>('[data-finder-q]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-finder-item]')];
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-finder-group]')];
+  const count = document.querySelector<HTMLElement>('[data-finder-count]');
+  const empty = document.querySelector<HTMLElement>('[data-finder-empty]');
+  const fold = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+  if (q) {
+    const update = () => {
+      const words = fold(q.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      items.forEach((el) => {
+        const hit = words.every((w) => (el.dataset.search ?? '').includes(w));
+        el.hidden = !hit;
+        if (hit) shown++;
+      });
+      groups.forEach((g) => (g.hidden = !g.querySelector('[data-finder-item]:not([hidden])')));
+      if (count) count.textContent = words.length ? `${shown} ${shown === 1 ? 'negocio' : 'negocios'}` : '';
+      if (empty) empty.hidden = shown > 0;
+    };
+    q.addEventListener('input', update);
+    update();
+  }
+</script>
+
+<style>
+  .finder {
+    padding-top: calc(var(--section-pad-y) + var(--nav-height));
+    min-height: 80vh;
+  }
+  .head {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 46rem;
+    margin-bottom: var(--space-xl);
+  }
+  .eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--violet-strong);
+  }
+  h1 {
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+  }
+  .lede {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-s);
+    padding: 0 var(--space-m);
+    min-height: 56px;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    box-shadow: var(--shadow-s);
+  }
+  .search:focus-within {
+    outline: 2px solid var(--violet-strong);
+    outline-offset: 2px;
+  }
+  .search svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .count {
+    min-height: 1.5em;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .group + .group {
+    margin-top: var(--space-xl);
+  }
+  .group__title {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+  }
+  .grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-m);
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background: var(--white);
+    min-width: 0;
+  }
+  .card[hidden],
+  .group[hidden] {
+    display: none;
+  }
+  .name {
+    font-size: var(--step-1);
+  }
+  .mods {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mods li {
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background: var(--paper);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .mods .pos {
+    background: var(--lavender);
+    font-weight: 700;
+  }
+  .plan {
+    margin-top: auto;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .plan span {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+  }
+  .plan strong {
+    color: var(--ink);
+  }
+  .empty {
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background: var(--white);
+  }
+  .note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    margin-top: var(--space-2xl);
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background: var(--ink);
+    color: var(--paper);
+    --focus-ring: var(--lavender);
+  }
+  .note p {
+    max-width: 44rem;
+  }
+  .note a,
+  .empty a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--violet);
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 720px) {
+    .card,
+    .note {
+      padding: var(--space-m);
+    }
+  }
+</style>

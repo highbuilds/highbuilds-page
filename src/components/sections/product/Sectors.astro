@@ -4,20 +4,14 @@
 
 const sectors = [
   {
-    id: 'servicio-tecnico',
-    name: 'Servicio técnico y talleres',
-    text: 'Recibe equipos, asigna técnicos y avisa al cliente cuando su trabajo está listo.',
-    items: ['Órdenes con estados', 'Repuestos en inventario', 'Garantías'],
-  },
-  {
     id: 'servicios',
     name: 'Empresas de servicios',
-    text: 'Cotiza proyectos, reparte tareas y factura cuando entregas.',
-    items: ['Cotizaciones por servicio', 'Seguimiento por cliente', 'Cobro recurrente'],
+    text: 'Cotiza, reparte el trabajo y factura cuando entregas.',
+    items: ['Cotizaciones', 'Órdenes de trabajo', 'Seguimiento por cliente'],
   },
   {
     id: 'comercio',
-    name: 'Comercio y ferreterías',
+    name: 'Comercio y ventas',
     text: 'Controla existencias por bodega y factura cada venta al momento.',
     items: ['Inventario por bodega', 'Venta de mostrador', 'Cuentas por cobrar'],
   },
@@ -47,6 +41,13 @@ const sectors = [
         )}
       </li>
     ))}
+    <li class="card card--finder">
+      <h3 class="name">¿No encuentras tu negocio?</h3>
+      <p class="text">Revisa nuestro buscador: cada tipo de negocio con los módulos que te proponemos.</p>
+      <a class="more" href="/buscador">
+        Ir al buscador <span aria-hidden="true">→</span>
+      </a>
+    </li>
   </ul>
 </div>
 
@@ -70,6 +71,21 @@ const sectors = [
     background: var(--white);
     border-radius: var(--radius-l);
     min-width: 0;
+  }
+  .card--finder {
+    background: var(--ink);
+    color: var(--paper);
+    --focus-ring: var(--lavender);
+  }
+  .card--finder .text {
+    color: var(--paper-muted);
+  }
+  .card--finder .more {
+    color: var(--paper);
+    text-decoration-color: var(--lavender);
+  }
+  .card--finder .more:hover {
+    color: var(--lavender);
   }
   .name {
     font-size: var(--step-1);
