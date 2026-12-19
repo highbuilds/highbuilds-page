@@ -1,0 +1,136 @@
+/* ==== Site cursor (from the old highbuilds.com: cursor.js + hero-hold.js) ====
+   On fine pointers a 20px dot replaces the native cursor everywhere except over
+   form fields (there the native one comes back so text can be selected). Its
+   color follows what is under it: white on the lavender, ink on light
+   surfaces, lavender on dark ones (site-cursor.js picks it and writes
+   --cur-color on <html>).
+
+   Over the hero the pointer also wears the "Mantén / presionado" ring: the
+   words sit on two arcs around a thin circle; pressing makes them fall onto the
+   circle and a stroke runs round it. The ring chases the pointer with a lag.
+
+   [data-cur-fill] buttons: the dot melts into them (a circle the size of the
+   dot grows from where it was until it fills the button). */
+:root {
+  --cur-color: var(--violet);
+}
+.cur-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483000;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 2rem;
+  background: var(--cur-color);
+  pointer-events: none;
+  opacity: 0;
+  transition: background-color 0.18s ease, opacity 0.18s ease;
+  will-change: transform, opacity;
+}
+html.cur-on .cur-dot {
+  opacity: 1;
+}
+html.cur-on,
+html.cur-on *:not(input):not(textarea):not(select):not([contenteditable='true']) {
+  cursor: none !important;
+}
+
+[data-cur-fill] {
+  position: relative;
+  isolation: isolate;
+}
+[data-cur-fill]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cur-fill, #fff);
+  clip-path: circle(var(--cur-r, 0px) at var(--cur-x, 50%) var(--cur-y, 50%));
+  transition: clip-path 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+[data-cur-fill].cur-snap::before {
+  transition: none;
+}
+
+/* ---- "Mantén presionado" ring (hero) ----
+   140px box centered on the pointer; the dial is r=34, the words ride r=49. */
+.cur-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147482999;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  color: var(--cur-color);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease, color 0.18s ease;
+  will-change: transform, opacity;
+}
+.cur-ring.is-on {
+  opacity: 1;
+}
+.cur-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cur-ring .cr-dial {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  transform: rotate(-90deg);
+}
+.cur-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+.cur-ring .cr-track {
+  stroke: currentColor;
+  stroke-opacity: 0.3;
+}
+.cur-ring .cr-arc {
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+.cur-ring .cr-copy {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: currentColor;
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  transition:
+    opacity 0.2s ease 0.1s,
+    transform 0.34s cubic-bezier(0.76, 0, 0.24, 1),
+    letter-spacing 0.34s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.cur-ring.is-holding .cr-copy {
+  opacity: 0;
+  letter-spacing: -0.34em;
+  transform: rotate(16deg) scale(0.69);
+}
+html.cur-holding [data-hero] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cur-fill]::before {
+    transition-duration: 0.01s;
+  }
+  .cur-ring .cr-copy {
+    transition: opacity 0.2s ease;
+  }
+  .cur-ring.is-holding .cr-copy {
+    transform: none;
+    letter-spacing: 0.08em;
+  }
+}
