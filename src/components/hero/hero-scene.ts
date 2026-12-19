@@ -43,13 +43,17 @@ const HOLD_SCROLL = 1.8;
  * Second sequence, on the finished card: Kaleina swipes up on the phone and
  * drops it (public/images/hero/swipe, re-framed to the first sequence's frame
  * by scripts/hero-swipe-frames.py). It runs from frame 0 to SWIPE_AT over SWIPE_LEAD
- * viewports, then the rest plays during the hold, while the next section
- * rises: SWIPE_AT is the frame right after her finger touches the screen and
- * starts sliding up.
+ * viewports, then the phone drop (SWIPE_AT to DROP_AT) plays over DROP_SCROLL
+ * viewports with the card still in full view, and only her reaction plays
+ * during the hold, while the next section rises. SWIPE_AT is the frame right
+ * after her finger touches the screen; DROP_AT is the frame after the phone
+ * has left the bottom of the frame.
  */
 const SWIPE_COUNT = 130;
 const SWIPE_AT = 50;
 const SWIPE_LEAD = 1.8;
+const DROP_AT = 96;
+const DROP_SCROLL = 1.2;
 /** Timeline progress at which the sequence reaches its last frame. */
 const FRAMES_END = 0.86;
 /** Timeline progress at which the panel has become the card. */
@@ -361,7 +365,7 @@ function setupMotion(r: Refs) {
     scrollTrigger: {
       trigger: r.hero,
       start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + SWIPE_LEAD + HOLD_SCROLL))}`,
+      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + SWIPE_LEAD + DROP_SCROLL + HOLD_SCROLL))}`,
       pin: true,
       scrub: 0.6,
       anticipatePin: 1,
@@ -387,9 +391,15 @@ function setupMotion(r: Refs) {
     .fromTo(r.clients, { opacity: 0, y: 20 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.12 }, 0.76)
     // On the finished card Kaleina swipes up on the phone...
     .to(state, { q: SWIPE_AT, duration: SWIPE_LEAD / PIN_LENGTH, onUpdate: render }, 1)
-    // ...and the hold starts right after her finger starts sliding: the next
-    // section rises over the card while she lets the phone go.
-    .to(state, { q: SWIPE_COUNT - 1, duration: HOLD_SCROLL / PIN_LENGTH, onUpdate: render }, 1 + SWIPE_LEAD / PIN_LENGTH);
+    // ...lets the phone go, with the card still in full view...
+    .to(state, { q: DROP_AT, duration: DROP_SCROLL / PIN_LENGTH, onUpdate: render }, 1 + SWIPE_LEAD / PIN_LENGTH)
+    // ...and the hold starts once it has fallen: the next section rises over
+    // the card while she reacts.
+    .to(
+      state,
+      { q: SWIPE_COUNT - 1, duration: HOLD_SCROLL / PIN_LENGTH, onUpdate: render },
+      1 + (SWIPE_LEAD + DROP_SCROLL) / PIN_LENGTH,
+    );
 
   // The slow rise of the next section, straight from the scroll position
   // (no scrub smoothing: a lag would leave it short of its place when the pin
@@ -402,7 +412,7 @@ function setupMotion(r: Refs) {
     const st = tl.scrollTrigger;
     if (!st || !followers.length) return;
     const vh = window.innerHeight;
-    const holdStart = st.start + vh * (PIN_LENGTH + SWIPE_LEAD);
+    const holdStart = st.start + vh * (PIN_LENGTH + SWIPE_LEAD + DROP_SCROLL);
     const t = clamp((window.scrollY - holdStart) / (vh * HOLD_SCROLL), 0, 1);
     gsap.set(followers, { y: -Math.round(vh * (HOLD_SCROLL - HOLD) * (1 - t)) });
   };
