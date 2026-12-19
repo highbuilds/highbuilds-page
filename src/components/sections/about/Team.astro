@@ -1,0 +1,705 @@
+---
+// Ported from highbuilds.com (repo highbuilds-preview, index.html #equipo):
+// same markup and CSS, asset paths moved to /public/media. Style rules are
+// global on purpose (the original files, scoped by their own class names)
+// and lean on the tokens in src/styles/legacy.css.
+---
+<section class="section theme-cream" id="equipo">
+ <div class="team-pin" id="teamPin">
+  <div class="team-stage">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="eyebrow">Equipo</span>
+        <h2 class="h-section" style="margin-top:18px">
+          Equipo de desarrolladores y <span class="it">especialistas en IA</span>
+        </h2>
+      </div>
+      <p class="lead">
+        Sin intermediarios. Hablas directo con quien diseña, programa y publica tu sitio.
+      </p>
+    </div>
+
+    <div class="team-carousel">
+      <button type="button" class="tm-arrow tm-prev" aria-label="Anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="team-grid" id="teamTrack">
+      <!-- 0. Kaleina (mascot) -->
+      <article class="tm-card tm-mascot" data-reveal>
+        <div class="tm-photo"><img src="/media/team/photo-kaleina.webp" alt="Kaleina, mascota de HighBuilds" width="1536" height="2048" loading="lazy" decoding="async"></div>
+        <span class="tm-badge mascot">Mascota</span>
+        <span class="tm-tap-hint">Click aquí</span>
+        <div class="tm-avatar" style="background: linear-gradient(135deg, #b89dff, #8a6bff);">K</div>
+        <h3 class="tm-name">Kaleina</h3>
+        <p class="tm-role">Mascota oficial<br>&amp; asistente IA</p>
+        <p class="tm-skills-h">Superpoderes</p>
+        <div class="tm-chips">
+          <span class="chip code">Chatbot IA</span><span class="chip code">WhatsApp 24/7</span>
+          <span class="chip code">Agenda citas</span>
+        </div>
+        <p class="tm-skills-h">Personalidad</p>
+        <div class="tm-chips">
+          <span class="chip pm">Cara seria</span><span class="chip pm">Leal al cliente</span>
+          <span class="chip pm">No duerme</span>
+        </div>
+        <a class="tm-link" href="https://kaleina.jugo.workers.dev" target="_blank" rel="noopener" aria-label="Conocer a Kaleina">
+          <span>Conocer a Kaleina</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </article>
+
+      <!-- 1. Kevin Rodríguez -->
+      <article class="tm-card" data-reveal style="--d:40ms">
+        <div class="tm-photo"><img src="/media/team/photo-kevin.webp" alt="Kevin Rodríguez" width="1792" height="2400" loading="lazy" decoding="async"></div>
+        <span class="tm-badge founder">Founder</span>
+        <span class="tm-tap-hint">Click aquí</span>
+        <div class="tm-avatar" style="background: linear-gradient(135deg, #9aa37a, #6e7950);">KR</div>
+        <h3 class="tm-name">Kevin Rodríguez</h3>
+        <p class="tm-role">AI Agent Engineer</p>
+        <p class="tm-skills-h">Agentes IA</p>
+        <div class="tm-chips">
+          <span class="chip code">LLMs</span><span class="chip code">Claude API</span>
+          <span class="chip code">RAG</span><span class="chip code">Tool calling</span>
+          <span class="chip code">MCP</span><span class="chip code">Prompt engineering</span>
+        </div>
+        <p class="tm-skills-h">Automatización</p>
+        <div class="tm-chips">
+          <span class="chip ops">Python</span><span class="chip ops">Node.js</span>
+          <span class="chip ops">WhatsApp API</span><span class="chip ops">n8n</span>
+          <span class="chip ops">Cloudflare Workers</span>
+        </div>
+        <a class="tm-link" href="https://portafolio.jugo.workers.dev" target="_blank" rel="noopener" aria-label="Ver portafolio de Kevin Rodríguez">
+          <span>Ver portafolio</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </article>
+
+      <!-- 2. Ángel Ortiz -->
+      <article class="tm-card" data-reveal style="--d:80ms">
+        <div class="tm-photo"><img src="/media/team/photo-angel.webp" alt="Ángel Ortiz" width="1792" height="2400" loading="lazy" decoding="async"></div>
+        <span class="tm-badge">Cofounder</span>
+        <span class="tm-tap-hint">Click aquí</span>
+        <div class="tm-avatar" style="background: linear-gradient(135deg, #b89dff, #8a6bff);">AO</div>
+        <h3 class="tm-name">Ángel Ortiz</h3>
+        <p class="tm-role">Data Analyst Engineer</p>
+        <p class="tm-skills-h">Datos</p>
+        <div class="tm-chips">
+          <span class="chip db">SQL</span><span class="chip db">Python</span>
+          <span class="chip db">Pandas</span><span class="chip db">ETL / pipelines</span>
+          <span class="chip db">Data warehousing</span>
+        </div>
+        <p class="tm-skills-h">Analítica</p>
+        <div class="tm-chips">
+          <span class="chip design">Power BI</span><span class="chip design">Looker Studio</span>
+          <span class="chip design">Dashboards</span><span class="chip design">Reportería / BI</span>
+          <span class="chip design">Estadística</span>
+        </div>
+        <a class="tm-link" href="https://untildead.github.io/Portafolio/" target="_blank" rel="noopener" aria-label="Ver portafolio de Ángel Ortiz">
+          <span>Ver portafolio</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </article>
+
+      <!-- 3. Christian Zarate -->
+      <article class="tm-card" data-reveal style="--d:160ms">
+        <div class="tm-photo"><img src="/media/team/photo-christian.webp" alt="Christian Zarate" width="1792" height="2400" loading="lazy" decoding="async"></div>
+        <span class="tm-badge">Socio</span>
+        <span class="tm-tap-hint">Click aquí</span>
+        <div class="tm-avatar" style="background: linear-gradient(135deg, #c97b5b, #8e4a2d);">CZ</div>
+        <h3 class="tm-name">Christian Zarate</h3>
+        <p class="tm-role">Cybersecurity Engineer</p>
+        <p class="tm-skills-h">Seguridad</p>
+        <div class="tm-chips">
+          <span class="chip ops">Pentesting</span><span class="chip ops">OWASP Top 10</span>
+          <span class="chip ops">Hardening</span><span class="chip ops">Gestión de vulnerabilidades</span>
+          <span class="chip ops">Respuesta a incidentes</span>
+        </div>
+        <p class="tm-skills-h">Herramientas</p>
+        <div class="tm-chips">
+          <span class="chip code">Burp Suite</span><span class="chip code">Nmap</span>
+          <span class="chip code">Wireshark</span><span class="chip code">Linux</span>
+          <span class="chip code">SIEM</span>
+        </div>
+        <a class="tm-link" href="#" target="_blank" rel="noopener" aria-label="Ver portafolio de Christian Zarate">
+          <span>Ver portafolio</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </article>
+
+      <!-- 4. Pablo Rincón -->
+      <article class="tm-card" data-reveal style="--d:240ms">
+        <div class="tm-photo"><img src="/media/team/photo-pablo.webp" alt="Pablo Rincón" width="1792" height="2400" loading="lazy" decoding="async"></div>
+        <span class="tm-tap-hint">Click aquí</span>
+        <div class="tm-avatar" style="background: linear-gradient(135deg, #6c6f8c, #363857);">PR</div>
+        <h3 class="tm-name">Pablo Rincón</h3>
+        <p class="tm-role">Frontend Developer</p>
+        <p class="tm-skills-h">Código</p>
+        <div class="tm-chips">
+          <span class="chip code">HTML5</span><span class="chip code">CSS3</span>
+          <span class="chip code">JavaScript</span><span class="chip code">TypeScript</span>
+          <span class="chip code">React</span><span class="chip code">Next.js</span>
+        </div>
+        <p class="tm-skills-h">Interfaz</p>
+        <div class="tm-chips">
+          <span class="chip design">Responsive</span><span class="chip design">Animación</span>
+          <span class="chip design">Accesibilidad</span><span class="chip design">Rendimiento web</span>
+        </div>
+        <a class="tm-link" href="https://portafolio-pablo.jugo.workers.dev" target="_blank" rel="noopener" aria-label="Ver portafolio de Pablo Rincón">
+          <span>Ver portafolio</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </article>
+
+      <!-- 5. Erick Montero -->
+      <article class="tm-card" data-reveal style="--d:320ms">
+        <div class="tm-photo"><img src="/media/team/photo-erick.webp" alt="Erick Montero" width="1792" height="2400" loading="lazy" decoding="async"></div>
+        <span class="tm-tap-hint">Click aquí</span>
+        <div class="tm-avatar" style="background: linear-gradient(135deg, #7ea6c9, #3d6f9e);">EM</div>
+        <h3 class="tm-name">Erick Montero</h3>
+        <p class="tm-role">Backend Developer</p>
+        <p class="tm-skills-h">Código</p>
+        <div class="tm-chips">
+          <span class="chip code">Node.js</span><span class="chip code">Java</span>
+          <span class="chip code">PHP</span><span class="chip code">Python</span>
+          <span class="chip code">APIs REST</span><span class="chip code">Microservicios</span>
+        </div>
+        <p class="tm-skills-h">Base de datos</p>
+        <div class="tm-chips">
+          <span class="chip db">MySQL</span><span class="chip db">PostgreSQL</span>
+          <span class="chip db">SQL Server</span><span class="chip db">Redis</span>
+        </div>
+        <a class="tm-link" href="https://github.com/Giiooms" target="_blank" rel="noopener" aria-label="Ver portafolio de Erick Montero">
+          <span>Ver portafolio</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </article>
+
+      <!-- 6. Juan Rico -->
+      <article class="tm-card" data-reveal style="--d:400ms">
+        <div class="tm-photo"><img src="/media/team/photo-juan.webp" alt="Juan Rico" width="1792" height="2400" loading="lazy" decoding="async"></div>
+        <span class="tm-tap-hint">Click aquí</span>
+        <div class="tm-avatar" style="background: linear-gradient(135deg, #e7c98c, #b08434);">JR</div>
+        <h3 class="tm-name">Juan Rico</h3>
+        <p class="tm-role">Marketing Developer</p>
+        <p class="tm-skills-h">Marketing</p>
+        <div class="tm-chips">
+          <span class="chip design">SEO Técnico</span><span class="chip design">Google Analytics</span>
+          <span class="chip design">Meta Ads</span><span class="chip design">Copywriting</span>
+          <span class="chip design">Email Marketing</span>
+        </div>
+        <p class="tm-skills-h">Desarrollo</p>
+        <div class="tm-chips">
+          <span class="chip code">Landing pages</span><span class="chip code">Tag Manager</span>
+          <span class="chip code">Pixel / CAPI</span><span class="chip code">A/B testing</span>
+          <span class="chip code">HTML / CSS</span>
+        </div>
+        <a class="tm-link" href="#" target="_blank" rel="noopener" aria-label="Ver portafolio de Juan Rico">
+          <span>Ver portafolio</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </article>
+
+      </div>
+      <button type="button" class="tm-arrow tm-next" aria-label="Siguiente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="more-link-row team-join" data-reveal>
+      <a class="more-link" href="/unetenos/">
+        <span>Trabaja con nosotros</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+    </div>
+  </div>
+  </div>
+ </div>
+</section>
+
+<script>
+  /* ============================================
+     Team cards — tap-to-reveal on touch devices
+     ============================================ */
+  if(window.matchMedia('(hover: none)').matches){
+    const tmCards = document.querySelectorAll('.tm-card');
+    tmCards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        if(e.target.closest('.tm-link')) return;
+        const wasOpen = card.classList.contains('open');
+        tmCards.forEach(c => c.classList.remove('open'));
+        if(!wasOpen) card.classList.add('open');
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if(!e.target.closest('.tm-card')){
+        tmCards.forEach(c => c.classList.remove('open'));
+      }
+    });
+  }
+
+  /* ============================================
+     Team carousel — scroll-pinned gallery + arrows
+     Desktop: while #teamPin scrolls past, the stage sticks and the page
+     scroll slides the track (1px down = 1px right) until the last card is
+     in, then the page moves on. Narrow or short screens keep the plain
+     swipe carousel.
+     ============================================ */
+  const tmTrack = document.getElementById('teamTrack');
+  const tmSection = document.getElementById('equipo');
+  const tmPin = document.getElementById('teamPin');
+  if(tmTrack && tmSection && tmPin){
+    const tmStage = tmPin.querySelector('.team-stage');
+    const tmPrev = document.querySelector('.tm-prev');
+    const tmNext = document.querySelector('.tm-next');
+    const pinMq = window.matchMedia('(min-width: 901px)');
+    let tmDistance = 0;
+
+    const tmStep = () => {
+      const card = tmTrack.querySelector('.tm-card');
+      const gap = parseFloat(getComputedStyle(tmTrack).columnGap) || 14;
+      return card ? card.offsetWidth + gap : tmTrack.clientWidth * 0.8;
+    };
+    const tmPage = () => {
+      const s = tmStep();
+      return s * Math.max(1, Math.floor(tmTrack.clientWidth / s));
+    };
+    const tmUpdate = () => {
+      const max = tmTrack.scrollWidth - tmTrack.clientWidth - 2;
+      if(tmPrev) tmPrev.disabled = tmTrack.scrollLeft <= 2;
+      if(tmNext) tmNext.disabled = tmTrack.scrollLeft >= max;
+    };
+    const isPinned = () => tmSection.classList.contains('is-pinned');
+
+    function tmSync(){
+      if(!isPinned()) return;
+      const p = -tmPin.getBoundingClientRect().top;
+      tmTrack.scrollLeft = Math.max(0, Math.min(tmDistance, p));
+    }
+    function tmLayout(){
+      // measure unpinned first, then pin only if the stage fits the screen
+      tmSection.classList.remove('is-pinned');
+      tmPin.style.height = '';
+      if(pinMq.matches){
+        tmSection.classList.add('is-pinned');
+        const fits = tmStage.querySelector('.wrap').offsetHeight + 116 <= window.innerHeight;
+        tmDistance = Math.max(0, tmTrack.scrollWidth - tmTrack.clientWidth);
+        if(fits && tmDistance > 0){
+          tmPin.style.height = (tmStage.offsetHeight + tmDistance) + 'px';
+        } else {
+          tmSection.classList.remove('is-pinned');
+        }
+      }
+      tmSync();
+      tmUpdate();
+    }
+
+    // pinned: arrows move the page so the scroll stays the source of truth
+    function tmGo(dir){
+      if(isPinned()){
+        const target = Math.max(0, Math.min(tmDistance, tmTrack.scrollLeft + dir * tmPage()));
+        const pinTop = tmPin.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: pinTop + target, behavior: 'smooth' });
+      } else {
+        tmTrack.scrollBy({ left: dir * tmPage(), behavior: 'smooth' });
+      }
+    }
+    // touch swipe (unpinned, hover:none — team.css turns the native scroller
+    // off): the finger drags the track, the release settles on a card. A
+    // vertical pan is the page's (touch-action: pan-y) and cancels this.
+    const swipeMq = window.matchMedia('(hover: none)');
+    let tmSwipe = null, tmSwiped = false;
+    const tmSettle = (s, x) => {
+      const step = tmStep();
+      const dx = x - s.x;
+      const v = dx / Math.max(1, performance.now() - s.t);
+      let idx = Math.round(s.left / step);
+      if(dx < -step * 0.18 || v < -0.4) idx++;
+      else if(dx > step * 0.18 || v > 0.4) idx--;
+      const max = tmTrack.scrollWidth - tmTrack.clientWidth;
+      tmTrack.classList.remove('is-swiping');
+      tmTrack.scrollTo({ left: Math.max(0, Math.min(max, idx * step)), behavior: 'smooth' });
+    };
+    tmTrack.addEventListener('pointerdown', e => {
+      if(e.pointerType !== 'touch' || !swipeMq.matches || isPinned()) return;
+      tmSwipe = { id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, left: tmTrack.scrollLeft, t: performance.now(), on: false };
+    });
+    tmTrack.addEventListener('pointermove', e => {
+      const s = tmSwipe;
+      if(!s || e.pointerId !== s.id) return;
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      s.lastX = e.clientX;
+      if(!s.on){
+        if(Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+        s.on = true;
+        s.t = performance.now(); s.x = e.clientX;
+        tmTrack.classList.add('is-swiping');
+        try{ tmTrack.setPointerCapture(e.pointerId); }catch(err){}
+        return;
+      }
+      tmTrack.scrollLeft = s.left - dx;
+    });
+    const tmSwipeEnd = e => {
+      const s = tmSwipe;
+      if(!s || e.pointerId !== s.id) return;
+      tmSwipe = null;
+      if(!s.on) return;
+      // a swipe is not a tap on the card (tap-to-reveal)
+      tmSwiped = true;
+      setTimeout(() => { tmSwiped = false; }, 0);
+      tmSettle(s, e.type === 'pointercancel' ? s.lastX : e.clientX);
+    };
+    tmTrack.addEventListener('pointerup', tmSwipeEnd);
+    tmTrack.addEventListener('pointercancel', tmSwipeEnd);
+    tmTrack.addEventListener('click', e => {
+      if(tmSwiped){ e.stopPropagation(); e.preventDefault(); tmSwiped = false; }
+    }, true);
+
+    // mouse drag (desktop): press and move sideways to slide the track.
+    // Pinned, the page scroll is the source of truth, so the drag scrolls the
+    // page inside the pin range and a release keeps gliding with the hand's
+    // speed. Unpinned, it drags the track itself and settles on a card like
+    // the touch swipe. A drag is never a click on the card's link.
+    let tmDrag = null, tmGlide = 0;
+    const tmPinRange = () => {
+      const top = tmPin.getBoundingClientRect().top + window.scrollY;
+      return [top, top + tmDistance];
+    };
+    const tmStopGlide = () => { cancelAnimationFrame(tmGlide); tmGlide = 0; };
+    const tmGlideFrom = v => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(reduce || Math.abs(v) < 0.05) return;
+      const [lo, hi] = tmPinRange();
+      let y = window.scrollY, last = performance.now();
+      const tick = now => {
+        const dt = Math.min(48, now - last); last = now;
+        y = Math.max(lo, Math.min(hi, y + v * dt));
+        v *= Math.pow(0.94, dt / 16.7);
+        window.scrollTo(0, y);
+        tmGlide = (Math.abs(v) > 0.02 && y > lo && y < hi) ? requestAnimationFrame(tick) : 0;
+      };
+      tmGlide = requestAnimationFrame(tick);
+    };
+    tmTrack.addEventListener('pointerdown', e => {
+      if(e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.tm-arrow')) return;
+      tmStopGlide();
+      tmDrag = { id: e.pointerId, x: e.clientX, left: tmTrack.scrollLeft, y: window.scrollY,
+                 t: performance.now(), v: 0, lastX: e.clientX, lastT: performance.now(), on: false };
+    });
+    tmTrack.addEventListener('pointermove', e => {
+      const d = tmDrag;
+      if(!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x;
+      if(!d.on){
+        if(Math.abs(dx) < 6) return;
+        d.on = true; d.x = e.clientX; d.t = performance.now();
+        tmTrack.classList.add('is-dragging');
+        const sel = window.getSelection && window.getSelection();
+        if(sel) sel.removeAllRanges();
+        try{ tmTrack.setPointerCapture(e.pointerId); }catch(err){}
+        return;
+      }
+      const now = performance.now();
+      const inst = -(e.clientX - d.lastX) / Math.max(1, now - d.lastT);
+      d.v = d.v * 0.6 + inst * 0.4;   // px/ms, smoothed so a last jitter doesn't decide the glide
+      d.lastX = e.clientX; d.lastT = now;
+      if(isPinned()){
+        const [lo, hi] = tmPinRange();
+        window.scrollTo(0, Math.max(lo, Math.min(hi, d.y - dx)));
+      } else {
+        tmTrack.scrollLeft = d.left - dx;
+      }
+    });
+    const tmDragEnd = e => {
+      const d = tmDrag;
+      if(!d || e.pointerId !== d.id) return;
+      tmDrag = null;
+      if(!d.on) return;
+      tmSwiped = true;
+      setTimeout(() => { tmSwiped = false; }, 0);
+      tmTrack.classList.remove('is-dragging');
+      // a pause before letting go means "stop here"
+      const v = performance.now() - d.lastT > 80 ? 0 : d.v;
+      if(isPinned()) tmGlideFrom(v);
+      else tmSettle(d, e.type === 'pointercancel' ? d.lastX : e.clientX);
+    };
+    tmTrack.addEventListener('pointerup', tmDragEnd);
+    tmTrack.addEventListener('pointercancel', tmDragEnd);
+    tmTrack.addEventListener('dragstart', e => e.preventDefault());
+    window.addEventListener('wheel', tmStopGlide, {passive:true});
+
+    if(tmPrev) tmPrev.addEventListener('click', () => tmGo(-1));
+    if(tmNext) tmNext.addEventListener('click', () => tmGo(1));
+    tmTrack.addEventListener('scroll', tmUpdate, {passive:true});
+    window.addEventListener('scroll', tmSync, {passive:true});
+    window.addEventListener('resize', tmLayout);
+    pinMq.addEventListener('change', tmLayout);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(tmLayout);
+    tmLayout();
+  }
+
+</script>
+
+<style is:global>
+  /* ============================================
+     Team
+     ============================================ */
+  /* always cream (class in the HTML); it sits under Portfolio and is
+     revealed as that section lifts off (theme.js) */
+  #equipo{ z-index: 1; transition: none; }
+
+  /* pinned gallery (desktop, when the stage fits the screen): the stage
+     sticks while team-cards.js maps the page scroll onto the track */
+  #equipo.is-pinned{ padding: 0; }
+  /* "join us" link under the carousel: same 48px from the cards as Blog's
+     "view all" (the track already adds 26px of bottom padding) */
+  .team-join{ margin-top: 22px; }
+  #equipo.is-pinned .team-stage{
+    position: sticky; top: 0;
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 84px 0 32px;   /* clears the nav pill */
+  }
+  /* the centered head stacks the lead under the title: keep it tight so the
+     stage still fits a 900px-tall screen (team-cards.js pins only if it fits) */
+  #equipo.is-pinned .section-head{ margin-bottom: 24px; }
+  #equipo.is-pinned .section-head .lead{ margin-top: 12px; max-width: 62ch; }
+  #equipo.is-pinned .team-grid{
+    overflow-x: hidden;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+
+  /* carousel wrapper + arrows */
+  .team-carousel{ position: relative; }
+  .team-grid{
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 16px 4px 26px;
+    margin: -16px -4px 0;
+  }
+  .team-grid::-webkit-scrollbar{ display: none; }
+  /* mouse drag (team-cards.js): grab cursor, and while dragging no snap,
+     no smooth scroll and no text selection so the track follows the hand */
+  @media (hover: hover) and (pointer: fine){
+    .team-grid{ cursor: grab; }
+    .team-grid.is-dragging{ cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+    .team-grid.is-dragging .tm-card{ pointer-events: none; }
+  }
+
+  .tm-arrow{
+    position: absolute; top: 50%;
+    z-index: 6;
+    width: 44px; height: 44px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 8px 22px -10px rgba(0,0,0,.4);
+    transition: opacity .3s ease, background .25s ease, color .25s ease, transform .2s ease, border-color .25s ease;
+  }
+  .tm-arrow svg{ width: 17px; height: 17px; }
+  .tm-arrow:hover{ background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .tm-prev{ left: 0;  transform: translate(-50%, -50%); }
+  .tm-next{ right: 0; transform: translate(50%, -50%); }
+  .tm-prev:hover{ transform: translate(-50%, -50%) scale(1.06); }
+  .tm-next:hover{ transform: translate(50%, -50%) scale(1.06); }
+  .tm-arrow[disabled]{ opacity: 0; pointer-events: none; }
+
+  .tm-card{
+    position:relative;
+    flex: 0 0 calc((100% - 42px) / 4);
+    scroll-snap-align: start;
+    padding: 28px 26px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line-strong);
+    background: rgba(31,31,30,0.02);
+    display:flex; flex-direction:column;
+    min-height: 430px;
+    isolation:isolate;
+    transition: transform .35s ease, border-color .35s ease;
+  }
+  .tm-card:hover{ transform: translateY(-3px); }
+  /* faster reveal for team cards (shorter duration + tighter stagger) */
+  .tm-card[data-reveal]{
+    transition-duration: .4s;
+    transition-delay: calc(var(--d, 0ms) / 3);
+  }
+
+  /* photo that fills bottom-up on hover */
+  .tm-photo{
+    position:absolute; inset: 0; z-index: 0;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    pointer-events: none;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path .7s cubic-bezier(.2,.7,.2,1);
+  }
+  .tm-photo img,
+  .tm-photo .tm-ph{
+    position:absolute; inset:0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+  }
+  .tm-photo .tm-ph{
+    display:grid; place-items:center;
+    font-family: var(--display); font-style: normal;
+    color: rgba(255,255,255,.92);
+    font-size: 88px;
+    letter-spacing: -0.02em;
+  }
+  .tm-photo::after{
+    content:""; position:absolute; inset:0;
+    background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.15) 35%, rgba(0,0,0,.55) 100%);
+  }
+  .tm-card:hover .tm-photo,
+  .tm-card.open .tm-photo{ clip-path: inset(0 0 0 0); }
+  .tm-card > *:not(.tm-photo):not(.tm-link):not(.tm-tap-hint):not(.tm-badge){ position: relative; z-index: 1; transition: opacity .4s ease, transform .4s ease; }
+  .tm-card:hover > *:not(.tm-photo):not(.tm-link):not(.tm-tap-hint):not(.tm-badge),
+  .tm-card.open > *:not(.tm-photo):not(.tm-link):not(.tm-tap-hint):not(.tm-badge){ opacity: 0; transform: translateY(-4px); pointer-events: none; }
+
+  /* founder / cofounder badge — persistent top label */
+  .tm-badge{
+    position: absolute;
+    top: -12px; left: 50%; transform: translateX(-50%);
+    z-index: 3;
+    font-size: 9.5px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.92);
+    color: #1F1F1E;
+    border: 1px solid rgba(0,0,0,.08);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px -6px rgba(0,0,0,.35);
+  }
+  .tm-badge.founder{
+    background: linear-gradient(135deg, #1F1F1E, #3a3a38);
+    color: #f5f1ea;
+    border-color: rgba(255,255,255,.12);
+  }
+  .tm-badge.mascot{
+    background: linear-gradient(135deg, #8a6bff, #5f4dbd);
+    color: #fff;
+    border-color: rgba(255,255,255,.18);
+  }
+
+  /* tap-to-reveal hint — visible only on mobile */
+  .tm-tap-hint{
+    position: absolute;
+    top: 12px; right: 14px;
+    font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--fg);
+    opacity: 0;
+    z-index: 3;
+    pointer-events: none;
+    transition: opacity .3s ease;
+  }
+
+  /* visit-site button — only visible on hover */
+  .tm-link{
+    position: absolute;
+    left: 50%; bottom: 24px;
+    transform: translate(-50%, 12px);
+    z-index: 2;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: #fff;
+    color: #1F1F1E;
+    font-size: 13px; font-weight: 500;
+    letter-spacing: -0.005em;
+    box-shadow: 0 14px 30px -10px rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none;
+    transition: opacity .35s ease .15s, transform .45s cubic-bezier(.2,.7,.2,1) .15s, background .25s ease;
+    white-space: nowrap;
+  }
+  .tm-link svg{ width: 14px; height: 14px; }
+  .tm-link:hover{ background: #f5f1ea; }
+  .tm-card:hover .tm-link,
+  .tm-card.open .tm-link{
+    opacity: 1; pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+  .tm-avatar{
+    width:48px; height:48px; border-radius: 12px;
+    display:grid; place-items:center;
+    font-weight: 600; font-size: 17px; letter-spacing:-0.01em;
+    color: var(--ink);
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .tm-avatar::after{
+    content:""; position:absolute; inset:0;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,.5) 100%);
+    mix-blend-mode: overlay;
+  }
+  .tm-name{
+    font-size: 20px; font-weight: 500; letter-spacing: -0.015em;
+    line-height: 1.15;
+    margin: 0 0 4px;
+  }
+  .tm-role{
+    font-family: var(--display); font-style: normal;
+    font-size: 15.5px; color: var(--mute); line-height: 1.3;
+    margin: 0 0 18px;
+  }
+  .tm-skills-h{
+    font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--mute); margin: 10px 0 8px;
+  }
+  .tm-chips{
+    display:flex; flex-wrap:wrap; gap:6px;
+  }
+  .chip{
+    font-size: 11.5px; padding: 6px 10px; border-radius: 999px;
+    line-height: 1; font-weight: 500;
+    border: 1px solid transparent;
+  }
+  .chip.code{ background: rgba(138,107,255,.12); color: var(--violet); border-color: rgba(138,107,255,.25); }
+  .theme-cream .chip.code{ color: #5d3fe5; }
+  .chip.design{ background: rgba(231,201,140,.15); color: #a37b34; border-color: rgba(231,201,140,.35); }
+  .theme-cream .chip.design{ color: #876019; }
+  .chip.db{ background: rgba(154,163,122,.15); color: #5e6a3e; border-color: rgba(154,163,122,.35); }
+  .chip.ops{ background: rgba(201,123,91,.15); color: #a04d2c; border-color: rgba(201,123,91,.35); }
+  .chip.pm{ background: rgba(54,56,87,.10); color: #363857; border-color: rgba(54,56,87,.25); }
+
+  /* touch (team-cards.js): the track is not a native swipe scroller. A
+     long press + drag used to lift/select the card and a slightly diagonal
+     swipe got locked sideways, so the page felt stuck on this section.
+     pan-y leaves vertical pans to the page; horizontal swipes are read in JS
+     and page one card at a time. */
+  @media (hover: none){
+    #equipo:not(.is-pinned) .team-grid{ overflow-x: hidden; scroll-snap-type: none; touch-action: pan-y; }
+    #equipo:not(.is-pinned) .team-grid.is-swiping{ scroll-behavior: auto; }
+    .tm-card{ -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .tm-card:hover{ transform: none; }
+    .tm-card a, .tm-card img{ -webkit-user-drag: none; }
+  }
+
+  @media (max-width: 1180px){ .tm-card{ flex-basis: calc((100% - 28px) / 3); } }
+  @media (max-width: 900px){  .tm-card{ flex-basis: calc((100% - 14px) / 2); } }
+  @media (max-width: 720px){
+    .tm-card{ flex-basis: 100%; scroll-snap-align: center; }
+    .tm-tap-hint{ opacity: .32; }
+    .tm-card.open .tm-tap-hint{ opacity: 0; }
+    .tm-arrow{ width: 38px; height: 38px; }
+    .tm-prev{ left: 6px;  transform: translate(0, -50%); }
+    .tm-next{ right: 6px; transform: translate(0, -50%); }
+    .tm-prev:hover{ transform: translate(0, -50%) scale(1.06); }
+    .tm-next:hover{ transform: translate(0, -50%) scale(1.06); }
+  }
+
+
+</style>

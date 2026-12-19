@@ -1,11 +1,12 @@
 ---
-// /nosotros: Nosotros (the window with the four questions and the founder take),
-// our philosophy, the projects strip and the blog, the first, third and fourth
-// ported from highbuilds.com.
+// /nosotros: Nosotros (the window with the promo and the four questions), the
+// team, our philosophy, HighBuilds' own projects and the blog. All but the
+// philosophy are ported from highbuilds.com.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import About from '../components/sections/about/About.astro';
 import Philosophy from '../components/sections/about/Philosophy.astro';
-import Projects from '../components/sections/about/Projects.astro';
+import Team from '../components/sections/about/Team.astro';
+import Showcase from '../components/sections/about/Showcase.astro';
 import Blog from '../components/sections/about/Blog.astro';
 import '../styles/legacy.css';
 ---
@@ -16,10 +17,11 @@ import '../styles/legacy.css';
 >
   <div class="lg about-page">
     <About />
+    <Team />
   </div>
   <Philosophy />
   <div class="lg">
-    <Projects />
+    <Showcase />
     <Blog />
   </div>
 </BaseLayout>

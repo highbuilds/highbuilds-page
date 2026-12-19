@@ -1,0 +1,156 @@
+---
+// Ported from highbuilds.com (repo highbuilds-preview, index.html #proyectos-hb):
+// same markup and CSS, asset paths moved to /public/media. Style rules are
+// global on purpose (the original files, scoped by their own class names)
+// and lean on the tokens in src/styles/legacy.css.
+---
+<section class="section sc-section" id="proyectos-hb">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Proyectos</span>
+      <h2 class="h-section" style="margin-top:18px">
+        Proyectos de <span class="it">HighBuilds</span>
+      </h2>
+      <p class="lead">
+        Productos y herramientas que construimos en casa.
+      </p>
+    </div>
+    <ul class="sc-grid" id="scGrid" aria-label="Proyectos de HighBuilds">
+      <li class="sc-card"><a href="https://dev.highbuilds.com/cuadre/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/cuadre.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Cuadre</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/turnos/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/turnos.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Turnos</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/trufa/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/trufa.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Trufa</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/brote/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/brote.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Brote</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/mercar/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/mercar.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Mercar</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/segunda-mano/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/segunda-mano.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Segunda Mano</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/tycoon/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/tycoon.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Tycoon de pareja</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/cotiza/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/cotiza.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Cotiza</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/natillera/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/natillera.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Natillera</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/microestudio/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/microestudio.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Microestudio</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/donde-queda/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/donde-queda.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>¿Dónde queda?</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/isocaja/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/isocaja.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>isocaja</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/rastro/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/rastro.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>Rastro</span></a></li>
+      <li class="sc-card"><a class="sc-more" href="https://dev.highbuilds.com/" target="_blank" rel="noopener"><span>Ver más</span></a></li>
+      <li class="sc-card"><a href="https://dev.highbuilds.com/highgo/" target="_blank" rel="noopener"><img src="/media/proyectos-hb/highgo.webp" alt="" width="720" height="576" loading="lazy" decoding="async"><span>HighGo</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  /* ============================================
+     HighBuilds projects — skiper32 GSAP grid slide
+     Measured on the original: every card goes yPercent 450 → 0 and opacity
+     0 → 1 on one eased curve (power1.out), scrubbed from when the grid's top
+     is 15% up the screen until it has travelled one grid height.
+     The stagger runs along the columns from the center, so the middle column
+     leads and each column out lags by the same step; rows of one column move
+     together. gsap + ScrollTrigger are inlined before this IIFE.
+     The tween lives in a paused timeline and the scroll sets its progress
+     from the grid's layout position (offsetTop, which ignores transforms):
+     while Clients lifts off, theme.js slides this section up underneath it,
+     and the transformed box would read as "on screen" while Clients still
+     covers it (on phones the cards finished before anyone saw them).
+     Way out: once the grid has landed, the outer columns keep rising by
+     half a card, so the middle one ("See more") sticks out at the bottom,
+     mirroring the top.
+     ============================================ */
+  const scGrid = document.getElementById('scGrid');
+  if(scGrid){
+    gsap.registerPlugin(ScrollTrigger);
+    const scCards = Array.from(scGrid.querySelectorAll('.sc-card'));
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const cols = getComputedStyle(scGrid).gridTemplateColumns.split(' ').length;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(scCards,
+        { yPercent: 450, opacity: 0 },
+        {
+          yPercent: 0, opacity: 1,
+          duration: 1,
+          ease: 'power1.out',
+          // delay = column distance from the center column × one step, so
+          // rows of one column move together (GSAP's own grid stagger
+          // scales the distance and spread the 3 columns far too much)
+          stagger: i => Math.abs(i % cols - (cols - 1) / 2) * .18
+        });
+      const layoutTop = el => {
+        let y = 0;
+        for(let n = el; n; n = n.offsetParent) y += n.offsetTop;
+        return y;
+      };
+      const scSides = scCards.filter((_, i) => i % cols !== (cols - 1) / 2);
+      let gridTop = 0, rise = 0;
+      const measure = () => { gridTop = layoutTop(scGrid); rise = scCards[0].offsetHeight * .5; };
+      const sync = () => {
+        // starts with the grid's top 15% up the screen
+        const top = gridTop - window.scrollY;
+        const p = (window.innerHeight * .85 - top) / scGrid.offsetHeight;
+        tl.progress(p < 0 ? 0 : (p > 1 ? 1 : p));
+        // starts where the entrance ends and takes half a screen of scroll
+        const out = (window.innerHeight * .85 - top - scGrid.offsetHeight) / (window.innerHeight * .5);
+        gsap.set(scSides, { y: -rise * (out < 0 ? 0 : (out > 1 ? 1 : out)) });
+      };
+      const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: sync, onRefresh: () => { measure(); sync(); } });
+      measure(); sync();
+      return () => { st.kill(); tl.revert(); gsap.set(scSides, { clearProps: 'transform' }); };
+    });
+  }
+
+</script>
+
+<style is:global>
+  /* ============================================
+     HighBuilds projects (white, between Clients and Portfolio)
+     skiper32 "scroll effect with GSAP" (Codrops grid): the cards only slide.
+     Each one rises from 450% of its own height below its cell, fading in,
+     scrubbed by the page scroll; the middle column lands first and the
+     others follow by their distance from it (showcase.js, GSAP +
+     ScrollTrigger). No pin: the grid scrolls with the page.
+     ============================================ */
+  .sc-section{
+    --bg: #fff;
+    z-index: 1; transition: none;   /* Clients lifts off over it (theme.js) */
+    overflow: hidden;               /* cards start below the section */
+  }
+  .sc-grid{
+    list-style: none; margin: 0 auto; padding: 0;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .sc-card{ aspect-ratio: 1.25; }
+  .sc-card a{
+    position: relative; display: block; height: 100%;
+    overflow: hidden;
+    background: #000; color: #fff;
+    border-radius: var(--r);
+  }
+  .sc-card a:focus-visible{ outline: 2px solid var(--violet); outline-offset: 3px; }
+  .sc-card img{
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: top;
+    transition: transform .5s ease;
+  }
+  .sc-card span{
+    position: absolute; left: 10px; bottom: 10px;
+    padding: 6px 12px;
+    background: #000;
+    border-radius: 999px;
+    font-family: var(--display);
+    font-size: clamp(13px, 1.1vw, 16px);
+    letter-spacing: .02em; line-height: 1.2;
+  }
+  .sc-card .sc-more{ display: grid; place-items: center; }
+  .sc-card .sc-more span{ position: static; padding: 0; background: none; font-size: clamp(14px, 1.5vw, 20px); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference){
+    .sc-card a:hover img{ transform: scale(1.04); }
+  }
+  @media (max-width: 720px){
+    .sc-grid{ gap: 8px; }
+    .sc-card{ aspect-ratio: 1; }
+    .sc-card span{ left: 5px; bottom: 5px; padding: 4px 7px; font-size: 10.5px; }
+  }
+
+</style>

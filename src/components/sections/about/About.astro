@@ -102,11 +102,8 @@
           <span class="ab-audio-lbl">aquí</span>
         </button>
 
-        <button type="button" class="ab-face" id="abFace" aria-pressed="false" aria-label="Toca para sonido">
+        <button type="button" class="ab-face" id="abFace" aria-pressed="false" aria-label="Toca aquí para el sonido">
           <span class="face-avatar ab-bubble" id="abBubble">
-            <video id="abVideo" muted playsinline preload="metadata" poster="/media/nosotros/kevin-frame0.jpg" aria-hidden="true">
-              <source src="/media/nosotros/kevin.mp4" type="video/mp4">
-            </video>
             <video class="ab-intro" id="abIntro" muted playsinline loop preload="auto" poster="/media/nosotros/hero-face-frame0.jpg" aria-hidden="true">
               <source src="/media/nosotros/hero-face.mp4" type="video/mp4">
             </video>
@@ -115,8 +112,7 @@
 
         <span class="ab-tag">
           <img src="/images/logo-icon.svg" alt="" width="16" height="16" decoding="async">
-          <span class="ab-tag-take">Kevin Rodríguez · <span>Founder</span></span>
-          <span class="ab-tag-intro">Kaleina · <span>Mascota</span></span>
+          <span>Kaleina · <span>Mascota</span></span>
         </span>
       </div>
 
@@ -150,22 +146,18 @@ const i18n = {
   'ab.soundOff': { es: 'Silenciar' },
 };
   /* ============================================
-     Nosotros — founder video
-     Two acts, once per visit, muted, from the moment the page loads. First the
-     promo plays inside the window (in place of chapter 01) while the bubble
-     loops the character's face; when the promo ends the window moves to 02 and
-     the bubble dissolves into the founder take, Kevin talking. The audio
-     button (and the bubble itself) turns the sound on and rewinds whatever is
-     playing — the promo or the take starts over, now audible; pressing again
-     only mutes it, the picture keeps running. The sound carries over from the
-     promo into the take and back. Chapter tabs auto-advance the window once
-     the take is on; during the promo the 01 bar follows the promo instead.
-     Coming back to 01 (its tab, or the chapters cycling round while the take
-     still runs) brings the promo and the character's face back from the top.
-     ============================================ */
+     Nosotros — promo + Kaleina
+     Once per visit, muted, from the moment the page loads, the promo plays
+     inside the window (in place of chapter 01) while the bubble loops
+     Kaleina's face. When it ends the window moves to 02 and the chapters
+     cycle on their own; Kaleina keeps looping. The audio button (and the
+     bubble) turns the sound on and plays the promo again from the top;
+     pressing again only mutes it. Coming back to 01 by its tab replays the
+     promo; the automatic cycle only does it until the promo has played once.
+     There is no founder take on this page.
+     */
   const ab = document.getElementById('about');
   if(ab){
-    const video = document.getElementById('abVideo');
     const promo = document.getElementById('abPromo');
     const intro = document.getElementById('abIntro');
     const face = document.getElementById('abFace');
@@ -177,17 +169,18 @@ const i18n = {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let current = 0;
     let inView = false;
-    // 'intro' = promo in the window + character face in the bubble; 'take' = Kevin
+    // 'intro' = promo in the window; 'take' = the chapters cycling on their own.
+    // Kaleina loops in the bubble the whole time (there is no founder take).
     let phase = promo ? 'intro' : 'take';
     if(phase === 'intro') ab.classList.add('is-intro');
-    const media = () => phase === 'intro' ? promo : video;
+    const media = () => promo;
 
     /* ---- chapters ---- */
     function showSlide(i, auto){
       current = (i + slides.length) % slides.length;
       // 01 is the promo's chapter: arriving there plays it again — by hand
       // always, on the auto cycle only while the take has not run out
-      if(current === 0 && phase === 'take' && (!auto || !passDone)) startIntro();
+      if(current === 0 && phase === 'take' && (!auto || !passDone)) startIntro(false);
       slides.forEach((s, k) => s.classList.toggle('is-active', k === current));
       tabs.forEach((t, k) => {
         const on = k === current;
@@ -220,19 +213,15 @@ const i18n = {
     win.addEventListener('pointerleave', () => ab.classList.remove('is-held'));
 
     /* ---- video ---- */
-    const sources = video.querySelectorAll('source');
-    const lastSource = sources[sources.length - 1];
     const markNoVideo = () => { ab.classList.add('no-video'); document.documentElement.classList.add('no-face-video'); };
-    if(lastSource) lastSource.addEventListener('error', markNoVideo);
-    video.addEventListener('error', markNoVideo);
+    if(!promo) markNoVideo();
 
     const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-    video.addEventListener('timeupdate', () => { if(phase === 'take') timeEl.textContent = fmt(video.currentTime); });
 
     const playIt = el => { const p = el.play(); if(p && p.catch) p.catch(() => {}); };
     const tryPlay = () => {
-      playIt(media());
-      if(phase === 'intro' && intro) playIt(intro);
+      if(phase === 'intro') playIt(promo);
+      if(intro) playIt(intro);
     };
 
     /* ---- act one: the promo ----
@@ -244,9 +233,8 @@ const i18n = {
         timeEl.textContent = fmt(promo.currentTime);
         if(introBar && promo.duration) introBar.style.setProperty('--p', (promo.currentTime / promo.duration).toFixed(4));
       });
-      // Kevin's take only starts loading once the promo is actually running
-      promo.addEventListener('playing', () => { if(video.preload !== 'auto') video.preload = 'auto'; }, { once: true });
-      promo.addEventListener('ended', () => endIntro(1));
+      // played through once: the chapter cycle no longer brings it back
+      promo.addEventListener('ended', () => { passDone = true; setSound(false); endIntro(1); });
       const promoSources = promo.querySelectorAll('source');
       const promoFail = () => { if(phase === 'intro') endIntro(0, true); };
       if(promoSources.length) promoSources[promoSources.length - 1].addEventListener('error', promoFail);
@@ -255,37 +243,27 @@ const i18n = {
     // promo allowed at all (off with reduced motion, a metered connection or
     // no file — endIntro(…, true) clears it)
     let introOk = !!promo;
-    function startIntro(){
+    function startIntro(loud){
       if(!introOk || phase === 'intro' || !opened) return;
-      const loud = !video.muted;
-      video.pause();
-      video.muted = true;
       phase = 'intro';
-      passDone = false;
       ab.classList.add('is-intro');
       promo.muted = !loud;
       try{ promo.currentTime = 0; }catch(e){}
       if(introBar) introBar.style.setProperty('--p', '0');
       if(!away) tryPlay();
     }
-    // hand over to the take: the sound state carries over, the window moves to
-    // chapter k and Kevin starts from the top. quiet = the promo never ran
-    // (reduced motion, metered connection, no file): nothing starts playing.
+    // hand over to the chapters: the window moves to chapter k and the sound
+    // goes with the promo. quiet = the promo never ran (reduced motion,
+    // metered connection, no file).
     function endIntro(k, quiet){
       if(phase !== 'intro') return;
       if(quiet) introOk = false;
-      const loud = !promo.muted;
       phase = 'take';
       promo.pause();
-      promo.muted = true;
+      if(!promo.muted) setSound(false);
       ab.classList.remove('is-intro');
       if(introBar) introBar.style.removeProperty('--p');
-      if(intro) setTimeout(() => { if(phase === 'take') intro.pause(); }, 600);   // after the dissolve
       showSlide(k);
-      if(quiet) return;
-      video.muted = !loud;
-      try{ video.currentTime = 0; }catch(e){}
-      if(!away) playIt(video);
     }
 
     /* ---- sound ----
@@ -346,6 +324,15 @@ const i18n = {
     function toggleSound(){
       if(ab.classList.contains('no-video')) return;
       const el = media();
+      // past the promo, sound means the promo again, from the top
+      if(phase === 'take'){
+        if(!introOk) return;
+        startIntro(true);
+        if(phase !== 'intro') return;
+        setSound(true);
+        showSlide(0);
+        return;
+      }
       if(el.muted){
         // sound on: the promo / the take starts over so nobody comes in
         // halfway (the take begins at chapter 02). The fold
@@ -365,10 +352,7 @@ const i18n = {
     face.addEventListener('click', toggleSound);
     if(audioBtn) audioBtn.addEventListener('click', toggleSound);
 
-    // end of the take: back to the opening frame, so the bubble is a portrait
-    // again until someone asks for sound
     let passDone = false;
-    video.addEventListener('ended', () => { passDone = true; setSound(false); video.currentTime = 0; });
 
     /* ---- the silent pass, once per visit ----
        Held back until the page has loaded (or 1.5s, whichever comes first) so
@@ -392,8 +376,8 @@ const i18n = {
     // a tab opened in the background gets its muted playback suspended, and the
     // browser does not resume it on its own: pick the take back up on arrival
     document.addEventListener('visibilitychange', () => {
-      if(document.hidden || passDone || !opened || away) return;
-      if(media().paused) tryPlay();
+      if(document.hidden || !opened || away) return;
+      if((phase === 'intro' && promo.paused) || (intro && intro.paused)) tryPlay();
     });
 
     /* ---- the take belongs to this window ----
@@ -403,15 +387,15 @@ const i18n = {
        with it. Scrolling back up picks the take up where it stopped. */
     document.addEventListener('face:away', () => {
       away = true;
-      if(!media().muted) setSound(false);
-      media().pause();
+      if(!promo.muted) setSound(false);
+      promo.pause();
       if(intro) intro.pause();
     });
     document.addEventListener('face:home', () => {
       away = false;
-      if(!opened || passDone || !media().paused) return;
+      if(!opened || !intro || !intro.paused) return;
       // fade the picture back in over the portrait instead of snapping it on
-      const pic = phase === 'intro' && intro ? intro : video;
+      const pic = intro;
       if(!reduceMotion){
         pic.classList.add('is-waking');
         void pic.offsetWidth;
@@ -503,10 +487,8 @@ const i18n = {
   @keyframes abRec{ 0%,100%{ opacity: 1; } 50%{ opacity: .35; } }
   .ab-tag{ right: 18px; bottom: 18px; padding: 7px 12px; border-radius: 999px; }
   .ab-tag img{ width: 16px; height: 16px; border-radius: 4px; }
-  /* the tag names whoever is in the bubble: Kaleina during the promo, Kevin after */
-  .ab-tag-intro{ display: none; }
-  .ab.is-intro .ab-tag-intro{ display: inline; }
-  .ab.is-intro .ab-tag-take{ display: none; }
+  /* the clock belongs to the promo: hidden once the chapters take over */
+  .ab:not(.is-intro) .ab-rec{ visibility: hidden; }
   .ab.no-video .ab-rec,
   .ab.no-video .ab-audio{ display: none; }
   .ab.no-video .ab-face{ cursor: default; }
@@ -692,34 +674,15 @@ const i18n = {
   .ab-face:hover .ab-bubble{ --size: clamp(98px, 11.6vw, 158px); }
   /* the bubble keeps its size with the sound on: the promo in the window is
      what there is to watch */
-  /* Every face container (bubble, services dock, the morphing copy) carries
-     Kaleina, the same portrait the chat uses. The <video> stays in the bubble
-     and covers it there; the dock and the morphing copy have nothing else, so
-     she is who flies over and lands in Servicios once the take has stopped —
-     and services.js dissolves Kevin's last frame into her. The <video> keeps
-     its own poster (frame 0 of the take), so the bubble does not flash
-     another face before the first frame paints. The team photo is left for
-     when there is no recording at all. */
+  /* Every face container carries Kaleina, the same portrait the chat uses;
+     the looping <video> covers it once it paints, and fades back in over it
+     when it resumes (.is-waking). */
   .face-avatar{
     background: #2a2a28 url("/media/nosotros/kaleina-poster.jpg") 50% 50% / cover no-repeat;
   }
-  .no-face-video .face-avatar{
-    background-image: url("/media/team/kevin-square.webp");
-    background-position: 50% 12%;
-    background-size: 190% auto;
-  }
-  .no-face-video #abVideo{ visibility: hidden; }
-  /* Coming back from Servicios the take picks up again, and it does it over
-     the portrait: the <video> fades in instead of snapping back on
-     (about-video.js arms it with .is-waking on the frame it resumes). */
   .ab-bubble video{ transition: opacity .42s ease; }
-  .ab-bubble video.is-waking{ opacity: 0; transition: none; }
-  /* During the promo the bubble loops the character's face on top of the
-     founder take (paused on its first frame underneath); it dissolves into
-     Kevin when the promo ends. */
-  .ab-bubble .ab-intro{ position:absolute; inset: 0; opacity: 0; object-position: 50% 50%; }
-  .ab.is-intro .ab-bubble .ab-intro{ opacity: 1; }
-  .ab.is-intro .ab-bubble .ab-intro.is-waking{ opacity: 0; }
+  .ab-bubble .ab-intro{ position:absolute; inset: 0; object-position: 50% 50%; }
+  .ab-bubble .ab-intro.is-waking{ opacity: 0; transition: none; }
   .ab-face.is-away{ visibility: hidden; }
   .ab-face:focus-visible .ab-bubble{ outline: 2px solid var(--violet-2); outline-offset: 3px; }
 
