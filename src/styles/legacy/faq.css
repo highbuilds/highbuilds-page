@@ -53,7 +53,7 @@
     transition: transform .3s ease, background .3s ease, border-color .3s ease;
   }
   .faq-q .ico svg{ width: 14px; height: 14px; transition: transform .3s ease; }
-  .faq-item.open .faq-q .ico{ background: var(--violet); border-color: var(--violet); color:#fff; }
+  .faq-item.open .faq-q .ico{ background: var(--violet); border-color: var(--violet); color:#1F1F1E; }
   .faq-item.open .faq-q .ico svg{ transform: rotate(45deg); }
   .faq-a{
     max-height: 0;

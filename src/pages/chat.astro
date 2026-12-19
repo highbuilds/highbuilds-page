@@ -26,6 +26,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p class="note">Kaleina es una IA y puede equivocarse. Lo importante, confírmalo con el equipo.</p>
     </div>
   </section>
+  <!-- The page doesn't scroll: the footer opens from this tab instead. -->
+  <button type="button" class="footer-tab" data-footer-tab aria-expanded="false">
+    <span aria-hidden="true">⌃</span> Footer
+  </button>
 </BaseLayout>
 
 <script>
@@ -68,11 +72,76 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
   });
   input.focus({ preventScroll: true });
+
+  // Footer as a sheet from the bottom, opened by the tab.
+  document.body.classList.add('chat-mode');
+  const tab = document.querySelector<HTMLButtonElement>('[data-footer-tab]')!;
+  const footer = document.querySelector<HTMLElement>('footer.footer');
+  const setOpen = (open: boolean) => {
+    if (footer) tab.style.setProperty('--footer-h', `${footer.offsetHeight}px`);
+    tab.setAttribute('aria-expanded', String(open));
+    tab.classList.toggle('is-open', open);
+    footer?.classList.toggle('is-open', open);
+  };
+  tab.addEventListener('click', () => setOpen(tab.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
 </script>
 
 <style>
+  /* No page scroll on /chat: only the conversation scrolls. */
+  :global(html:has(body.chat-mode)),
+  :global(body.chat-mode) {
+    height: 100%;
+    overflow: hidden;
+  }
+  :global(body.chat-mode footer.footer) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    max-height: 85vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+    visibility: hidden;
+  }
+  :global(body.chat-mode footer.footer.is-open) {
+    transform: none;
+    visibility: visible;
+  }
+  .footer-tab {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 95;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.3em 0.9em 0.4em;
+    border: 0;
+    border-radius: 10px 10px 0 0;
+    background: var(--ink);
+    color: var(--paper);
+    font: inherit;
+    font-size: var(--step--1);
+    cursor: pointer;
+  }
+  .footer-tab span {
+    display: inline-block;
+    transition: transform 0.3s ease;
+  }
+  .footer-tab.is-open {
+    bottom: min(85vh, var(--footer-h, 85vh));
+  }
+  .footer-tab.is-open span {
+    transform: rotate(180deg);
+  }
   .chat-page {
-    min-height: 100vh;
+    height: 100dvh;
     padding: calc(var(--nav-height) + var(--space-l)) var(--space-s) var(--space-l);
     background: #fff;
     display: grid;
@@ -80,7 +149,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
   .chat {
     width: min(100%, 44rem);
-    height: calc(100vh - var(--nav-height) - 2 * var(--space-l));
+    height: calc(100dvh - var(--nav-height) - 2 * var(--space-l) - 1.5rem);
     min-height: 28rem;
     display: flex;
     flex-direction: column;
@@ -131,7 +200,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .log :global(.k-msg--user) {
     align-self: flex-end;
     background: var(--violet-strong);
-    color: #fff;
+    color: var(--ink);
     border-bottom-right-radius: 6px;
   }
   .log :global(.k-msg--error) {

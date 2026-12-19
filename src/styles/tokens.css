@@ -3,7 +3,7 @@
   /* Brand colors */
   --ink: #1f1f1e;
   --paper: #e4e4e4;
-  --violet: #8a6bff;
+  --violet: #b19cf8;
   --lavender: #b19cf8;
   --cream: #ece7dc;
   --white: #ffffff;
@@ -15,7 +15,7 @@
   --line-light: rgb(31 31 30 / 0.14); /* hairlines on light backgrounds */
   --line-dark: rgb(228 228 228 / 0.16); /* hairlines on ink */
   --danger: #b3261e; /* form errors */
-  --violet-strong: #5b3be0; /* violet text on light backgrounds (>= 4.5:1 on paper and cream) */
+  --violet-strong: #b19cf8; /* the one violet of the site (Contáctanos lavender); light, so text on it is ink */
 
   /* Typography */
   --font-display: 'Chillax', 'Satoshi', system-ui, sans-serif;

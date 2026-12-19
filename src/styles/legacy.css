@@ -10,8 +10,8 @@
   --line: rgba(228, 228, 228, 0.1);
   --line-strong: rgba(228, 228, 228, 0.22);
   --subhead: #363857;
-  --violet: #8a6bff;
-  --violet-2: #b89dff;
+  --violet: #b19cf8;
+  --violet-2: #b19cf8;
   --amber: #e7c98c;
   --moss: #9aa37a;
   --rust: #c97b5b;
@@ -95,7 +95,7 @@
   color: var(--violet-2);
 }
 .lg .theme-cream .h-section .it {
-  color: #5f4dbd;
+  color: #b19cf8;
 }
 .lg .section {
   position: relative;

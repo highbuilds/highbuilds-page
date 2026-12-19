@@ -1,10 +1,8 @@
 ---
-// "Contáctanos" from highbuilds.com (index.html #contacto): the three-question
-// brief that opens WhatsApp or the mail client, with the two draggable app
-// stickers. Same markup, CSS and scripts; the strings the script reads from
-// highbuilds.com's i18n table are copied below (Spanish). On highbuilds.com
-// a sent brief then moved to /send; this site has no such page, so the tab
-// stays. The call link opens the Cal.com booking page.
+// Contáctanos, on every page but /chat: highbuilds.com's section (#contacto:
+// glow, grid, the two draggable app stickers, heading and the call link) with
+// the site's own form inside its glass card. The footer waits underneath and
+// is uncovered as this section scrolls up (BaseLayout's contact-stack).
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" />
@@ -17,15 +15,15 @@
        magnetic (pulls toward the cursor and springs back when released). -->
   <div class="stk-layer" aria-hidden="true">
     <div class="stk-spot stk-left" style="--rot:-9deg">
-      <div class="stk-slot"><span data-i18n="stk.budget">¡Nos ajustamos a tu presupuesto!</span></div>
-      <div class="stk" data-avoid="#contactForm">
+      <div class="stk-slot"><span>¡Nos ajustamos a tu presupuesto!</span></div>
+      <div class="stk" data-avoid="#contact-form">
         <div class="stk-tile">
           <svg class="stk-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="4"/><rect x="44" y="28" width="12" height="44" fill="currentColor"/><rect x="32" y="40" width="8" height="32" fill="currentColor" opacity=".6"/><rect x="60" y="40" width="8" height="32" fill="currentColor" opacity=".6"/><path d="M24 56H76M24 46H76" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg>
         </div>
       </div>
     </div>
     <div class="stk-spot stk-right" style="--rot:11deg">
-      <div class="stk-slot"><span data-i18n="stk.soon">Próxima&shy;mente...</span></div>
+      <div class="stk-slot"><span>Próxima&shy;mente...</span></div>
       <div class="stk is-magnetic">
         <div class="stk-tile">
           <svg class="stk-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="4"/><rect x="44" y="28" width="12" height="44" fill="currentColor"/><rect x="32" y="40" width="8" height="32" fill="currentColor" opacity=".6"/><rect x="60" y="40" width="8" height="32" fill="currentColor" opacity=".6"/><path d="M24 56H76M24 46H76" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg>
@@ -35,86 +33,63 @@
   </div>
   <div class="wrap final-layout">
     <div class="final-copy">
-      <span class="eyebrow" data-reveal data-i18n="final.eyebrow">Contacto</span>
-      <h2 data-reveal style="--d:60ms" data-i18n="final.headline">
-        Cuéntanos qué <span class="it">necesitas</span>.<br>Tres preguntas, nada más.
+      <span class="eyebrow" data-reveal>Contacto</span>
+      <h2 data-reveal style="--d:60ms">
+        Cuéntanos qué <span class="it">necesitas</span>.
       </h2>
-      <p data-reveal style="--d:120ms" data-i18n="final.sub">
+      <p data-reveal style="--d:120ms">
         Te respondemos con un alcance, una fecha de entrega y un precio fijo en menos
         de 24 horas hábiles.
       </p>
     </div>
 
-    <!-- Three-step brief (src/js/contact-form.js): no backend, the last step
-         opens WhatsApp or the mail client with the message already written. -->
-    <form class="cf-card" id="contactForm" novalidate data-reveal style="--d:160ms">
-      <div class="cf-progress" aria-hidden="true"><span class="cf-bar" id="cfBar"></span></div>
-      <p class="cf-count" id="cfCount" aria-live="polite">
-        <span class="cf-count-q"><span data-i18n="cf.question">Pregunta</span> <b id="cfNum">1</b> <span data-i18n="cf.of">de</span> 3</span>
-        <span class="cf-count-r" data-i18n="cf.ready">Revisa y envía</span>
-      </p>
-
-      <div class="cf-viewport">
-        <div class="cf-track" id="cfTrack">
-          <fieldset class="cf-step" data-step="0">
-            <legend class="cf-q" data-i18n="cf.q1">¿Qué necesitas?</legend>
-            <label class="cf-opt"><input type="radio" name="need" value="web"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.web">Sitio web o tienda en línea</span></label>
-            <label class="cf-opt"><input type="radio" name="need" value="ads"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.ads">Anuncios con avatares IA</span></label>
-            <label class="cf-opt"><input type="radio" name="need" value="bot"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.bot">Chatbot o agente de voz IA</span></label>
-            <label class="cf-opt"><input type="radio" name="need" value="auto"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.auto">Automatización o software a medida</span></label>
-            <label class="cf-opt cf-opt-other"><input type="radio" name="need" value="other"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.need.other">Otra cosa</span><input class="cf-other" type="text" name="needOther" maxlength="80" placeholder="Cuéntanos brevemente…" data-i18n-placeholder="cf.need.otherPh" tabindex="-1"></label>
-          </fieldset>
-
-          <fieldset class="cf-step" data-step="1" inert>
-            <legend class="cf-q" data-i18n="cf.q2">¿Quién nos escribe?</legend>
-            <label class="cf-opt"><input type="radio" name="who" value="solo"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.solo">Emprendedor o independiente</span></label>
-            <label class="cf-opt"><input type="radio" name="who" value="smb"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.smb">Pyme o negocio local</span></label>
-            <label class="cf-opt"><input type="radio" name="who" value="company"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.company">Empresa o marca</span></label>
-            <label class="cf-opt"><input type="radio" name="who" value="agency"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.agency">Agencia o partner</span></label>
-            <label class="cf-opt cf-opt-other"><input type="radio" name="who" value="other"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.who.other">Otro</span><input class="cf-other" type="text" name="whoOther" maxlength="80" placeholder="¿Cómo te presentas?" data-i18n-placeholder="cf.who.otherPh" tabindex="-1"></label>
-          </fieldset>
-
-          <fieldset class="cf-step" data-step="2" inert>
-            <legend class="cf-q" data-i18n="cf.q3">¿Por dónde te contactamos?</legend>
-            <div class="cf-channels">
-            <label class="cf-opt"><input type="radio" name="channel" value="whatsapp"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.ch.whatsapp">WhatsApp</span></label>
-            <label class="cf-opt"><input type="radio" name="channel" value="email"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.ch.email">Correo</span></label>
-            <label class="cf-opt"><input type="radio" name="channel" value="call"><span class="cf-dot" aria-hidden="true"></span><span data-i18n="cf.ch.call">Llamada</span></label>
-            </div>
-            <div class="cf-fields">
-              <label class="cf-field">
-                <span data-i18n="cf.name">Tu nombre</span>
-                <input type="text" name="name" autocomplete="name" maxlength="80" placeholder="Nombre y apellido" data-i18n-placeholder="cf.namePh">
-              </label>
-              <label class="cf-field">
-                <span id="cfContactLabel" data-i18n="cf.contact">Correo o número</span>
-                <input type="text" name="contact" id="cfContact" maxlength="120" placeholder="tucorreo@ejemplo.com o 300 000 0000" data-i18n-placeholder="cf.contactPh">
-              </label>
-            </div>
-          </fieldset>
-
-          <div class="cf-step cf-review" data-step="3" inert>
-            <p class="cf-q" data-i18n="cf.review">Listo. Esto es lo que enviaremos:</p>
-            <dl class="cf-summary" id="cfSummary"></dl>
-            <button type="submit" class="btn btn-primary cf-send">
-              <span id="cfSendLabel" data-i18n="cf.send">Enviar solicitud</span>
-              <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-            <p class="cf-note" data-i18n="cf.note">Se abrirá WhatsApp o tu correo con el mensaje ya redactado. Al enviar aceptas los <a href="/terminos">términos y la política de datos</a>.</p>
+    <!-- The site's own form (name, company, contact, need) in highbuilds.com's glass card. -->
+    <div class="cf-card panel" data-reveal style="--d:160ms">
+        <!-- Hidden until the script runs: without JS a native submit would put personal data in the URL. -->
+        <form id="contact-form" class="form" method="post" action="#contacto" data-contact-form hidden>
+          <div class="field">
+            <label for="cf-name">Nombre</label>
+            <input id="cf-name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="cf-company">Empresa</label>
+            <input id="cf-company" name="company" type="text" autocomplete="organization" required />
+          </div>
+          <div class="field">
+            <label for="cf-contact">WhatsApp o correo</label>
+            <input
+              id="cf-contact"
+              name="contact"
+              type="text"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="cf-need">Qué necesitas</label>
+            <select id="cf-need" name="need" required>
+              <option value="">Elige una opción</option>
+              <option value="demo">Una demo de HighBOS o HighPOS</option>
+              <option value="llamada">Una llamada de asesoría</option>
+              <option value="servicio">Uno de nuestros servicios</option>
+              <option value="otro">Otra cosa</option>
+            </select>
+          </div>
+          <button type="submit" class="send">Enviar <span aria-hidden="true">→</span></button>
+        </form>
+        <noscript><p class="noscript">Activa JavaScript para enviar el formulario.</p></noscript>
+        <div class="status" role="status" aria-live="polite" data-contact-status tabindex="-1">
+          <div class="done" data-contact-done hidden>
+            <!-- TODO before publishing: this confirmation assumes the form has a backend. Connect one first. -->
+            <p class="status-title">Gracias, <span data-contact-name></span>. Recibimos tu mensaje.</p>
+            <p>Te escribimos pronto.</p>
           </div>
         </div>
-      </div>
+    </div>
 
-      <div class="cf-nav">
-        <button type="button" class="cf-btn cf-back" id="cfBack" disabled data-i18n="cf.back">Atrás</button>
-        <button type="button" class="cf-btn cf-next" id="cfNext" data-i18n="cf.next">Siguiente</button>
-      </div>
-      <p class="cf-error" id="cfError" role="alert"></p>
-    </form>
-
-    <!-- Same Cal.com booking modal as the hero button (src/js/cal.js) -->
+    <!-- Cal.com booking page (highbuilds.com opened it as a modal) -->
     <a class="final-call" href="https://cal.com/highbuilds/agenda" target="_blank" rel="noopener" data-reveal style="--d:200ms">
-      <span data-i18n="final.call">O agenda una llamada</span>
+      <span>O agenda una llamada</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </div>
@@ -122,374 +97,83 @@
 </div>
 
 <script>
-const state = { lang: 'es' };
-const i18n: Record<string, { es: string }> = {
-  "final.eyebrow": {
-    "es": "Contacto"
-  },
-  "final.headline": {
-    "es": "Cuéntanos qué <span class=\"it\">necesitas</span>.<br>Tres preguntas, nada más."
-  },
-  "final.sub": {
-    "es": "Te respondemos con un alcance, una fecha de entrega y un precio fijo en menos de 24 horas hábiles."
-  },
-  "stk.budget": {
-    "es": "¡Nos ajustamos a tu presupuesto!"
-  },
-  "stk.soon": {
-    "es": "Próxima&shy;mente..."
-  },
-  "cf.question": {
-    "es": "Pregunta"
-  },
-  "cf.of": {
-    "es": "de"
-  },
-  "cf.ready": {
-    "es": "Revisa y envía"
-  },
-  "cf.q1": {
-    "es": "¿Qué necesitas?"
-  },
-  "cf.need.web": {
-    "es": "Sitio web o tienda en línea"
-  },
-  "cf.need.ads": {
-    "es": "Anuncios con avatares IA"
-  },
-  "cf.need.bot": {
-    "es": "Chatbot o agente de voz IA"
-  },
-  "cf.need.auto": {
-    "es": "Automatización o software a medida"
-  },
-  "cf.need.other": {
-    "es": "Otra cosa"
-  },
-  "cf.need.otherPh": {
-    "es": "Cuéntanos brevemente…"
-  },
-  "cf.q2": {
-    "es": "¿Quién nos escribe?"
-  },
-  "cf.who.solo": {
-    "es": "Emprendedor o independiente"
-  },
-  "cf.who.smb": {
-    "es": "Pyme o negocio local"
-  },
-  "cf.who.company": {
-    "es": "Empresa o marca"
-  },
-  "cf.who.agency": {
-    "es": "Agencia o partner"
-  },
-  "cf.who.other": {
-    "es": "Otro"
-  },
-  "cf.who.otherPh": {
-    "es": "¿Cómo te presentas?"
-  },
-  "cf.q3": {
-    "es": "¿Por dónde te contactamos?"
-  },
-  "cf.ch.whatsapp": {
-    "es": "WhatsApp"
-  },
-  "cf.ch.email": {
-    "es": "Correo"
-  },
-  "cf.ch.call": {
-    "es": "Llamada"
-  },
-  "cf.name": {
-    "es": "Tu nombre"
-  },
-  "cf.namePh": {
-    "es": "Nombre y apellido"
-  },
-  "cf.contact": {
-    "es": "Correo o número"
-  },
-  "cf.contactPh": {
-    "es": "tucorreo@ejemplo.com o 300 000 0000"
-  },
-  "cf.contact.email": {
-    "es": "Tu correo"
-  },
-  "cf.contactPh.email": {
-    "es": "tucorreo@ejemplo.com"
-  },
-  "cf.contact.phone": {
-    "es": "Tu número"
-  },
-  "cf.contactPh.phone": {
-    "es": "300 000 0000"
-  },
-  "cf.review": {
-    "es": "Listo. Esto es lo que enviaremos:"
-  },
-  "cf.sum.need": {
-    "es": "Necesito"
-  },
-  "cf.sum.who": {
-    "es": "Soy"
-  },
-  "cf.sum.channel": {
-    "es": "Contacto por"
-  },
-  "cf.sum.name": {
-    "es": "Nombre"
-  },
-  "cf.sum.contact": {
-    "es": "Datos"
-  },
-  "cf.send": {
-    "es": "Enviar solicitud"
-  },
-  "cf.send.wa": {
-    "es": "Enviar por WhatsApp"
-  },
-  "cf.send.email": {
-    "es": "Enviar por correo"
-  },
-  "final.call": {
-    "es": "O agenda una llamada"
-  },
-  "cf.note": {
-    "es": "Se abrirá WhatsApp o tu correo con el mensaje ya redactado. Al enviar aceptas los <a href=\"/tyc/\">términos y la política de datos</a>."
-  },
-  "cf.back": {
-    "es": "Atrás"
-  },
-  "cf.next": {
-    "es": "Siguiente"
-  },
-  "cf.err.need": {
-    "es": "Elige qué necesitas para continuar."
-  },
-  "cf.err.who": {
-    "es": "Cuéntanos quién nos escribe."
-  },
-  "cf.err.other": {
-    "es": "Escribe brevemente tu respuesta."
-  },
-  "cf.err.channel": {
-    "es": "Elige por dónde prefieres que te contactemos."
-  },
-  "cf.err.name": {
-    "es": "Escribe tu nombre."
-  },
-  "cf.err.email": {
-    "es": "Revisa tu correo, parece incompleto."
-  },
-  "cf.err.phone": {
-    "es": "Escribe un número de al menos 7 dígitos."
-  },
-  "cf.msg.hello": {
-    "es": "Hola equipo HighBuilds,"
-  },
-  "cf.msg.intro": {
-    "es": "Soy {name} y quiero cotizar un proyecto:"
-  },
-  "cf.msg.call": {
-    "es": "Prefiero que me llamen a este número."
-  },
-  "cf.msg.bye": {
-    "es": "Gracias."
-  },
-  "cf.msg.subject": {
-    "es": "Cotización — {name}"
-  }
-};
-  /* ============================================
-     Contact brief (#contactForm)
-     Three questions, one per slide, then a review of what will be sent.
-     There is no backend: submit opens WhatsApp (WhatsApp / call) or the
-     mail client (email) with the message written.
-     Labels are read from the DOM, so the summary and the message follow
-     whatever language i18n.js applied.
-     ============================================ */
-  const cfForm = document.getElementById('contactForm');
-  if(cfForm){
-    const CF_WA = '573508475497';
-    const CF_MAIL = 'ventas@highbuilds.com';
-    const cfSteps = [...cfForm.querySelectorAll('.cf-step')];
-    const cfTrack = document.getElementById('cfTrack');
-    const cfViewport = cfForm.querySelector('.cf-viewport');
-    const cfNum = document.getElementById('cfNum');
-    const cfBack = document.getElementById('cfBack');
-    const cfNext = document.getElementById('cfNext');
-    const cfError = document.getElementById('cfError');
-    const cfSummary = document.getElementById('cfSummary');
-    const cfContact = document.getElementById('cfContact');
-    const cfContactLabel = document.getElementById('cfContactLabel');
-    const cfSendLabel = document.getElementById('cfSendLabel');
-    const cfLast = cfSteps.length - 1;
-    let cfStep = 0;
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = document.querySelector<HTMLElement>('[data-contact-status]');
+  const done = document.querySelector<HTMLElement>('[data-contact-done]');
+  const nameOut = document.querySelector<HTMLElement>('[data-contact-name]');
 
-    const cfT = (key) => {
-      const e = i18n[key];
-      return e ? (e[state.lang] || e.es) : key;
+  if (form && status && done && nameOut) {
+    form.hidden = false;
+    const need = form.elements.namedItem('need') as HTMLSelectElement;
+    const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+
+    // Preselect "qué necesitas" from ?intent=demo|llamada. Anything else leaves it empty.
+    const applyIntent = (intent: string | null) => {
+      if (intent === 'demo' || intent === 'llamada') need.value = intent;
     };
-    const cfChecked = (name) => cfForm.querySelector(`input[name="${name}"]:checked`);
-    // chosen option as readable text ("Other" → what the user typed)
-    const cfAnswer = (name) => {
-      const r = cfChecked(name);
-      if(!r) return '';
-      if(r.value === 'other') return cfForm.elements[name + 'Other'].value.trim();
-      return r.parentElement.querySelector('[data-i18n]').textContent.trim();
+    applyIntent(new URLSearchParams(window.location.search).get('intent'));
+
+    // Every on-page link to /?intent=...#contacto: on the home page, preselect and focus without reloading.
+    // One delegated capture listener, so it does not depend on the components that render those links.
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (window.location.pathname !== '/') return;
+        const link = (event.target as Element | null)?.closest?.('a[href]');
+        if (!link) return;
+        const match = /^\/\?intent=([^&#]*)#contacto$/.exec(link.getAttribute('href') ?? '');
+        if (!match) return;
+        event.preventDefault();
+        applyIntent(match[1]);
+        need.dispatchEvent(new Event('change'));
+        history.replaceState(null, '', `/?intent=${match[1]}#contacto`);
+        // Default behavior follows html { scroll-behavior }, which global.css turns off with reduced motion.
+        document.getElementById('contacto')?.scrollIntoView();
+        need.focus({ preventScroll: true });
+      },
+      true,
+    );
+
+    const messages: Record<string, string> = {
+      name: 'Escribe tu nombre.',
+      company: 'Escribe el nombre de tu empresa.',
+      contact: 'Escribe un número de WhatsApp o un correo válido.',
+      need: 'Elige qué necesitas.',
     };
 
-    const cfFit = () => {
-      cfViewport.style.height = cfSteps[cfStep].offsetHeight + 'px';
+    const isEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v);
+    const isPhone = (v: string) => /^[+()\d\s-]+$/.test(v) && v.replace(/\D/g, '').length >= 7;
+
+    // Custom checks: text must not be blank, and the contact must be an email or a phone with 7+ digits.
+    const check = (el: HTMLInputElement | HTMLSelectElement) => {
+      let bad = false;
+      if (el.name === 'name' || el.name === 'company') bad = el.value.trim() === '';
+      else if (el.name === 'contact') bad = !(isEmail(el.value.trim()) || isPhone(el.value.trim()));
+      else if (el.name === 'need') bad = el.value === '';
+      el.setCustomValidity(bad ? messages[el.name] : '');
     };
 
-    function cfGo(i){
-      cfStep = i;
-      cfSteps.forEach((s, n) => { s.inert = n !== i; });
-      cfTrack.style.transform = `translateX(calc(${-i * 100}% - ${i * 8}px))`;
-      cfForm.style.setProperty('--cf-p', Math.min(i + 1, 3));
-      cfForm.classList.toggle('is-review', i === cfLast);
-      cfNum.textContent = Math.min(i + 1, 3);
-      cfBack.disabled = i === 0;
-      cfError.textContent = '';
-      if(i === cfLast) cfRenderSummary();
-      cfFit();
+    const controls = ['name', 'company', 'contact', 'need'].map(field);
+    for (const el of controls) {
+      check(el);
+      el.addEventListener('input', () => check(el));
+      el.addEventListener('change', () => check(el));
     }
 
-    function cfFail(msgKey, field){
-      cfError.textContent = cfT(msgKey);
-      if(field){
-        field.classList.add('is-invalid');
-        field.focus({ preventScroll: true });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      controls.forEach(check);
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
       }
-      return false;
-    }
-
-    function cfValidate(i){
-      cfForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
-      if(i === 0 || i === 1){
-        const name = i === 0 ? 'need' : 'who';
-        const r = cfChecked(name);
-        if(!r) return cfFail(i === 0 ? 'cf.err.need' : 'cf.err.who');
-        const other = cfForm.elements[name + 'Other'];
-        if(r.value === 'other' && !other.value.trim()) return cfFail('cf.err.other', other);
-      }
-      if(i === 2){
-        const ch = cfChecked('channel');
-        if(!ch) return cfFail('cf.err.channel');
-        const nameEl = cfForm.elements.name;
-        if(nameEl.value.trim().length < 2) return cfFail('cf.err.name', nameEl);
-        const v = cfContact.value.trim();
-        if(ch.value === 'email'){
-          if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return cfFail('cf.err.email', cfContact);
-        } else if(v.replace(/\D/g, '').length < 7){
-          return cfFail('cf.err.phone', cfContact);
-        }
-      }
-      return true;
-    }
-
-    // contact field label/placeholder follow the chosen channel
-    function cfSyncChannel(){
-      const ch = cfChecked('channel');
-      const kind = !ch ? '' : ch.value === 'email' ? '.email' : '.phone';
-      cfContactLabel.textContent = cfT('cf.contact' + kind);
-      cfContact.placeholder = cfT('cf.contactPh' + kind);
-      cfContact.type = kind === '.email' ? 'email' : kind === '.phone' ? 'tel' : 'text';
-      cfContact.autocomplete = kind === '.email' ? 'email' : kind === '.phone' ? 'tel' : 'off';
-      cfSendLabel.textContent = cfT(kind === '.email' ? 'cf.send.email' : 'cf.send.wa');
-    }
-
-    function cfRows(){
-      return [
-        [cfT('cf.sum.need'), cfAnswer('need')],
-        [cfT('cf.sum.who'), cfAnswer('who')],
-        [cfT('cf.sum.channel'), cfAnswer('channel')],
-        [cfT('cf.sum.name'), cfForm.elements.name.value.trim()],
-        [cfT('cf.sum.contact'), cfContact.value.trim()]
-      ];
-    }
-
-    function cfRenderSummary(){
-      cfSummary.textContent = '';
-      cfRows().forEach(([k, v]) => {
-        const row = document.createElement('div');
-        const dt = document.createElement('dt');
-        const dd = document.createElement('dd');
-        dt.textContent = k; dd.textContent = v;
-        row.append(dt, dd);
-        cfSummary.appendChild(row);
-      });
-    }
-
-    cfForm.addEventListener('change', (e) => {
-      const t = e.target;
-      if(t.type !== 'radio') return;
-      cfError.textContent = '';
-      // unfold / fold the "Other" text field of this group
-      cfForm.querySelectorAll(`input[name="${t.name}"]`).forEach(r => {
-        const other = r.parentElement.querySelector('.cf-other');
-        if(other) other.tabIndex = r.checked ? 0 : -1;
-      });
-      const other = t.parentElement.querySelector('.cf-other');
-      if(other && t.checked) setTimeout(() => other.focus({ preventScroll: true }), 60);
-      if(t.name === 'channel') cfSyncChannel();
-      // the "Other" field changes the step height while it unfolds
-      setTimeout(cfFit, 320);
-      cfFit();
+      // No network request: the form has no backend yet.
+      nameOut.textContent = field('name').value.trim();
+      form.hidden = true;
+      done.hidden = false;
+      status.focus();
     });
-
-    // typing in "Other" picks its option (clicks on the field don't hit the radio)
-    cfForm.querySelectorAll('.cf-other').forEach(inp => {
-      inp.addEventListener('focus', () => {
-        const r = inp.parentElement.querySelector('input[type="radio"]');
-        if(!r.checked){ r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
-      });
-    });
-    cfForm.addEventListener('input', (e) => e.target.classList.remove('is-invalid'));
-
-    cfNext.addEventListener('click', () => {
-      if(cfValidate(cfStep)) cfGo(Math.min(cfStep + 1, cfLast));
-    });
-    cfBack.addEventListener('click', () => cfGo(Math.max(cfStep - 1, 0)));
-
-    // Enter moves forward instead of submitting half a brief
-    cfForm.addEventListener('keydown', (e) => {
-      if(e.key !== 'Enter' || e.target.tagName !== 'INPUT' || cfStep === cfLast) return;
-      e.preventDefault();
-      cfNext.click();
-    });
-
-    cfForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      for(let i = 0; i < cfLast; i++){
-        if(!cfValidate(i)){ cfGo(i); cfValidate(i); return; }
-      }
-      const ch = cfChecked('channel').value;
-      const name = cfForm.elements.name.value.trim();
-      const lines = [
-        cfT('cf.msg.hello'),
-        '',
-        cfT('cf.msg.intro').replace('{name}', name),
-        '',
-        // the name is already in the intro line
-        ...cfRows().filter((r, i) => i !== 3).map(([k, v]) => `- ${k}: ${v}`)
-      ];
-      if(ch === 'call') lines.push('', cfT('cf.msg.call'));
-      lines.push('', cfT('cf.msg.bye'));
-      const body = lines.join('\n');
-      const url = ch === 'email'
-        ? `mailto:${CF_MAIL}?subject=${encodeURIComponent(cfT('cf.msg.subject').replace('{name}', name))}&body=${encodeURIComponent(body)}`
-        : `https://wa.me/${CF_WA}?text=${encodeURIComponent(body)}`;
-      window.open(url, '_blank');
-    });
-
-    window.addEventListener('resize', cfFit);
-    if(document.fonts && document.fonts.ready) document.fonts.ready.then(cfFit);
-    cfSyncChannel();
-    cfGo(0);
   }
 
   /* ============================================
@@ -708,7 +392,7 @@ const i18n: Record<string, { es: string }> = {
   .final-bg{
     position:absolute; inset:0;
     background:
-      radial-gradient(80% 60% at 50% 30%, rgba(138,107,255,.35) 0%, transparent 60%),
+      radial-gradient(80% 60% at 50% 30%, rgba(177,156,248,.35) 0%, transparent 60%),
       radial-gradient(60% 60% at 80% 80%, rgba(231,201,140,.18) 0%, transparent 60%),
       linear-gradient(180deg, #1a1a19 0%, #0e0e0d 100%);
     z-index: -1;
@@ -834,7 +518,7 @@ const i18n: Record<string, { es: string }> = {
     background: var(--violet-2);
     transform: scale(0); transition: transform .25s cubic-bezier(.2,.7,.2,1);
   }
-  .cf-opt:has(> input:checked){ border-color: rgba(184,157,255,.7); background: rgba(138,107,255,.14); color: #fff; }
+  .cf-opt:has(> input:checked){ border-color: rgba(177,156,248,.7); background: rgba(177,156,248,.14); color: #fff; }
   .cf-opt:has(> input:checked) .cf-dot{ border-color: var(--violet-2); }
   .cf-opt:has(> input:checked) .cf-dot::after{ transform: scale(1); }
   .cf-opt:has(> input:focus-visible){ outline: 2px solid var(--violet-2); outline-offset: 2px; }
@@ -1011,7 +695,7 @@ const i18n: Record<string, { es: string }> = {
   .stk-right .stk-tile{
     background:
       radial-gradient(120% 90% at 30% 10%, rgba(255,255,255,.28) 0%, transparent 55%),
-      linear-gradient(150deg, #a58dff 0%, #7a5af5 50%, #4d33b8 100%);
+      linear-gradient(150deg, #c9b9fb 0%, #b19cf8 50%, #9580e6 100%);
     box-shadow:
       inset 0 1.5px 0 rgba(255,255,255,.3),
       inset 0 -2px 6px rgba(20,0,80,.35),
@@ -1058,6 +742,32 @@ const i18n: Record<string, { es: string }> = {
     .stk-tile{ animation: none; }
   }
 
-  /* On highbuilds.com Contacto slid over the FAQ; here it closes the page. */
-  .legacy-contact .final-cta{ box-shadow: none; }
+  /* The site's form on the dark glass card. */
+  .legacy-contact .panel .form{ display: grid; gap: 18px; }
+  .legacy-contact .panel .form[hidden]{ display: none; }
+  .legacy-contact .panel .field{ display: grid; gap: 6px; }
+  .legacy-contact .panel label{ font-size: 13px; font-weight: 500; color: rgba(228,228,228,.72); }
+  .legacy-contact .panel input,
+  .legacy-contact .panel select{
+    width: 100%; min-height: 48px; padding: 12px 14px;
+    font: inherit; font-size: 15px; color: #fff;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(228,228,228,.16); border-radius: 12px;
+  }
+  .legacy-contact .panel select option{ color: #1f1f1e; }
+  .legacy-contact .panel input:focus-visible,
+  .legacy-contact .panel select:focus-visible{ outline: none; border-color: var(--violet-2); }
+  .legacy-contact .panel input:user-invalid,
+  .legacy-contact .panel select:user-invalid{ border-color: #e5484d; }
+  .legacy-contact .panel .send{
+    justify-self: start; display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 22px; border: 0; border-radius: 999px;
+    background: var(--paper); color: var(--ink);
+    font: 500 15px/1 var(--font); cursor: pointer;
+  }
+  .legacy-contact .panel .send:hover{ background: #fff; }
+  .legacy-contact .panel .noscript{ color: rgba(228,228,228,.72); }
+  .legacy-contact .panel .status:focus{ outline: none; }
+  .legacy-contact .panel .status-title{ font-family: var(--display); font-size: 24px; color: #fff; margin-bottom: 6px; }
+  .legacy-contact .panel .done p{ color: rgba(228,228,228,.8); }
 </style>

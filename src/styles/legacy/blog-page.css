@@ -14,7 +14,7 @@
     min-height: 100vh;
   }
   .blog-page .h-display .it,
-  .blog-page .h-section .it{ color: #5f4dbd; }
+  .blog-page .h-section .it{ color: #b19cf8; }
 
   /* ---- Progressive blur (skiper41) ---- */
   .pblur{
@@ -120,12 +120,12 @@
     color: var(--fg);
     margin: 2.2em 0 .7em;
   }
-  .post-body h2 .it{ font-family: var(--display); font-style: normal; font-weight: 400; color: #5f4dbd; }
+  .post-body h2 .it{ font-family: var(--display); font-style: normal; font-weight: 400; color: #b19cf8; }
   .post-body ul, .post-body ol{ margin: 0 0 1.35em; padding-left: 1.2em; }
   .post-body li{ margin: 0 0 .55em; }
-  .post-body li::marker{ color: #5f4dbd; }
+  .post-body li::marker{ color: #b19cf8; }
   .post-body b, .post-body strong{ color: var(--fg); }
-  .post-body a{ color: #5f4dbd; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .post-body a{ color: #b19cf8; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .post-body blockquote{
     margin: 2em 0;
     padding: 0;
@@ -176,7 +176,7 @@
     object-fit: contain;
     filter: drop-shadow(0 14px 16px rgba(31,31,30,.16));
   }
-  .post-agent .eyebrow{ color: #5f4dbd; }
+  .post-agent .eyebrow{ color: #b19cf8; }
   .post-body .post-agent p{ margin: .35em 0 0; font-size: 15px; line-height: 1.5; color: var(--mute); }
   .post-body .post-agent .post-agent-price{
     margin-top: .2em;
@@ -211,7 +211,7 @@
     margin: 1.8em 0 .5em;
   }
   .post-calc ol{ margin: .8em 0 0; }
-  .post-calc li::marker{ color: #b89dff; }
+  .post-calc li::marker{ color: #b19cf8; }
 
   /* worked example */
   .post-calc{
@@ -224,7 +224,7 @@
   .post-calc .eyebrow{ color: #b8b3a6; }
   .post-calc p{ margin: .8em 0 0; }
   .post-calc b{ color: #fff; }
-  .post-calc .big{ font-family: var(--display); font-style: normal; font-size: 34px; line-height: 1.1; color: #b89dff; }
+  .post-calc .big{ font-family: var(--display); font-style: normal; font-size: 34px; line-height: 1.1; color: #b19cf8; }
 
   .post-cta{
     margin-top: 3em;
@@ -271,7 +271,7 @@
   .bp-news-lines .is-accent{ stroke: url(#bpNewsAccent); stroke-width: 1.5; }
   .bp-news-eye{
     font-size: 12px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase;
-    color: #b39cff;
+    color: #b19cf8;
   }
   .bp-news-title{
     margin: 22px auto 0; max-width: 17ch;
@@ -279,7 +279,7 @@
     letter-spacing: -0.03em; line-height: 1.05;
     color: #F2F1EE; text-wrap: balance;
   }
-  .bp-news-title .it{ font-family: var(--display); font-style: normal; font-weight: 400; color: #b39cff; }
+  .bp-news-title .it{ font-family: var(--display); font-style: normal; font-weight: 400; color: #b19cf8; }
   .bp-news-lead{
     margin: 24px auto 0; max-width: 48ch;
     font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6;
@@ -303,8 +303,8 @@
     height: 52px; padding: 0 22px; border: 0; border-radius: 999px;
     font: inherit; font-size: 14px; font-weight: 500;
     color: rgba(242,241,238,.82);
-    background: rgba(138,107,255,.22);
-    box-shadow: inset 0 0 0 1px rgba(179,156,255,.35);
+    background: rgba(177,156,248,.22);
+    box-shadow: inset 0 0 0 1px rgba(177,156,248,.35);
     cursor: not-allowed;
   }
   .bp-news-dot{

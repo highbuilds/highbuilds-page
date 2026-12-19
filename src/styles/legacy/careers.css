@@ -17,7 +17,7 @@
     --mute: #6a6a62;
     --line: rgba(31,31,30,.09);
     --line-strong: rgba(31,31,30,.18);
-    --cr-accent: #5f4dbd;
+    --cr-accent: #b19cf8;
     --cr-soft: #F7F7F5;
     min-height: 100vh;
     background: var(--bg);
@@ -37,7 +37,7 @@
   .cr-hero::before{
     content: ""; position: absolute; inset: 0; z-index: -2;
     background:
-      radial-gradient(60% 55% at 50% 0%, rgba(138,107,255,.16) 0%, transparent 65%),
+      radial-gradient(60% 55% at 50% 0%, rgba(177,156,248,.16) 0%, transparent 65%),
       radial-gradient(40% 40% at 85% 70%, rgba(231,201,140,.18) 0%, transparent 70%);
     /* fade out before the section edge so the glow has no visible seam */
     -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
@@ -92,8 +92,8 @@
   .cr-ico{
     width: 38px; height: 38px; border-radius: 10px;
     display: grid; place-items: center;
-    background: rgba(95,77,189,.08); color: var(--cr-accent);
-    border: 1px solid rgba(95,77,189,.18);
+    background: rgba(177,156,248,.08); color: var(--cr-accent);
+    border: 1px solid rgba(177,156,248,.18);
   }
   .cr-ico svg{ width: 18px; height: 18px; }
   .cr-card h3{
@@ -166,7 +166,7 @@
     transition: transform .3s ease, background .3s ease, border-color .3s ease, color .3s ease;
   }
   .cr-plus svg{ width: 14px; height: 14px; }
-  .cr-role.open .cr-plus{ transform: rotate(45deg); background: var(--violet); border-color: var(--violet); color: #fff; }
+  .cr-role.open .cr-plus{ transform: rotate(45deg); background: var(--violet); border-color: var(--violet); color: #1F1F1E; }
   .cr-role-a{
     display: grid; grid-template-rows: 0fr;
     transition: grid-template-rows .45s cubic-bezier(.2,.7,.2,1);

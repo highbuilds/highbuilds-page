@@ -11,7 +11,7 @@
     color: var(--fg);
     min-height: 100vh;
   }
-  .legal-page .h-display .it{ color: #5f4dbd; }
+  .legal-page .h-display .it{ color: #b19cf8; }
 
   .lg-hero{ padding: clamp(140px, 22vh, 210px) 0 clamp(40px, 6vh, 64px); }
   .lg-hero .h-display{ margin-top: 20px; max-width: 14ch; }

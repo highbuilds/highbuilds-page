@@ -4,7 +4,6 @@
 // as it was on highbuilds.com; `pageClass` is the class its <body> carried,
 // now on a wrapper so the page's own CSS (src/styles/legacy) applies.
 import BaseLayout from './BaseLayout.astro';
-import Reveal from '../components/legacy/Reveal.astro';
 import '../styles/legacy.css';
 
 interface Props {
@@ -21,5 +20,4 @@ const { title, description, html, pageClass, jsonld = [] } = Astro.props;
   {jsonld.map((j) => <script slot="head" type="application/ld+json" set:html={j} />)}
   <div class:list={["lg", pageClass]} set:html={html} />
   <slot />
-  <Reveal />
 </BaseLayout>

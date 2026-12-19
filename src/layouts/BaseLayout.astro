@@ -4,6 +4,7 @@ import '../styles/global.css';
 import Nav from '../components/nav/Nav.astro';
 import Footer from '../components/footer/Footer.astro';
 import Contact from '../components/legacy/Contact.astro';
+import Reveal from '../components/legacy/Reveal.astro';
 import '../styles/legacy.css';
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
   description?: string;
   /** 'tab' only on the home page (nav hangs from the hero frame); 'pill' elsewhere. */
   navStart?: 'tab' | 'pill';
-  /** Close with highbuilds.com's Contáctanos (every page but the home and /chat). */
+  /** Close with Contáctanos over the footer, as on highbuilds.com (every page but /chat). */
   contact?: boolean;
 }
 
@@ -19,7 +20,7 @@ const {
   title,
   description = 'HighBuilds: software, IA y automatización para pymes. HighBOS reúne clientes, cotizaciones, inventario, facturación electrónica y finanzas en un solo sistema.',
   navStart = 'pill',
-  contact = navStart !== 'tab',
+  contact = true,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -81,24 +82,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <Nav start={navStart} />
     <main id="main">
       <slot />
-      {/* Every page but the home (which has its own Contacto) closes with highbuilds.com's. */}
-      {contact && <Contact />}
     </main>
     {
-      Astro.slots.has('stack') ? (
+      contact ? (
         <div class="contact-stack">
-          <slot name="stack" />
+          <Contact />
           <Footer reveal />
         </div>
       ) : (
         <Footer />
       )
     }
+    <Reveal />
   </body>
 </html>
 
 <style>
-  /* Home: the footer stays pinned to the bottom of the screen under the last
+  /* Every page: the footer stays pinned to the bottom of the screen under the last
      section (Contacto), which scrolls up off it, as on highbuilds.com. The
      wrapper bounds the sticky range to that section. */
   .contact-stack {
@@ -114,12 +114,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     isolation: isolate;
   }
 
-  .contact-stack > :global(section) {
+  /* Contáctanos scrolls up off the footer (its own rounded lip is in its CSS). */
+  .contact-stack > :global(.legacy-contact) {
     position: relative;
     z-index: 3;
-    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-    /* lifts off the footer */
-    box-shadow: 0 40px 80px rgb(0 0 0 / 0.55);
   }
 
   .skip-link {
