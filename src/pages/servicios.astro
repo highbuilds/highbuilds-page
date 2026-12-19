@@ -1,13 +1,218 @@
 ---
+// /servicios: the studio's services one by one (what each covers and a way to
+// ask for it), how we work, and the advisory options.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PagePlaceholder from '../components/ui/PagePlaceholder.astro';
+import Container from '../components/ui/Container.astro';
+import Button from '../components/ui/Button.astro';
+import Process from '../components/sections/studio/Process.astro';
 import Advisory from '../components/sections/studio/Advisory.astro';
+import { services } from '../data/services';
+import { contact, cta } from '../data/site';
+
+const ask = (title: string) =>
+  `${contact.whatsapp}?text=${encodeURIComponent(`Hola, me interesa: ${title}`)}`;
 ---
 
-<BaseLayout title="Servicios · HighBuilds">
-  <PagePlaceholder
-    title="Servicios"
-    summary="Páginas web y e-commerce, anuncios y avatares con IA, chatbots y agentes de voz, automatizaciones y software a medida, y asesoría para decidir qué tecnología usar."
-  />
+<BaseLayout
+  title="Servicios · HighBuilds"
+  description="Páginas web y e-commerce, anuncios y avatares con IA, chatbots y agentes de voz, automatizaciones y software a medida, y asesoría tecnológica."
+>
+  <section class="hero" aria-labelledby="svc-page-title">
+    <Container>
+      <p class="eyebrow">Servicios del estudio</p>
+      <h1 id="svc-page-title">Construimos lo que tu negocio necesita</h1>
+      <p class="lede">
+        Web, anuncios con IA, chatbots, automatizaciones, software a medida y asesoría. Trabajamos por
+        fases y con precio fijo, para que sepas qué recibes antes de empezar.
+      </p>
+      <div class="actions">
+        <Button href={contact.whatsapp} tone="dark" size="lg">Escríbenos por WhatsApp</Button>
+        <Button href={cta.call.href} variant="secondary" tone="dark" size="lg">{cta.call.label}</Button>
+      </div>
+      <nav class="jump" aria-label="Servicios">
+        {services.map((s) => <a href={`#${s.id}`}>{s.short}</a>)}
+      </nav>
+    </Container>
+  </section>
+
+  <section class="section section--paper list" aria-label="Lista de servicios">
+    <Container>
+      <ol class="services" role="list">
+        {
+          services.map((s, i) => (
+            <li class="svc" id={s.id}>
+              <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div class="main">
+                <h2>{s.title}</h2>
+                <p class="desc">{s.desc}</p>
+              </div>
+              <div class="side">
+                <p class="side__title">Qué incluye</p>
+                <ul role="list">
+                  {s.includes.map((it) => (
+                    <li>{it}</li>
+                  ))}
+                </ul>
+                <a class="ask" href={ask(s.title)} target="_blank" rel="noopener">
+                  Cotizar por WhatsApp <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </Container>
+  </section>
+
+  <Process />
   <Advisory />
 </BaseLayout>
+
+<style>
+  .hero {
+    padding-top: calc(var(--section-pad-y) + var(--nav-height));
+    padding-bottom: var(--section-pad-y);
+    background: var(--ink);
+    color: var(--paper);
+    --focus-ring: var(--lavender);
+  }
+  .eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--lavender);
+  }
+  h1 {
+    max-width: 16ch;
+    margin-top: var(--space-s);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+    color: var(--white);
+  }
+  .lede {
+    max-width: 40rem;
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    color: var(--paper-muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: var(--space-xl);
+  }
+  .jump a {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius-pill);
+    color: var(--paper);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) ease;
+  }
+  .jump a:hover {
+    background: rgb(228 228 228 / 0.08);
+  }
+
+  .services {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-m);
+  }
+  .svc {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-l);
+    padding: var(--space-xl);
+    border-radius: var(--radius-xl);
+    background: var(--white);
+    scroll-margin-top: calc(var(--nav-height) + 2rem);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--violet-strong);
+  }
+  .main h2 {
+    font-size: var(--step-3);
+    line-height: var(--leading-snug);
+  }
+  .desc {
+    margin-top: var(--space-s);
+    color: var(--ink-muted);
+  }
+  .side {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--paper);
+  }
+  .side__title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .side ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .side li {
+    position: relative;
+    padding-left: 1.2rem;
+  }
+  .side li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--violet);
+  }
+  .ask {
+    justify-self: start;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--violet);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .ask:hover {
+    color: var(--violet-strong);
+  }
+
+  @media (max-width: 960px) {
+    .svc {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .side {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 720px) {
+    .svc {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-s);
+      padding: var(--space-m);
+    }
+  }
+</style>
