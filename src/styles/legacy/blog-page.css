@@ -123,9 +123,9 @@
   .post-body h2 .it{ font-family: var(--display); font-style: normal; font-weight: 400; color: #b19cf8; }
   .post-body ul, .post-body ol{ margin: 0 0 1.35em; padding-left: 1.2em; }
   .post-body li{ margin: 0 0 .55em; }
-  .post-body li::marker{ color: #b19cf8; }
+  .post-body li::marker{ color: #6940f2; }
   .post-body b, .post-body strong{ color: var(--fg); }
-  .post-body a{ color: #b19cf8; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .post-body a{ color: #6940f2; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .post-body blockquote{
     margin: 2em 0;
     padding: 0;
@@ -176,7 +176,7 @@
     object-fit: contain;
     filter: drop-shadow(0 14px 16px rgba(31,31,30,.16));
   }
-  .post-agent .eyebrow{ color: #b19cf8; }
+  .post-agent .eyebrow{ color: #6940f2; }
   .post-body .post-agent p{ margin: .35em 0 0; font-size: 15px; line-height: 1.5; color: var(--mute); }
   .post-body .post-agent .post-agent-price{
     margin-top: .2em;
@@ -211,7 +211,7 @@
     margin: 1.8em 0 .5em;
   }
   .post-calc ol{ margin: .8em 0 0; }
-  .post-calc li::marker{ color: #b19cf8; }
+  .post-calc li::marker{ color: #6940f2; }
 
   /* worked example */
   .post-calc{

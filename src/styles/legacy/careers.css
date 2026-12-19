@@ -17,7 +17,7 @@
     --mute: #6a6a62;
     --line: rgba(31,31,30,.09);
     --line-strong: rgba(31,31,30,.18);
-    --cr-accent: #b19cf8;
+    --cr-accent: #6940f2; /* small text: the darker lavender */
     --cr-soft: #F7F7F5;
     min-height: 100vh;
     background: var(--bg);
@@ -26,7 +26,7 @@
   .cr-page .btn-primary{ background: var(--ink); color: #fff; }
   .cr-page .btn-primary:hover{ background: #000; }
   .cr-page .h-section .it,
-  .cr-page .h-display .it{ color: var(--cr-accent); }
+  .cr-page .h-display .it{ color: #b19cf8; }
 
   /* ---- Hero ---- */
   .cr-hero{

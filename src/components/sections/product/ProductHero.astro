@@ -9,7 +9,6 @@ import { cta } from '../../../data/site';
 
 interface Props {
   product: 'highbos' | 'highpos';
-  eyebrow: string;
   title: string;
   summary: string;
   price: string;
@@ -17,7 +16,7 @@ interface Props {
   secondary: { label: string; href: string };
 }
 
-const { product, eyebrow, title, summary, price, priceNote, secondary } = Astro.props;
+const { product, title, summary, price, priceNote, secondary } = Astro.props;
 ---
 
 <section class="section section--paper product-hero" aria-labelledby="product-title">
@@ -25,7 +24,6 @@ const { product, eyebrow, title, summary, price, priceNote, secondary } = Astro.
     <ProductWindow product={product} />
   </Container>
   <Container width="narrow">
-    <p class="tag">{eyebrow}</p>
     <h1 id="product-title">{title}</h1>
     <p class="summary">{summary}</p>
     <p class="price"><span>Desde</span> <strong>{price}</strong>{priceNote && <span class="note">{priceNote}</span>}</p>
@@ -40,16 +38,8 @@ const { product, eyebrow, title, summary, price, priceNote, secondary } = Astro.
   .product-hero {
     padding-top: calc(var(--section-pad-y) + var(--nav-height));
   }
-  .tag {
-    margin-top: var(--space-xl);
-    font-size: var(--step--1);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--violet-strong);
-    margin-bottom: var(--space-s);
-  }
   h1 {
+    margin-top: var(--space-xl);
     font-size: var(--step-5);
     line-height: var(--leading-tight);
   }

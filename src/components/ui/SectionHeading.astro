@@ -1,9 +1,9 @@
 ---
-// Section heading: optional eyebrow, the section's <h2>, optional lede. Owned by the base.
+// Section heading: the section's <h2> and an optional lede. Owned by the base.
+// No eyebrow label above the title (removed site-wide on request).
 interface Props {
   /** id of the <h2>; the section's aria-labelledby points here. */
   id: string;
-  eyebrow?: string;
   title: string;
   lede?: string;
   align?: 'left' | 'center';
@@ -11,11 +11,10 @@ interface Props {
   class?: string;
 }
 
-const { id, eyebrow, title, lede, align = 'left', tone = 'light', class: className } = Astro.props;
+const { id, title, lede, align = 'left', tone = 'light', class: className } = Astro.props;
 ---
 
 <header class:list={['heading', `heading--${align}`, `heading--${tone}`, className]}>
-  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
   <h2 id={id} class="title">{title}</h2>
   {lede && <p class="lede">{lede}</p>}
 </header>
@@ -34,18 +33,7 @@ const { id, eyebrow, title, lede, align = 'left', tone = 'light', class: classNa
     justify-items: center;
   }
 
-  .eyebrow {
-    font-family: var(--font-body);
-    font-size: var(--step--1);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--violet-strong);
-  }
 
-  .heading--dark .eyebrow {
-    color: var(--lavender);
-  }
 
   .title {
     font-size: var(--step-4);
