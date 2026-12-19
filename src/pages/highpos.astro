@@ -1,14 +1,52 @@
 ---
+// /highpos: the point of sale. The window at the top is the one the home card
+// zooms open; then what it does, the two ways to have it and the usual
+// questions.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PagePlaceholder from '../components/ui/PagePlaceholder.astro';
-import ProductWindow from '../components/sections/product/ProductWindow.astro';
+import ProductHero from '../components/sections/product/ProductHero.astro';
+import PosFeatures from '../components/sections/product/PosFeatures.astro';
+import PosOptions from '../components/sections/product/PosOptions.astro';
+import Faq from '../components/sections/studio/Faq.astro';
+import { highpos } from '../data/pricing';
+import { formatPrice } from '../lib/format';
+
+const faqs = [
+  {
+    q: '¿Puedo seguir vendiendo si se cae el internet?',
+    a: 'Sí. HighPOS sigue vendiendo sin conexión y sincroniza lo vendido cuando vuelve.',
+  },
+  {
+    q: '¿Factura electrónicamente?',
+    a: 'Sí. Cada venta se puede facturar ante la DIAN, a través de un proveedor tercerizado.',
+  },
+  {
+    q: '¿Cómo se cobra?',
+    a: `Por caja: ${formatPrice(highpos.price)}. Si tienes HighBOS, HighPOS ya viene incluido.`,
+  },
+  {
+    q: '¿HighPOS es un sistema aparte de HighBOS?',
+    a: 'No. HighPOS es la parte de HighBOS para vender en el local: lo que cobras queda en el mismo sistema.',
+  },
+  {
+    q: '¿Sirve para mi negocio?',
+    a: 'Está pensado para restaurantes y cafeterías. En el buscador puedes ver si tu tipo de negocio lo usa.',
+  },
+];
 ---
 
-<BaseLayout title="HighPOS · HighBuilds">
-  <PagePlaceholder
+<BaseLayout
+  title="HighPOS · HighBuilds"
+  description="HighPOS: el punto de venta para restaurantes y cafeterías. Caja, pantalla de cocina, venta sin internet y app de fidelización, conectado a HighBOS."
+>
+  <ProductHero
+    product="highpos"
+    eyebrow="Punto de venta"
     title="HighPOS"
-    summary="El punto de venta para restaurantes y cafeterías, conectado a HighBOS."
-  >
-    <ProductWindow slot="media" product="highpos" />
-  </PagePlaceholder>
+    summary="El punto de venta para restaurantes y cafeterías: cobra en caja, manda pedidos a cocina y cierra el turno. Viene incluido en HighBOS, con la misma cuenta y los mismos datos, e incluye app de fidelización."
+    price={formatPrice(highpos.price)}
+    secondary={{ label: 'Ver cómo tenerlo', href: '#opciones' }}
+  />
+  <PosFeatures />
+  <PosOptions />
+  <Faq items={faqs} title="Lo que suelen preguntarnos de HighPOS" />
 </BaseLayout>

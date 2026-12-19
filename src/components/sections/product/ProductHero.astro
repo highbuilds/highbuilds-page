@@ -1,0 +1,85 @@
+---
+// Top of a product page: its window (the same one the home card zooms open,
+// see ProductWindow) and, under it, the name, what it does, the price and the
+// two ways forward.
+import Container from '../../ui/Container.astro';
+import Button from '../../ui/Button.astro';
+import ProductWindow from './ProductWindow.astro';
+import { cta } from '../../../data/site';
+
+interface Props {
+  product: 'highbos' | 'highpos';
+  eyebrow: string;
+  title: string;
+  summary: string;
+  price: string;
+  priceNote?: string;
+  secondary: { label: string; href: string };
+}
+
+const { product, eyebrow, title, summary, price, priceNote, secondary } = Astro.props;
+---
+
+<section class="section section--paper product-hero" aria-labelledby="product-title">
+  <Container>
+    <ProductWindow product={product} />
+  </Container>
+  <Container width="narrow">
+    <p class="tag">{eyebrow}</p>
+    <h1 id="product-title">{title}</h1>
+    <p class="summary">{summary}</p>
+    <p class="price"><span>Desde</span> <strong>{price}</strong>{priceNote && <span class="note">{priceNote}</span>}</p>
+    <div class="actions">
+      <Button href={cta.demo.href} size="lg">Solicitar demo</Button>
+      <Button href={secondary.href} variant="secondary" size="lg">{secondary.label}</Button>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .product-hero {
+    padding-top: calc(var(--section-pad-y) + var(--nav-height));
+  }
+  .tag {
+    margin-top: var(--space-xl);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--violet-strong);
+    margin-bottom: var(--space-s);
+  }
+  h1 {
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+  .summary {
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    max-width: 40rem;
+  }
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4em;
+    margin-top: var(--space-m);
+    color: var(--ink-muted);
+  }
+  .price strong {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    color: var(--ink);
+  }
+  .note {
+    flex-basis: 100%;
+    font-size: var(--step--1);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+</style>

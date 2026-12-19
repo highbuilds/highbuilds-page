@@ -1,0 +1,76 @@
+---
+// HighPOS on its own or inside HighBOS: the two ways to have it.
+import Container from '../../ui/Container.astro';
+import SectionHeading from '../../ui/SectionHeading.astro';
+import Button from '../../ui/Button.astro';
+import { highpos } from '../../../data/pricing';
+import { formatPrice, highbosFromPrice } from '../../../lib/format';
+---
+
+<section id="opciones" class="section section--paper" aria-labelledby="opciones-title">
+  <Container>
+    <SectionHeading
+      id="opciones-title"
+      eyebrow="Cómo tenerlo"
+      title="Solo la caja, o la caja dentro de HighBOS"
+    />
+    <div class="grid">
+      <article class="card">
+        <h3>HighPOS</h3>
+        <p class="price">{formatPrice(highpos.price)}</p>
+        <p>Si solo necesitas el punto de venta. Pagas por cada caja.</p>
+      </article>
+      <article class="card card--main">
+        <h3>HighBOS <span class="tag">Incluye HighPOS</span></h3>
+        <p class="price">Desde {formatPrice(highbosFromPrice())}</p>
+        <p>
+          La caja viene adentro, con la misma cuenta y los mismos datos que clientes, inventario,
+          facturación y finanzas. Lo que cobras en el local queda en el mismo sistema.
+        </p>
+        <Button href="/highbos#planes" variant="secondary">Ver planes de HighBOS</Button>
+      </article>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-m);
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background: var(--cream);
+  }
+  .card--main {
+    background: var(--lavender);
+  }
+  h3 {
+    font-size: var(--step-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .tag {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 700;
+    padding: 0.2em 0.7em;
+    border-radius: 999px;
+    background: var(--white);
+  }
+  .price {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+  .card p:not(.price) {
+    color: var(--ink-muted);
+  }
+</style>

@@ -2,7 +2,14 @@
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
 
-const faqs = [
+interface Props {
+  /** Questions for this page; the home's set when left out. */
+  items?: { q: string; a: string }[];
+  title?: string;
+  eyebrow?: string;
+}
+
+const homeFaqs = [
   {
     q: '¿HighBOS reemplaza a mi contador?',
     a: 'No. HighBOS organiza tu operación y le entrega los datos listos a tu contador. La contabilidad sigue en sus manos.',
@@ -24,11 +31,13 @@ const faqs = [
     a: 'No. HighPOS es la parte de HighBOS para vender en el local: lo que cobras queda en el mismo sistema.',
   },
 ];
+const { items = homeFaqs, title = 'Lo que suelen preguntarnos', eyebrow = 'Preguntas frecuentes' } = Astro.props;
+const faqs = items;
 ---
 
 <section id="preguntas" class="section section--paper" aria-labelledby="preguntas-title">
   <Container width="narrow">
-    <SectionHeading id="preguntas-title" eyebrow="Preguntas frecuentes" title="Lo que suelen preguntarnos" />
+    <SectionHeading id="preguntas-title" eyebrow={eyebrow} title={title} />
     <div class="list">
       {
         faqs.map((f) => (

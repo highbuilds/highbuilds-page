@@ -1,16 +1,56 @@
 ---
+// /highbos: the management system. The window at the top is the one the home
+// card zooms open; then how a record travels through the modules, how it
+// compares, the plans and the usual questions.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PagePlaceholder from '../components/ui/PagePlaceholder.astro';
-import ProductWindow from '../components/sections/product/ProductWindow.astro';
+import ProductHero from '../components/sections/product/ProductHero.astro';
+import Connected from '../components/sections/product/Connected.astro';
+import Compare from '../components/sections/product/Compare.astro';
 import Plans from '../components/sections/product/Plans.astro';
+import Faq from '../components/sections/studio/Faq.astro';
+import { highbosOverageNote } from '../data/pricing';
+import { formatPrice, highbosFromPrice } from '../lib/format';
+
+const faqs = [
+  {
+    q: '¿Para qué tipo de negocio sirve?',
+    a: 'Para empresas de servicios, comercios y restaurantes, entre otros. En el buscador encuentras tu tipo de negocio y el plan mínimo que te sirve.',
+  },
+  {
+    q: '¿HighBOS reemplaza a mi contador?',
+    a: 'No. HighBOS organiza tu operación y le entrega los datos listos a tu contador. La contabilidad sigue en sus manos.',
+  },
+  {
+    q: '¿Puedo facturar electrónicamente ante la DIAN?',
+    a: 'Sí. La facturación electrónica DIAN está incluida en todos los planes, a través de un proveedor tercerizado.',
+  },
+  { q: '¿Qué pasa si llego al tope de facturas o usuarios?', a: highbosOverageNote },
+  {
+    q: '¿Puedo cambiar de plan o cancelar?',
+    a: 'Sí. Con el pago mensual no hay permanencia: cambias de plan o cancelas cuando lo necesites.',
+  },
+  {
+    q: '¿HighPOS viene incluido?',
+    a: 'Sí. HighPOS es la parte de HighBOS para vender en el local: lo que cobras queda en el mismo sistema.',
+  },
+  { q: '¿De quién son mis datos?', a: 'Tuyos. Puedes descargarlos cuando quieras.' },
+];
 ---
 
-<BaseLayout title="HighBOS · HighBuilds">
-  <PagePlaceholder
+<BaseLayout
+  title="HighBOS · HighBuilds"
+  description="HighBOS: clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Incluye HighPOS."
+>
+  <ProductHero
+    product="highbos"
+    eyebrow="Sistema de gestión"
     title="HighBOS"
-    summary="El sistema de gestión para tu pyme: clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo lugar. Incluye HighPOS, el punto de venta."
-  >
-    <ProductWindow slot="media" product="highbos" />
-  </PagePlaceholder>
+    summary="Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto de venta HighPOS ya viene adentro."
+    price={formatPrice(highbosFromPrice())}
+    secondary={{ label: 'Ver planes', href: '#planes' }}
+  />
+  <Connected />
+  <Compare />
   <Plans />
+  <Faq items={faqs} title="Lo que suelen preguntarnos de HighBOS" />
 </BaseLayout>
