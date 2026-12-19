@@ -331,23 +331,20 @@ function desktopLayout(pw: number, ph: number, nb: number, pad: number, measure:
   const x0 = (pw - cardW) / 2;
   const x1 = x0 + cardW;
   const r = 32;
-  const y1 = ph - clamp(ph * 0.06, 20, 56);
+  const yBottom = ph - clamp(ph * 0.06, 20, 56);
 
   // Ears fully above the top edge: the card top sits at the hair line (hairTop),
   // and the ear tips (earTip) must stay clear of the nav. Solved for y0.
   const k = (CHAR.hairTop - CHAR.earTip) / (FRAME.bottom - CHAR.hairTop);
-  const yTop = Math.max(nb + Math.max(ph * 0.05, 40), (nb + 20 + k * y1) / (1 + k));
+  const yTop = Math.max(nb + Math.max(ph * 0.05, 40), (nb + 20 + k * yBottom) / (1 + k));
 
   // Scale that puts the hair line on the top edge and the cut bottom on the bottom edge.
-  const sEars = (y1 - yTop) / (FRAME.bottom - CHAR.hairTop);
+  const sEars = (yBottom - yTop) / (FRAME.bottom - CHAR.hairTop);
   // Left part ~50-60 % of the card, so the character fits in the right part.
   const stepX = clamp(x1 - 6 - (CHAR.right - CHAR.armX) * sEars, x0 + cardW * 0.5, x0 + cardW * 0.6);
   const sRight = (x1 - 6 - stepX) / (CHAR.right - CHAR.armX);
   const s = Math.min(sEars, sRight);
-  // The cut bottom of the frame always rests on the card's bottom edge.
-  const imgTop = y1 - FRAME.bottom * s;
   const imgLeft = stepX - CHAR.armX * s;
-  const character: Box = { x: imgLeft, y: imgTop, w: FRAME.w * s, h: FRAME.h * s };
 
   // Text box: from the card's left edge to just before the character's phone.
   const contentRight = imgLeft + CHAR.phoneLeft * s - 12;
@@ -355,10 +352,17 @@ function desktopLayout(pw: number, ph: number, nb: number, pad: number, measure:
   const contentH = measure(contentW);
 
   // On wide, tall screens the right part limits her size (s < sEars): the card
-  // then gets shorter, so its top edge still meets her hair line and the ears
-  // stick out above it. Never shorter than the text plus the client slots.
-  const y0 = Math.max(yTop, Math.min(y1 - (FRAME.bottom - CHAR.hairTop) * s, y1 - contentH - 100));
+  // keeps its top under the nav and gets shorter from the bottom, so its top
+  // edge still meets her hair line (ears out) and the next section, rising from
+  // below, covers less of it. Never shorter than the text plus the client slots.
+  // Smaller ears need less room under the nav, so the card can also go up.
+  const y0 = s < sEars ? Math.max(nb + Math.max(ph * 0.05, 40), nb + 20 + (CHAR.hairTop - CHAR.earTip) * s) : yTop;
+  const y1 = Math.min(yBottom, y0 + Math.max((FRAME.bottom - CHAR.hairTop) * s, contentH + 100));
   const cardH = y1 - y0;
+
+  // The cut bottom of the frame always rests on the card's bottom edge.
+  const imgTop = y1 - FRAME.bottom * s;
+  const character: Box = { x: imgLeft, y: imgTop, w: FRAME.w * s, h: FRAME.h * s };
 
   // Space under the left part for the three client slots.
   let gap = clamp(cardH * 0.26, 100, 160);
