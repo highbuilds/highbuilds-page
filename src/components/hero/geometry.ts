@@ -16,14 +16,9 @@ export const FRAME = {
   inset: 4,
   /** Last row drawn: the bottom edge, where hand and body are cut. */
   bottom: 1076,
-  /** Last column drawn: the right edge, where the character is cut in frames 6..81. */
+  /** Last column drawn: the right edge, where the character is cut (RIGHT_CUT). */
   right: 1916,
 } as const;
-
-/** Frames whose content is cut by the top edge of the source (the hair). */
-export const TOP_CUT_LAST = 57;
-/** First frame where the character is complete, so its ears may leave the card. */
-export const EARS_FREE = 84;
 
 /** Frame 0: the phone, measured with alpha > 50 %. */
 export const INTRO = {
@@ -254,6 +249,32 @@ export function introScale(pw: number, ph: number, mobile: boolean): number {
   const byHeight = (ph * 0.64) / (FRAME.bottom - INTRO.phoneTop);
   const byWidth = pw / 2 / (FRAME.right - INTRO.phoneCx);
   return Math.min(Math.max(byHeight, byWidth), byHeight * 1.22);
+}
+
+/** Frames whose content touches the source's right edge (measured, alpha > 50 %). */
+export const RIGHT_CUT = { first: 4, last: 81 } as const;
+/** Frames whose content touches the source's top edge. */
+export const TOP_CUT = { first: 20, last: 57 } as const;
+
+/**
+ * Desktop: Kaleina is not cut by the card, she runs over the ink frame up to
+ * the screen's top and right edges. While a frame has content cut by the
+ * source's right or top edge, the box grows (about the phone, its bottom on the
+ * card's bottom) until that edge is off screen; it eases in before and out
+ * after those frames, back to the box it was given. `frame` is the continuous
+ * frame index; `edge` px of ink frame sit around the stage.
+ */
+export function coverBox(box: Box, frame: number, pw: number, edge: number): Box {
+  const k = box.w / FRAME.w;
+  const ax = box.x + INTRO.phoneCx * k;
+  const ay = box.y + FRAME.bottom * k;
+  const wR = smoothstep(RIGHT_CUT.first - 3.5, RIGHT_CUT.first - 0.5, frame) * (1 - smoothstep(RIGHT_CUT.last + 0.5, RIGHT_CUT.last + 6.5, frame));
+  const wT = smoothstep(TOP_CUT.first - 6.5, TOP_CUT.first - 0.5, frame) * (1 - smoothstep(TOP_CUT.last + 0.5, TOP_CUT.last + 6.5, frame));
+  const sR = (pw + edge + 2 - ax) / ((FRAME.right - INTRO.phoneCx) * k);
+  const sT = (ay + edge + 2) / ((FRAME.bottom - FRAME.inset) * k);
+  const s = Math.max(1, 1 + wR * (sR - 1), 1 + wT * (sT - 1));
+  if (s === 1) return box;
+  return { x: ax - INTRO.phoneCx * k * s, y: ay - FRAME.bottom * k * s, w: box.w * s, h: box.h * s };
 }
 
 /** Box of frame 0 in the hero: phone centered, cut edge resting on the panel bottom. */

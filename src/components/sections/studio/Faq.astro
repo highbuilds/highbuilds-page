@@ -108,9 +108,15 @@ const faqs = items;
       const W = img.clientWidth;
       const H = img.clientHeight;
       if (!W || !H) return;
-      const w = screen!.offsetWidth;
-      const h = screen!.offsetHeight;
       const [p0, p1, p2, p3] = QUAD.map(([x, y]) => [x * W, y * H]);
+      // Laid out at the screen's own size on the page (mean of opposite
+      // edges), so the matrix barely scales it and the text stays sharp.
+      const len = (a: number[], b: number[]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const w = Math.round((len(p0, p1) + len(p3, p2)) / 2);
+      const h = Math.round((len(p0, p3) + len(p1, p2)) / 2);
+      screen!.style.width = `${w}px`;
+      screen!.style.height = `${h}px`;
+      screen!.style.setProperty('--u', String(h / 560));
       // square -> quad (Heckbert), then scale the box down to the unit square
       const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], dx3 = p0[0] - p1[0] + p2[0] - p3[0];
       const dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1], dy3 = p0[1] - p1[1] + p2[1] - p3[1];
@@ -198,6 +204,12 @@ const faqs = items;
   .faq {
     background: #fff;
     color: var(--ink);
+    overflow-x: clip;
+  }
+  /* above the phone picture's white overflow */
+  .body {
+    position: relative;
+    z-index: 1;
   }
   .layout {
     display: grid;
@@ -208,9 +220,15 @@ const faqs = items;
   }
   .phone {
     position: relative;
-    width: 100%;
-    max-width: 40rem;
-    justify-self: center;
+    /* The picture is mostly white floor around the phone, so it is drawn wider
+       than its column (centred on it) to make the phone itself bigger; the
+       overflow is white on white. */
+    --phone-scale: 1.8;
+    width: calc(100% * var(--phone-scale));
+    max-width: none;
+    /* centred on the column, then a tenth of it further left */
+    margin-left: calc((1 - var(--phone-scale)) * 50% - 10%);
+    justify-self: start;
     /* centred against the questions as they load (centerPhone in the script),
        then it stays put while questions open */
     margin-top: var(--phone-offset, 0px);
@@ -220,10 +238,12 @@ const faqs = items;
     width: 100%;
     height: auto;
   }
-  /* The chat on the phone. Laid out flat at 240 x 560 and mapped onto the
-     screen by fit() (matrix3d), so it tilts with the phone. Off until a
-     question is opened, then it flickers on like the render. */
+  /* The chat on the phone. Laid out flat at the screen's size on the page
+     (set by fit(); --u = its height / 560) and mapped onto the screen by
+     matrix3d, so it tilts with the phone. Off until a question is opened,
+     then it flickers on like the render. */
   .screen {
+    --u: 1;
     position: absolute;
     left: 0;
     top: 0;
@@ -232,7 +252,7 @@ const faqs = items;
     transform-origin: 0 0;
     display: flex;
     flex-direction: column;
-    border-radius: 34px;
+    border-radius: calc(34px * var(--u));
     overflow: hidden;
     background: #f6f4ef;
     color: var(--ink);
@@ -248,7 +268,8 @@ const faqs = items;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 44px 16px 10px;
+    /* clear of the camera island */
+    padding: calc(44px * var(--u)) 14px 10px;
     font-weight: 700;
     border-bottom: 1px solid rgb(31 31 30 / 0.08);
   }
@@ -320,7 +341,7 @@ const faqs = items;
   .ask {
     display: flex;
     gap: 6px;
-    padding: 8px 10px 22px;
+    padding: 8px 10px calc(22px * var(--u));
   }
   .ask input {
     flex: 1;
@@ -345,7 +366,7 @@ const faqs = items;
   /* "Go to chat": a phone notification that stays once the visitor wrote. */
   .notif {
     position: absolute;
-    top: 30px;
+    top: calc(30px * var(--u));
     left: 8px;
     right: 8px;
     z-index: 2;
@@ -372,7 +393,8 @@ const faqs = items;
       gap: var(--space-l);
     }
     .phone {
-      max-width: 26rem;
+      width: min(130%, 34rem);
+      margin-left: calc((100% - min(130%, 34rem)) / 2);
       --phone-offset: 0px;
     }
   }

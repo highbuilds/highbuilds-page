@@ -8,21 +8,17 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  EARS_FREE,
   FRAME,
   NAV_BOTTOM,
   STACKED_QUERY,
-  TOP_CUT_LAST,
   clamp,
   computeLayout,
+  coverBox,
   introBox,
-  lerp,
   lerpBox,
   morphShape,
   panelShape,
-  sequenceClip,
   shapePath,
-  smoothstep,
   type Box,
   type Layout,
   type Shape,
@@ -226,6 +222,8 @@ function setupMotion(r: Refs) {
   let intro: Box | null = null;
   let mobile = false;
   let dpr = 1;
+  // Width of the ink frame around the stage: the canvas covers it too.
+  let edge = 0;
   // What is on the canvas, to skip redundant draws.
   let drawn = { index: -1, key: '' };
   let lastP = NaN;
@@ -258,8 +256,10 @@ function setupMotion(r: Refs) {
 
     const { inset, right, bottom } = FRAME;
     const k = box.w / FRAME.w;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // The canvas starts `edge` px up and left of the stage (it covers the ink frame).
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, r.canvas.width, r.canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, edge * dpr, edge * dpr);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(
       found.img,
@@ -273,16 +273,16 @@ function setupMotion(r: Refs) {
       (bottom - inset) * k,
     );
 
-    // Soften the source edges that cut the character, in case they show inside
-    // the card: the right edge always (no frame has content there at rest), the
-    // top edge on mobile, where the sequence box sits inside the card.
-    ctx.globalCompositeOperation = 'destination-out';
-    const fadeR = ctx.createLinearGradient(box.x + box.w * 0.955, 0, box.x + right * k, 0);
-    fadeR.addColorStop(0, 'rgba(0,0,0,0)');
-    fadeR.addColorStop(1, 'rgba(0,0,0,1)');
-    ctx.fillStyle = fadeR;
-    ctx.fillRect(box.x + box.w * 0.955, box.y, box.w * 0.05, box.h);
+    // Mobile only: the sequence box sits inside the card there, so soften the
+    // source edges that cut the character. On desktop coverBox() keeps those
+    // edges off screen and nothing is faded.
     if (mobile) {
+      ctx.globalCompositeOperation = 'destination-out';
+      const fadeR = ctx.createLinearGradient(box.x + box.w * 0.955, 0, box.x + right * k, 0);
+      fadeR.addColorStop(0, 'rgba(0,0,0,0)');
+      fadeR.addColorStop(1, 'rgba(0,0,0,1)');
+      ctx.fillStyle = fadeR;
+      ctx.fillRect(box.x + box.w * 0.955, box.y, box.w * 0.05, box.h);
       const fadeT = ctx.createLinearGradient(0, box.y + inset * k, 0, box.y + box.h * 0.14);
       fadeT.addColorStop(0, 'rgba(0,0,0,1)');
       fadeT.addColorStop(1, 'rgba(0,0,0,0)');
@@ -311,14 +311,15 @@ function setupMotion(r: Refs) {
     const shape = morphShape(panel, layout.shape, m);
     r.shape.style.clipPath = `path('${shapePath(shape)}')`;
 
-    const box = lerpBox(intro, layout.character, m);
+    let box = lerpBox(intro, layout.character, m);
     if (mobile) {
       r.frames.style.clipPath = `path('${shapePath(shape)}')`;
     } else {
-      // Cut by the card's top edge while the frames cut the hair, then let the
-      // ears rise over the ink frame.
-      const top = lerp(shape.y0, Math.min(shape.y0, box.y) - 2, smoothstep(TOP_CUT_LAST, EARS_FREE, f));
-      r.frames.style.clipPath = sequenceClip(shape.x1, top, shape.y1, shape.r);
+      // Over the ink frame from the start, up to the screen's top and right
+      // edges: only the card's bottom edge cuts her (where the body is cut).
+      box = coverBox(box, f, panel.x1 - panel.x0, edge);
+      const y1 = Math.round(shape.y1 * 100) / 100;
+      r.frames.style.clipPath = `path('M -4000 -4000 L 8000 -4000 L 8000 ${y1} L -4000 ${y1} Z')`;
     }
     draw(box, state.q > 0 ? swipeBase + Math.round(state.q) : index);
   };
@@ -333,8 +334,9 @@ function setupMotion(r: Refs) {
     intro = introBox(pw, ph, mobile);
 
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = Math.round(pw * dpr);
-    const ch = Math.round(ph * dpr);
+    edge = frameSize(r);
+    const cw = Math.round((pw + 2 * edge) * dpr);
+    const ch = Math.round((ph + 2 * edge) * dpr);
     if (r.canvas.width !== cw || r.canvas.height !== ch) {
       r.canvas.width = cw;
       r.canvas.height = ch;

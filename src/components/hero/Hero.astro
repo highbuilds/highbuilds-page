@@ -309,9 +309,14 @@ const FRAMES = '/images/hero/frames';
     pointer-events: none;
   }
 
+  /* The canvas reaches over the ink frame too: Kaleina runs to the screen's
+     edges during the transition (coverBox() in geometry.ts). */
   .hero.is-motion .frames canvas {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    top: calc(-1 * var(--frame));
+    left: calc(-1 * var(--frame));
+    width: calc(100% + 2 * var(--frame));
+    height: calc(100% + 2 * var(--frame));
   }
 
   .hero.is-motion .card,
