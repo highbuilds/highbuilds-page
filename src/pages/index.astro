@@ -15,6 +15,48 @@ import Faq from '../components/sections/studio/Faq.astro';
   <Pains />
   <Products />
   <Compare />
-  <Services />
-  <Faq />
+  <!-- Servicios scrolls up off the FAQ, which waits underneath, the way
+       Contacto scrolls up off the footer (BaseLayout's contact-stack). -->
+  <div class="svc-stack" data-svc-stack>
+    <Services />
+    <Faq />
+  </div>
 </BaseLayout>
+
+<style>
+  .svc-stack {
+    position: relative;
+  }
+  .svc-stack > :global(.svc-section) {
+    z-index: 1;
+    /* rounded lip + shadow, as Contacto over the footer */
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    box-shadow: 0 40px 80px rgb(0 0 0 / 0.35);
+  }
+  .svc-stack > :global(.faq) {
+    position: relative;
+    z-index: 0;
+  }
+  /* Sticky to the bottom, but never further down than its own top at the top
+     of the screen (--stack-bottom, set below): a FAQ taller than the screen is
+     uncovered from its heading, not from its end. */
+  .svc-stack.is-stacked > :global(.faq) {
+    position: sticky;
+    bottom: var(--stack-bottom, 0px);
+  }
+</style>
+
+<script>
+  const stack = document.querySelector<HTMLElement>('[data-svc-stack]');
+  const faq = stack?.querySelector<HTMLElement>('.faq');
+  if (stack && faq) {
+    const fit = () => {
+      const gap = Math.min(0, window.innerHeight - faq.offsetHeight);
+      stack.style.setProperty('--stack-bottom', `${gap}px`);
+      stack.classList.add('is-stacked');
+    };
+    new ResizeObserver(fit).observe(faq);
+    window.addEventListener('resize', fit, { passive: true });
+    fit();
+  }
+</script>
