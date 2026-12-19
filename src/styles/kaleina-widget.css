@@ -136,7 +136,7 @@
     position: absolute; left: 0; width: 97.5%; top: 43.6%;
     transform: translateY(-50%);
     font-family: var(--display);
-    font-style: normal; font-size: 25px; line-height: 1;
+    font-style: normal; font-size: 17px; font-weight: 600; line-height: 1;
     letter-spacing: -.01em;
     color: #1F1F1E; text-align: center; white-space: nowrap;
   }

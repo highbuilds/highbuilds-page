@@ -15,6 +15,8 @@ export const navLinks: Link[] = [
 
 /** Company contact data (from highbuilds.com). */
 export const contact = {
+  legalName: 'HIGHBUILDS S.A.S',
+  nit: '902.134.847',
   whatsapp: 'https://wa.me/573508475497',
   email: 'ventas@highbuilds.com',
   city: 'Bogotá, Colombia',

@@ -105,7 +105,7 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="footer-bottom">
-      <span>© {year} HighBuilds S.A.S · {contact.city}</span>
+      <span>© {year} {contact.legalName} · NIT {contact.nit} · {contact.city}</span>
       <span class="legal">
         {legalLinks.map((l) => <a class="footer-legal" href={l.href}>{l.label}</a>)}
       </span>
