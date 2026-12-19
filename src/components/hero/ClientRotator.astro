@@ -23,20 +23,12 @@ const names = clients.map((c) => c.name).join(', ');
               <li class="client">
                 {client.logo ? (
                   <>
-                    {client.logo.color ? (
-                      <img
-                        class="client__logo client__logo--color"
-                        src={client.logo.src}
-                        alt=""
-                        style={`--ratio: ${client.logo.ratio}`}
-                        decoding="async"
-                      />
-                    ) : (
-                      <span
-                        class="client__logo"
-                        style={`--logo: url('${client.logo.src}'); --ratio: ${client.logo.ratio}`}
-                      />
-                    )}
+                    {/* The mask image is set inline (not through a custom property), so
+                        its URL resolves against the page, wherever the CSS lives. */}
+                    <span
+                      class="client__logo"
+                      style={`-webkit-mask-image: url('${client.logo.src}'); mask-image: url('${client.logo.src}'); --ratio: ${client.logo.ratio}`}
+                    />
                     {client.logo.caption && <span class="client__caption">{client.name}</span>}
                   </>
                 ) : (
@@ -125,15 +117,18 @@ const names = clients.map((c) => c.name).join(', ');
     height: var(--logo-h);
     width: calc(var(--logo-h) * var(--ratio));
     background: var(--clients-color, var(--ink));
-    mask: var(--logo) center / contain no-repeat;
-    -webkit-mask: var(--logo) center / contain no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
   }
 
-  .client__logo--color {
-    background: none;
-    mask: none;
-    -webkit-mask: none;
-    object-fit: contain;
+  /* On the ink frame: bright white with a soft glow. The glow sits on the item,
+     because a filter on the masked element itself would be masked away. */
+  .client {
+    filter: var(--clients-glow, none);
   }
 
   .client__caption {
