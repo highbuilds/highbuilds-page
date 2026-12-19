@@ -16,3 +16,8 @@ pnpm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# wrangler (local dev state; wrangler.local.jsonc is a local copy without the AI binding)
+.wrangler/
+.dev.vars
+wrangler.local.jsonc

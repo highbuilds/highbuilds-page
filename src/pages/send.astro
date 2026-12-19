@@ -1,0 +1,15 @@
+---
+// /send: where the contact form leaves the visitor after opening WhatsApp or
+// the mail client. Same URL as on the old highbuilds.com, which Google Ads uses
+// as the conversion URL: keep it.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Notice from '../components/ui/Notice.astro';
+---
+
+<BaseLayout title="Solicitud recibida · HighBuilds" contact={false} noindex>
+  <Notice eyebrow="Solicitud recibida" whatsapp>
+    <Fragment slot="title">Gracias. Lo <em>tenemos</em>.</Fragment>
+    Te respondemos con un alcance, una fecha de entrega y un precio fijo en menos de 24 horas
+    hábiles.
+  </Notice>
+</BaseLayout>

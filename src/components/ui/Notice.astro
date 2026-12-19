@@ -1,0 +1,77 @@
+---
+// Short full-screen message on ink: the thank-you page (/send) and the 404.
+import Button from './Button.astro';
+import { contact } from '../../data/site';
+
+interface Props {
+  eyebrow: string;
+  /** Show the "Adelantarlo por WhatsApp" button next to "Volver al inicio". */
+  whatsapp?: boolean;
+}
+const { eyebrow, whatsapp = false } = Astro.props;
+---
+
+<section class="notice">
+  <div class="notice__inner">
+    <p class="notice__eyebrow">{eyebrow}</p>
+    <h1><slot name="title" /></h1>
+    <p class="notice__text"><slot /></p>
+    <div class="notice__actions">
+      <Button href="/" tone="dark">Volver al inicio</Button>
+      {
+        whatsapp && (
+          <Button href={contact.whatsapp} variant="secondary" tone="dark">
+            Adelantarlo por WhatsApp
+          </Button>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .notice {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--nav-height, 72px) + var(--space-xl)) var(--space-m) var(--space-2xl);
+    background:
+      radial-gradient(80% 60% at 50% 25%, rgb(177 156 248 / 0.28) 0%, transparent 60%),
+      var(--ink);
+    color: var(--paper);
+    text-align: center;
+  }
+  .notice__inner {
+    max-width: 38rem;
+  }
+  .notice__eyebrow {
+    margin: 0 0 var(--space-s);
+    color: var(--violet);
+    font-size: var(--step--1);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+  h1 :global(em) {
+    font-style: normal;
+    color: var(--violet);
+  }
+  .notice__text {
+    margin: var(--space-m) auto 0;
+    color: var(--paper-muted);
+    font-size: var(--step-1);
+    line-height: var(--leading-body);
+  }
+  .notice__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-xl);
+  }
+</style>

@@ -1,0 +1,16 @@
+# Security headers, as on the old highbuilds.com. Read by the Workers
+# static-assets layer (wrangler.jsonc), so they apply to the site's files, not
+# to /api/*, which worker/index.js answers with its own headers.
+#
+# HSTS is not here on purpose: it is set in the Cloudflare dashboard, together
+# with "Always Use HTTPS", so it also covers /api/*.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), camera=(), payment=(), usb=(), microphone=()
+
+# Astro's hashed build files never change under the same name.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

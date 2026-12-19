@@ -1,0 +1,47 @@
+# Old highbuilds.com URLs (repo highbuilds/highbuilds-preview, sitemap of 2026-12)
+# that changed: the English version is gone, so each /en/ page goes to its
+# Spanish twin; /tyc/ and /proyectos/ moved. Read by the Workers static-assets
+# layer (wrangler.jsonc). Both forms, with and without the trailing slash.
+
+/en/ / 301
+/en / 301
+/en/blog/ /blog/ 301
+/en/blog /blog/ 301
+/en/blog/ai-agents-dots-muse-grok/ /blog/agentes-ia-dots-muse-grok/ 301
+/en/blog/ai-agents-dots-muse-grok /blog/agentes-ia-dots-muse-grok/ 301
+/en/blog/ai-automation-small-business/ /blog/procesos-automatizar-ia-pymes/ 301
+/en/blog/ai-automation-small-business /blog/procesos-automatizar-ia-pymes/ 301
+/en/blog/ai-search-seo/ /blog/seo-para-ia/ 301
+/en/blog/ai-search-seo /blog/seo-para-ia/ 301
+/en/blog/chatbot-company-data/ /blog/chatbot-con-datos-de-tu-empresa/ 301
+/en/blog/chatbot-company-data /blog/chatbot-con-datos-de-tu-empresa/ 301
+/en/blog/custom-software-vs-saas/ /blog/software-a-medida-o-suscripcion/ 301
+/en/blog/custom-software-vs-saas /blog/software-a-medida-o-suscripcion/ 301
+/en/blog/measure-ad-roi/ /blog/medir-retorno-anuncios/ 301
+/en/blog/measure-ad-roi /blog/medir-retorno-anuncios/ 301
+/en/blog/rank-on-google-maps/ /blog/aparecer-en-google-maps/ 301
+/en/blog/rank-on-google-maps /blog/aparecer-en-google-maps/ 301
+/en/blog/slow-website-sales/ /blog/sitio-lento-ventas/ 301
+/en/blog/slow-website-sales /blog/sitio-lento-ventas/ 301
+/en/blog/website-cost/ /blog/cuanto-cuesta-pagina-web/ 301
+/en/blog/website-cost /blog/cuanto-cuesta-pagina-web/ 301
+/en/blog/what-to-automate-in-your-business/ /blog/que-automatizar-en-tu-negocio/ 301
+/en/blog/what-to-automate-in-your-business /blog/que-automatizar-en-tu-negocio/ 301
+/en/blog/whatsapp-business-automation/ /blog/automatizar-whatsapp-business/ 301
+/en/blog/whatsapp-business-automation /blog/automatizar-whatsapp-business/ 301
+/en/blog/wordpress-wix-or-custom/ /blog/wordpress-wix-o-a-medida/ 301
+/en/blog/wordpress-wix-or-custom /blog/wordpress-wix-o-a-medida/ 301
+/en/join-us/ /unetenos/ 301
+/en/join-us /unetenos/ 301
+/en/projects/ /nosotros/ 301
+/en/projects /nosotros/ 301
+/en/send/ /send/ 301
+/en/send /send/ 301
+/en/terms/ /terminos/ 301
+/en/terms /terminos/ 301
+/proyectos/ /nosotros/ 301
+/proyectos /nosotros/ 301
+/tyc/ /terminos/ 301
+/tyc /terminos/ 301
+# Anything else that was in English
+/en/* / 301

@@ -1,0 +1,12 @@
+---
+// Served by Cloudflare for any missing URL (wrangler.jsonc: not_found_handling).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Notice from '../components/ui/Notice.astro';
+---
+
+<BaseLayout title="Página no encontrada · HighBuilds" contact={false} noindex>
+  <Notice eyebrow="Error 404">
+    <Fragment slot="title">Esta página <em>no existe</em>.</Fragment>
+    Puede que la hayamos movido o que el enlace tenga un error.
+  </Notice>
+</BaseLayout>

@@ -14,6 +14,8 @@ interface Props {
   navStart?: 'tab' | 'pill';
   /** Close with Contáctanos over the footer, as on highbuilds.com (every page but /chat). */
   contact?: boolean;
+  /** Kept out of search results (thank-you and 404 pages). */
+  noindex?: boolean;
 }
 
 const {
@@ -21,7 +23,9 @@ const {
   description = 'HighBuilds: software, IA y automatización para pymes. HighBOS reúne clientes, cotizaciones, inventario, facturación electrónica y finanzas en un solo sistema.',
   navStart = 'pill',
   contact = true,
+  noindex = false,
 } = Astro.props;
+const ogImage = new URL('/assets/og-image.jpg', Astro.site);
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -34,12 +38,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    <link rel="manifest" href="/assets/site.webmanifest" />
     <meta name="theme-color" content="#1F1F1E" />
+    <meta property="og:site_name" content="HighBuilds" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CO" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="HighBuilds" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <slot name="head" />
     <script is:inline>

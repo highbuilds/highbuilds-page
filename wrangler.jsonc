@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker that serves highbuilds.com (today published from the
+  // old repo, highbuilds/highbuilds-preview), or `wrangler deploy` silently
+  // publishes to a different Worker nobody visits. Its custom domains and the
+  // ChatBudget Durable Object carry over as they are.
+  "name": "highbuilds",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Chat API (worker/). Only /api/* runs this code; the rest of the site is
+  // served straight from Astro's dist/. Setup and costs: worker/README.md
+  "main": "worker/index.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    // Missing URLs get dist/404.html (src/pages/404.astro)
+    "not_found_handling": "404-page"
+  },
+  // Workers AI: 10,000 free neurons/day (reset 00:00 UTC). Above that the
+  // Paid plan bills, so CHAT_BUDGET stops the chat at CHAT_DAILY_NEURONS.
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "CHAT_BUDGET", "class_name": "ChatBudget" }]
+  },
+  // Already applied on the live Worker: keep the tag, never rename it.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatBudget"] }],
+  "observability": { "enabled": true },
+  "vars": {
+    // "workers-ai" = free tier only, even if an Anthropic key gets added.
+    // "auto" = Claude when ANTHROPIC_API_KEY exists (paid), else Workers AI.
+    "CHAT_PROVIDER": "workers-ai",
+    "CLAUDE_MODEL": "claude-opus-5",
+    "CLAUDE_EFFORT": "low",
+    // ~20 neurons per message (Llama 3.3 70B would be ~120)
+    "WORKERS_AI_MODEL": "@cf/qwen/qwen3-30b-a3b-fp8",
+    // Daily cap, below the 10,000 free neurons. The free allocation is per
+    // account: preview.highbuilds.com (old repo) keeps its own 800.
+    "CHAT_DAILY_NEURONS": "9000",
+    "ALLOWED_ORIGINS": "https://highbuilds.com,https://www.highbuilds.com"
+  },
+  // Messages per IP per minute: keeps spam from burning the free daily quota.
+  "ratelimits": [
+    { "name": "CHAT_LIMITER", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }
+  ]
+}

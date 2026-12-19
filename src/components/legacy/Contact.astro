@@ -80,9 +80,9 @@
         <noscript><p class="noscript">Activa JavaScript para enviar el formulario.</p></noscript>
         <div class="status" role="status" aria-live="polite" data-contact-status tabindex="-1">
           <div class="done" data-contact-done hidden>
-            <!-- TODO before publishing: this confirmation assumes the form has a backend. Connect one first. -->
-            <p class="status-title">Gracias, <span data-contact-name></span>. Recibimos tu mensaje.</p>
-            <p>Te escribimos pronto.</p>
+            <!-- Shown for a moment while WhatsApp or the mail client opens, before /send. -->
+            <p class="status-title">Gracias, <span data-contact-name></span>. Abrimos tu mensaje.</p>
+            <p>Envíalo desde WhatsApp o tu correo y te respondemos pronto.</p>
           </div>
         </div>
     </div>
@@ -97,6 +97,10 @@
 </div>
 
 <script>
+  import { contact as site } from '../../data/site';
+
+  const SALES_EMAIL = site.email;
+  const SALES_WHATSAPP = site.whatsapp.replace(/\D/g, '');
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const status = document.querySelector<HTMLElement>('[data-contact-status]');
   const done = document.querySelector<HTMLElement>('[data-contact-done]');
@@ -168,11 +172,30 @@
         form.reportValidity();
         return;
       }
-      // No network request: the form has no backend yet.
-      nameOut.textContent = field('name').value.trim();
+      // No backend, as on highbuilds.com: the message goes out by WhatsApp to
+      // the sales number, or by the visitor's mail client to ventas@ when they
+      // left an email, and this tab moves to /send (the conversion URL used by
+      // Google Ads).
+      const name = field('name').value.trim();
+      const reply = field('contact').value.trim();
+      const body = [
+        'Hola, HighBuilds.',
+        '',
+        `Soy ${name}, de ${field('company').value.trim()}.`,
+        `- Necesito: ${need.selectedOptions[0]?.textContent?.trim() ?? need.value}`,
+        `- Me pueden responder a: ${reply}`,
+        '',
+        'Gracias.',
+      ].join('\n');
+      const url = isEmail(reply)
+        ? `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(`Solicitud de ${name}`)}&body=${encodeURIComponent(body)}`
+        : `https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(body)}`;
+      window.open(url, '_blank', 'noopener');
+      nameOut.textContent = name;
       form.hidden = true;
       done.hidden = false;
       status.focus();
+      setTimeout(() => window.location.assign('/send'), 600);
     });
   }
 
