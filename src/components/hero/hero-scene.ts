@@ -405,19 +405,75 @@ function setupMotion(r: Refs) {
   for (let el = next; el; el = el.nextElementSibling as HTMLElement | null) {
     if (!/^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) followers.push(el);
   }
-  const lift = () => {
+  // Offset that puts the section's top at (1 - coverAt(t)) of the viewport at
+  // hold progress t: the page has scrolled t * HOLD_SCROLL of it, the CSS
+  // pull-up is HOLD.
+  const liftAt = (t: number, vh: number) => vh * (t * HOLD_SCROLL - coverAt(t) - HOLD_SCROLL + HOLD);
+  const holdRange = () => {
     const st = tl.scrollTrigger;
-    if (!st || !followers.length) return;
+    if (!st) return null;
     const vh = window.innerHeight;
-    const holdStart = st.start + vh * (PIN_LENGTH + SWIPE_LEAD);
-    const t = clamp((window.scrollY - holdStart) / (vh * HOLD_SCROLL), 0, 1);
-    // Offset that puts the section's top at (1 - coverAt(t)) of the viewport:
-    // the page has scrolled t * HOLD_SCROLL of it, the CSS pull-up is HOLD.
-    gsap.set(followers, { y: Math.round(vh * (t * HOLD_SCROLL - coverAt(t) - HOLD_SCROLL + HOLD)) });
+    return { vh, start: st.start + vh * (PIN_LENGTH + SWIPE_LEAD) };
+  };
+
+  // While the section is slow, the offset cancels most of the scroll. Set from
+  // a scroll listener it lands a frame after the browser has scrolled the page,
+  // so the section jitters up and down. Where the browser supports scroll-driven
+  // animations, the offset is a scroll-timeline animation instead, which the
+  // browser applies in the same frame as the scroll.
+  const ScrollTimelineCtor = (window as unknown as { ScrollTimeline?: new (o: object) => AnimationTimeline })
+    .ScrollTimeline;
+  let liftAnims: Animation[] = [];
+  const buildLift = () => {
+    const h = holdRange();
+    const scroller = document.scrollingElement || document.documentElement;
+    const max = scroller.scrollHeight - window.innerHeight;
+    if (!h || !ScrollTimelineCtor || max <= 0) return false;
+    const steps = 24;
+    const frames: Keyframe[] = [{ offset: 0, transform: `translate3d(0, ${liftAt(0, h.vh)}px, 0)` }];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const offset = clamp((h.start + t * HOLD_SCROLL * h.vh) / max, 0, 1);
+      frames.push({ offset, transform: `translate3d(0, ${liftAt(t, h.vh)}px, 0)` });
+    }
+    frames.push({ offset: 1, transform: 'translate3d(0, 0px, 0)' });
+    for (let i = 1; i < frames.length; i++) {
+      frames[i].offset = Math.max(frames[i].offset as number, frames[i - 1].offset as number);
+    }
+    liftAnims.forEach((a) => a.cancel());
+    const timeline = new ScrollTimelineCtor({ source: scroller, axis: 'block' });
+    liftAnims = followers.map((el) => el.animate(frames, { timeline, fill: 'both', easing: 'linear' }));
+    return true;
+  };
+  const scrollTimelines = !!ScrollTimelineCtor && followers.length > 0;
+  const lift = () => {
+    if (scrollTimelines) return;
+    const h = holdRange();
+    if (!h || !followers.length) return;
+    const t = clamp((window.scrollY - h.start) / (h.vh * HOLD_SCROLL), 0, 1);
+    gsap.set(followers, { y: Math.round(liftAt(t, h.vh)) });
+  };
+  const refreshLift = () => {
+    if (scrollTimelines) buildLift();
+    else lift();
   };
   window.addEventListener('scroll', lift, { passive: true });
-  ScrollTrigger.addEventListener('refresh', lift);
-  lift();
+  ScrollTrigger.addEventListener('refresh', refreshLift);
+  refreshLift();
+  // The keyframes are placed as fractions of the page's scroll length, so they
+  // are placed again whenever the page grows or shrinks.
+  let lastHeight = 0;
+  const heightWatch =
+    scrollTimelines && 'ResizeObserver' in window
+      ? new ResizeObserver(() => {
+          const height = document.documentElement.scrollHeight;
+          if (height !== lastHeight) {
+            lastHeight = height;
+            buildLift();
+          }
+        })
+      : null;
+  heightWatch?.observe(document.body);
 
   ScrollTrigger.addEventListener('refresh', relayout);
 
@@ -445,7 +501,9 @@ function setupMotion(r: Refs) {
     r.card.removeEventListener('focusin', onFocusIn);
     root.classList.remove('has-hero-hold');
     window.removeEventListener('scroll', lift);
-    ScrollTrigger.removeEventListener('refresh', lift);
+    ScrollTrigger.removeEventListener('refresh', refreshLift);
+    heightWatch?.disconnect();
+    liftAnims.forEach((a) => a.cancel());
     gsap.set(followers, { clearProps: 'transform' });
     root.style.removeProperty('--hero-hold');
     ctx.clearRect(0, 0, r.canvas.width, r.canvas.height);
