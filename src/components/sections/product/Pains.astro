@@ -229,7 +229,20 @@ const pains = [
   }
 
   /* No dimming on the section underneath: as this card leaves, its rounded
-     bottom corners show the next section's own beige, not a dark veil. */
+     bottom corners show the next section's own beige, not a dark veil. Once the
+     next section is back in place its top sits right at this card's bottom edge,
+     and the corners would show what lies behind both (the pinned hero, black):
+     a strip of its own background reaches up under the corners. */
+  :global(.cover-reveal)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: calc(var(--radius-xl) + 2px);
+    background: inherit;
+    pointer-events: none;
+  }
 
   @media (max-width: 720px) {
     .pains {
@@ -240,6 +253,9 @@ const pains = [
     }
     .pains-section {
       border-radius: var(--radius-l);
+    }
+    :global(.cover-reveal)::before {
+      height: calc(var(--radius-l) + 2px);
     }
   }
 </style>
