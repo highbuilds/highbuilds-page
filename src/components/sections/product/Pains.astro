@@ -92,8 +92,9 @@ const pains = [
 <style>
   .pains-section {
     position: relative;
-    /* above the pinned hero (in) and the next section (out) */
-    z-index: 3;
+    /* Above the pinned hero (in), the next section (out) and the nav (100):
+       it slides up over the nav and covers it until it has scrolled past. */
+    z-index: 110;
     padding-block: clamp(80px, 14vh, 160px);
     border-radius: var(--radius-xl);
     border-block: 1px solid var(--line-light);

@@ -35,6 +35,30 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CO" />
 
+    <slot name="head" />
+    <script is:inline>
+      // Reverse window zoom: a product page's window buttons bring the visitor
+      // back here, and the product window shrinks back into its home card.
+      // Runs before the first frame (pagereveal), also on back/forward restores.
+      addEventListener('pagereveal', function (e) {
+        var id = null;
+        try {
+          id = sessionStorage.getItem('hb-win-back');
+          sessionStorage.removeItem('hb-win-back');
+        } catch (err) {}
+        document.querySelectorAll('[data-win]').forEach(function (w) {
+          w.style.viewTransitionName = '';
+        });
+        if (!id || !e.viewTransition) return;
+        var win = document.querySelector('[data-win="' + id + '"]');
+        if (!win) return;
+        win.style.viewTransitionName = 'win-' + id;
+        e.viewTransition.finished.finally(function () {
+          win.style.viewTransitionName = '';
+        });
+      });
+    </script>
+
     <!-- Fontshare: one <link> per family (a combined URL only returns the first). -->
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />

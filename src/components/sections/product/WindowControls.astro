@@ -1,0 +1,81 @@
+---
+// The three macOS window buttons of a product window, on its own page. Any of
+// them closes the window: the page goes back to the home card it zoomed out of,
+// and the window shrinks back into place (the reverse View Transition, set up in
+// BaseLayout). Without a home page to go back to, it is a plain link there.
+interface Props {
+  product: 'highbos' | 'highpos';
+}
+
+const { product } = Astro.props;
+const buttons = [
+  { tone: 'close', label: 'Cerrar y volver al inicio' },
+  { tone: 'min', label: 'Minimizar y volver al inicio' },
+  { tone: 'zoom', label: 'Reducir y volver al inicio' },
+];
+---
+
+<span class="wc">
+  {
+    buttons.map((b) => (
+      <a class={`wc__btn wc__btn--${b.tone}`} href="/#productos" data-win-back={product} aria-label={b.label} />
+    ))
+  }
+</span>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-win-back]').forEach((a) => {
+    a.addEventListener('click', (event) => {
+      try {
+        sessionStorage.setItem('hb-win-back', a.dataset.winBack ?? '');
+      } catch {}
+      // Came from the home page: go back to it, so it returns where the card was.
+      let fromHome = false;
+      try {
+        const ref = document.referrer ? new URL(document.referrer) : null;
+        const home = new URL(a.href);
+        fromHome = !!ref && ref.origin === home.origin && ref.pathname === home.pathname;
+      } catch {}
+      if (fromHome && history.length > 1) {
+        event.preventDefault();
+        history.back();
+      }
+    });
+  });
+</script>
+
+<style>
+  .wc {
+    display: flex;
+    gap: 6px;
+  }
+  .wc__btn {
+    display: block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    transition: filter var(--duration-fast) ease;
+  }
+  /* A focused macOS window: the buttons show their colours. */
+  .wc__btn--close {
+    background: #ff5f57;
+  }
+  .wc__btn--min {
+    background: #febc2e;
+  }
+  .wc__btn--zoom {
+    background: #28c840;
+  }
+  .wc__btn:hover {
+    filter: brightness(0.85);
+  }
+  /* Small dots, comfortable targets. */
+  .wc__btn {
+    position: relative;
+  }
+  .wc__btn::after {
+    content: '';
+    position: absolute;
+    inset: -8px -3px;
+  }
+</style>

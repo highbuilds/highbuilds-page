@@ -16,7 +16,7 @@ const { product } = Astro.props;
 ---
 
 <div class:list={['pw', `pw--${product}`]} style={`view-transition-name: win-${product}`}>
-  {product === 'highbos' ? <HighbosMock /> : <HighposMock />}
+  {product === 'highbos' ? <HighbosMock controls /> : <HighposMock controls />}
 </div>
 
 <style>

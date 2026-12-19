@@ -130,10 +130,26 @@ export function initNavKnockout(nav: HTMLElement) {
     return hits;
   }
 
+  // A section can fix the tone it gives the pill with data-nav-tone="#rrggbb":
+  // the hero does (white), so over its dark frames the pill stays black with
+  // white lettering instead of flipping to light.
+  const forcedTone = (el: Element): RGB | null => {
+    const v = (el as HTMLElement).dataset?.navTone;
+    const m = v && v.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+    return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+  };
+  let solid = false;
+
   function sectionColor(x: number, y: number): RGB {
     const minW = window.innerWidth * 0.85;
     const surfaces = surfaceHits(x, y);
     for (const el of document.elementsFromPoint(x, y)) {
+      if (nav.contains(el)) continue;
+      const tone = forcedTone(el) ?? forcedTone(el.closest('[data-nav-tone]') ?? el);
+      if (tone) {
+        solid = true;
+        return tone;
+      }
       const surface = surfaces.find((s) => el !== s && el.contains(s));
       if (surface) {
         const c = rgbOf(getComputedStyle(surface).backgroundColor);
@@ -169,10 +185,16 @@ export function initNavKnockout(nav: HTMLElement) {
     if (!box.width || !box.height) return;
     const x = box.left + box.width / 2;
     const rows: { y: number; c: RGB }[] = [];
+    let solidRows = 0;
     for (let i = 0; i < TONE_ROWS; i++) {
       const y = ((i + 0.5) * box.height) / TONE_ROWS;
+      solid = false;
       rows.push({ y, c: sectionColor(x, box.top + y) });
+      if (solid) solidRows++;
     }
+    // Over a section with a fixed tone the letters show that tone flat, with no
+    // content bleeding through (the hero's frames would make them flicker).
+    nav.toggleAttribute('data-nav-solid', solidRows > TONE_ROWS / 2);
     const page = bands(rows, box.height, css);
     const pill = bands(rows, box.height, (c) => (isLight(c) ? DARK : LIGHT));
     const key = page + '|' + pill;

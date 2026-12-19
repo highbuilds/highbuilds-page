@@ -1,5 +1,13 @@
 ---
 // Decorative HTML/CSS mockup of the HighPOS tablet screen. Generic sample data only.
+import WindowControls from './WindowControls.astro';
+
+interface Props {
+  /** On the product page the window buttons work (they close it back to the home card). */
+  controls?: boolean;
+}
+const { controls = false } = Astro.props;
+const label = 'Maqueta de HighPOS: pantalla de venta con productos y cuenta';
 const items = [
   { name: 'Café americano', qty: 2 },
   { name: 'Jugo de naranja', qty: 1 },
@@ -8,8 +16,9 @@ const items = [
 const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 'Jugos'];
 ---
 
-<div class="tablet" role="img" aria-label="Maqueta de HighPOS: pantalla de venta con productos y cuenta">
-  <div class="screen" aria-hidden="true">
+<div class="tablet" role={controls ? undefined : 'img'} aria-label={controls ? undefined : label}>
+  {controls && <div class="bezel"><WindowControls product="highpos" /></div>}
+  <div class="screen" role={controls ? 'img' : undefined} aria-label={controls ? label : undefined}>
     <ul class="tiles">
       {tiles.map((t) => <li>{t}</li>)}
     </ul>
@@ -36,6 +45,10 @@ const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 
     background: var(--ink);
     border-radius: var(--radius-l);
     box-shadow: var(--shadow-m);
+  }
+  .bezel {
+    display: flex;
+    padding: 2px 4px 10px;
   }
   .screen {
     display: grid;

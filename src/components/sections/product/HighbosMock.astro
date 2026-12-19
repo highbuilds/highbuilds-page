@@ -1,5 +1,6 @@
 ---
 // Decorative HTML/CSS mockup of the HighBOS work-order board. Generic sample data only.
+import WindowControls from './WindowControls.astro';
 const rows = [
   { id: 'OT-1042', who: 'Cliente de ejemplo', job: 'Mantenimiento general', state: 'En curso', tone: 'violet' },
   { id: 'OT-1041', who: 'Empresa de muestra', job: 'Instalación de equipo', state: 'Por aprobar', tone: 'cream' },
@@ -7,11 +8,24 @@ const rows = [
   { id: 'OT-1039', who: 'Cliente de ejemplo', job: 'Cambio de repuestos', state: 'En curso', tone: 'violet' },
 ];
 const nav = ['Clientes', 'Cotizaciones', 'Órdenes', 'Inventario', 'Facturas', 'Finanzas'];
+
+interface Props {
+  /** On the product page the window buttons work (they close it back to the home card). */
+  controls?: boolean;
+}
+const { controls = false } = Astro.props;
+const label = 'Maqueta de HighBOS: tablero de órdenes de trabajo con estados';
 ---
 
-<div class="mock" role="img" aria-label="Maqueta de HighBOS: tablero de órdenes de trabajo con estados">
-  <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="body" aria-hidden="true">
+<div class="mock" role={controls ? undefined : 'img'} aria-label={controls ? undefined : label}>
+  {
+    controls ? (
+      <div class="bar"><WindowControls product="highbos" /></div>
+    ) : (
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    )
+  }
+  <div class="body" role={controls ? 'img' : undefined} aria-label={controls ? label : undefined}>
     <ul class="side">
       {nav.map((n) => <li class:list={{ on: n === 'Órdenes' }}>{n}</li>)}
     </ul>

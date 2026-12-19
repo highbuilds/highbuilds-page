@@ -11,6 +11,8 @@ import Closing from '../components/sections/studio/Closing.astro';
 ---
 
 <BaseLayout title="HighBuilds · Software, IA y automatización" navStart="tab">
+  <!-- Back from a product window: hold the first frame until its card is parsed. -->
+  <link slot="head" rel="expect" href="#productos-end" blocking="render" />
   <Hero />
   <Pains />
   <Products />

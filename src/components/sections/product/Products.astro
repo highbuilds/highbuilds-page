@@ -42,6 +42,7 @@ const posFrom = formatPrice(highpos.price);
         <Button href="/highpos" variant="secondary" tone="light" data-win-open="highpos">Conocer HighPOS</Button>
       </article>
     </div>
+    <span id="productos-end"></span>
   </Container>
 </section>
 
@@ -57,10 +58,7 @@ const posFrom = formatPrice(highpos.price);
       if (win) win.style.viewTransitionName = `win-${id}`;
     });
   });
-  // Back/forward restores the page from the cache with the name still set.
-  window.addEventListener('pageshow', () => {
-    document.querySelectorAll<HTMLElement>('[data-win]').forEach((w) => (w.style.viewTransitionName = ''));
-  });
+  // Coming back (window buttons, back/forward): BaseLayout names and clears it.
 </script>
 
 <style>
