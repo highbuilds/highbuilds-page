@@ -35,12 +35,24 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const PIN_LENGTH = 2.4;
 /** Extra pinned viewports after the transition: the next section slides up over the finished card. */
 const HOLD = 1;
+/**
+ * Second sequence, on the finished card: Kaleina swipes up on the phone and
+ * drops it (public/images/hero/swipe, re-framed to the first sequence's frame
+ * by scripts/hero-swipe-frames.py). It runs from frame 0 to SWIPE_AT over SWIPE_LEAD
+ * viewports, then the rest plays during the hold, while the next section
+ * rises: SWIPE_AT is the frame right after her finger touches the screen and
+ * starts sliding up.
+ */
+const SWIPE_COUNT = 130;
+const SWIPE_AT = 50;
+const SWIPE_LEAD = 1;
 /** Timeline progress at which the sequence reaches its last frame. */
 const FRAMES_END = 0.86;
 /** Timeline progress at which the panel has become the card. */
 const MORPH_END = 0.72;
 
 const framePath = (i: number) => `/images/hero/frames/kaleina-${String(i).padStart(3, '0')}.webp`;
+const swipePath = (i: number) => `/images/hero/swipe/swipe-${String(i).padStart(3, '0')}.webp`;
 
 interface Refs {
   hero: HTMLElement;
@@ -146,33 +158,40 @@ function clearInline(r: Refs) {
  * 4th...), so a fast scroll always has a nearby frame to show. Frame 0 is the
  * hero's own <img>, already loading with high priority.
  */
-function frameLoader(first: HTMLImageElement, onLoad: (i: number) => void) {
-  const images: (HTMLImageElement | null)[] = Array.from({ length: FRAME.count }, () => null);
+function frameLoader(
+  count: number,
+  path: (i: number) => string,
+  first: HTMLImageElement | null,
+  onLoad: (i: number) => void,
+) {
+  const images: (HTMLImageElement | null)[] = Array.from({ length: count }, () => null);
   const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
   let started = false;
 
-  if (ready(first)) images[0] = first;
-  else first.addEventListener('load', () => ((images[0] = first), onLoad(0)), { once: true });
+  if (first) {
+    if (ready(first)) images[0] = first;
+    else first.addEventListener('load', () => ((images[0] = first), onLoad(0)), { once: true });
+  }
 
   const start = () => {
     if (started) return;
     started = true;
     const order: number[] = [];
     for (const stride of [8, 4, 2, 1]) {
-      for (let i = 0; i < FRAME.count; i += stride) if (i > 0 && !order.includes(i)) order.push(i);
+      for (let i = first ? 1 : 0; i < count; i += stride) if (!order.includes(i)) order.push(i);
     }
-    if (!order.includes(FRAME.count - 1)) order.splice(1, 0, FRAME.count - 1);
+    if (!order.includes(count - 1)) order.splice(1, 0, count - 1);
     for (const i of order) {
       const img = new Image();
       img.decoding = 'async';
       img.addEventListener('load', () => ((images[i] = img), onLoad(i)), { once: true });
-      img.src = framePath(i);
+      img.src = path(i);
     }
   };
 
   /** Loaded frame closest to `i`, or null if none is in yet. */
   const nearest = (i: number) => {
-    for (let d = 0; d < FRAME.count; d++) {
+    for (let d = 0; d < count; d++) {
       const a = images[i - d];
       if (a) return { img: a, index: i - d };
       const b = images[i + d];
@@ -192,7 +211,8 @@ function setupMotion(r: Refs) {
   if (!ctx) return () => clearInline(r);
 
   const measure = measurer(r);
-  const state = { p: 0 };
+  // p: the hero -> card transition; q: frame of the swipe sequence (0 = not started).
+  const state = { p: 0, q: 0 };
   let layout: Layout | null = null;
   let panel: Shape | null = null;
   let intro: Box | null = null;
@@ -201,17 +221,28 @@ function setupMotion(r: Refs) {
   // What is on the canvas, to skip redundant draws.
   let drawn = { index: -1, key: '' };
   let lastP = NaN;
+  let lastQ = NaN;
+  // Index space for `drawn`: 0..FRAME.count-1 is the first sequence, then the swipe.
+  const swipeBase = FRAME.count;
+  const wanted = () => (state.q > 0 ? swipeBase + Math.round(state.q) : frameIndex(state.p));
 
-  const loader = frameLoader(r.introFrame, (i) => {
-    // A frame closer to the one wanted than the one on screen: draw it.
-    const want = frameIndex(state.p);
+  // A frame closer to the one wanted than the one on screen: draw it.
+  const onFrame = (i: number) => {
+    const want = wanted();
     if (Math.abs(i - want) < Math.abs(drawn.index - want)) render(true);
-  });
+  };
+  const loader = frameLoader(FRAME.count, framePath, r.introFrame, onFrame);
+  const swipeLoader = frameLoader(SWIPE_COUNT, swipePath, null, (i) => onFrame(swipeBase + i));
 
   const frameIndex = (p: number) => Math.round(clamp(p / FRAMES_END, 0, 1) * (FRAME.count - 1));
 
   const draw = (box: Box, index: number) => {
-    const found = loader.nearest(index);
+    let found = null;
+    if (index >= swipeBase) {
+      const s = swipeLoader.nearest(index - swipeBase);
+      // Until the swipe frames are in, the card keeps the first sequence's last frame.
+      found = s ? { img: s.img, index: swipeBase + s.index } : loader.nearest(FRAME.count - 1);
+    } else found = loader.nearest(index);
     if (!found) return;
     const key = `${box.x}|${box.y}|${box.w}`;
     if (found.index === drawn.index && key === drawn.key) return;
@@ -256,8 +287,9 @@ function setupMotion(r: Refs) {
   /** Writes everything derived from `state.p`; `force` after a relayout. */
   const render = (force = false) => {
     if (!layout || !panel || !intro) return;
-    if (!force && state.p === lastP) return;
+    if (!force && state.p === lastP && state.q === lastQ) return;
     lastP = state.p;
+    lastQ = state.q;
     if (force) drawn = { index: -1, key: '' };
 
     const p = state.p;
@@ -280,7 +312,7 @@ function setupMotion(r: Refs) {
       const top = lerp(shape.y0, Math.min(shape.y0, box.y) - 2, smoothstep(TOP_CUT_LAST, EARS_FREE, f));
       r.frames.style.clipPath = sequenceClip(shape.x1, top, shape.y1, shape.r);
     }
-    draw(box, index);
+    draw(box, state.q > 0 ? swipeBase + Math.round(state.q) : index);
   };
 
   const relayout = () => {
@@ -317,7 +349,7 @@ function setupMotion(r: Refs) {
     scrollTrigger: {
       trigger: r.hero,
       start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + HOLD))}`,
+      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + SWIPE_LEAD + HOLD))}`,
       pin: true,
       scrub: 0.6,
       anticipatePin: 1,
@@ -341,13 +373,19 @@ function setupMotion(r: Refs) {
       0.68,
     )
     .fromTo(r.clients, { opacity: 0, y: 20 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.12 }, 0.76)
-    // The hold: nothing moves, the next section covers the card.
-    .to({}, { duration: HOLD / PIN_LENGTH }, 1);
+    // On the finished card Kaleina swipes up on the phone...
+    .to(state, { q: SWIPE_AT, duration: SWIPE_LEAD / PIN_LENGTH, onUpdate: render }, 1)
+    // ...and the hold starts right after her finger starts sliding: the next
+    // section rises over the card while she lets the phone go.
+    .to(state, { q: SWIPE_COUNT - 1, duration: HOLD / PIN_LENGTH, onUpdate: render }, 1 + SWIPE_LEAD / PIN_LENGTH);
 
   ScrollTrigger.addEventListener('refresh', relayout);
 
   // Rest of the sequence once the page is in, so it never competes with the first paint.
-  const startLoading = () => loader.start();
+  const startLoading = () => {
+    loader.start();
+    swipeLoader.start();
+  };
   if (document.readyState === 'complete') startLoading();
   else window.addEventListener('load', startLoading, { once: true });
 
