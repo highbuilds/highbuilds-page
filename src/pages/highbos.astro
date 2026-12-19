@@ -9,6 +9,7 @@ import Compare from '../components/sections/product/Compare.astro';
 import Plans from '../components/sections/product/Plans.astro';
 import Faq from '../components/sections/studio/Faq.astro';
 import { highbosOverageNote } from '../data/pricing';
+import { highbosCards, highbosGroups } from '../data/plan-tables';
 import { formatPrice, highbosFromPrice } from '../lib/format';
 
 const faqs = [
@@ -31,7 +32,7 @@ const faqs = [
   },
   {
     q: '¿HighPOS viene incluido?',
-    a: 'Sí. HighPOS es la parte de HighBOS para vender en el local: lo que cobras queda en el mismo sistema.',
+    a: 'En los planes Empresa y Personalizado, sí. En los demás lo sumas por caja. HighPOS es la parte de HighBOS para vender en el local: lo que cobras queda en el mismo sistema.',
   },
   { q: '¿De quién son mis datos?', a: 'Tuyos. Puedes descargarlos cuando quieras.' },
 ];
@@ -39,17 +40,25 @@ const faqs = [
 
 <BaseLayout
   title="HighBOS · HighBuilds"
-  description="HighBOS: clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Incluye HighPOS."
+  description="HighBOS: clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Con el punto de venta HighPOS."
 >
   <ProductHero
     product="highbos"
     title="HighBOS"
-    summary="Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto de venta HighPOS ya viene adentro."
+    summary="Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto de venta HighPOS viene adentro desde el plan Empresa."
     price={formatPrice(highbosFromPrice())}
     secondary={{ label: 'Ver planes', href: '#planes' }}
   />
   <Connected />
   <Compare />
-  <Plans />
+  <Plans
+    id="planes"
+    title="Elige el tamaño que necesitas hoy"
+    lede="Pagas por mes y cambias de plan cuando tu negocio crezca."
+    plans={highbosCards}
+    groups={highbosGroups}
+    caption="Comparación de los planes de HighBOS"
+    notes={[highbosOverageNote, 'Puedes probarlo gratis durante 14 días.']}
+  />
   <Faq items={faqs} title="Lo que suelen preguntarnos de HighBOS" />
 </BaseLayout>

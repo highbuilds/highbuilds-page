@@ -58,7 +58,7 @@ const markText = (m: Mark) =>
     <SectionHeading
       id="comparativa-title"
       title="Un sistema en vez de cinco"
-      lede="Lo que normalmente se reparte entre un ERP, un CRM y un POS, en HighBOS va junto. HighPOS viene incluido."
+      lede="Lo que normalmente se reparte entre un ERP, un CRM y un POS, en HighBOS va junto. HighPOS viene incluido desde el plan Empresa."
     />
 
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="comparativa-title">
@@ -73,7 +73,7 @@ const markText = (m: Mark) =>
               columns.map((c, i) => (
                 <th scope="col" class:list={['col', { 'col--bos': i === 0, 'col--ours': i < 2 }]}>
                   {c}
-                  {i === 0 && <span class="col__tag">Incluye HighPOS</span>}
+                  {i === 0 && <span class="col__tag">Con HighPOS</span>}
                 </th>
               ))
             }

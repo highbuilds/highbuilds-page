@@ -1,5 +1,7 @@
 // Single source of truth for every price on the site.
 // Prices are provisional, in Colombian pesos. Render them only through src/lib/format.ts.
+// Plans, limits and the module split follow the product (repo highbuilds/highbos,
+// src/core/tenancy/plans.ts and plan-info.ts); keep them in step with it.
 
 export type Price =
   | { kind: 'monthly'; amount: number }
@@ -15,7 +17,11 @@ export type HighbosModuleId =
   | 'work-orders'
   | 'inventory'
   | 'e-invoicing'
-  | 'finance';
+  | 'finance'
+  | 'team'
+  | 'pos'
+  | 'integrations'
+  | 'assistant';
 
 export interface HighbosModule {
   id: HighbosModuleId;
@@ -31,8 +37,14 @@ export interface HighbosPlan {
   users: number | null;
   /** null = tailored */
   invoicesPerMonth: number | null;
+  /** Sites (sedes). null = tailored */
+  locations: number | null;
+  /** Companies that can share the account. null = tailored */
+  companies: number | null;
   modules: HighbosModuleId[];
   recommended: boolean;
+  audience: string;
+  support: string;
 }
 
 export const highbosModules: HighbosModule[] = [
@@ -66,9 +78,33 @@ export const highbosModules: HighbosModule[] = [
     name: 'Finanzas',
     summary: 'Cartera, gastos y caja, con los datos listos para tu contador.',
   },
+  {
+    id: 'team',
+    name: 'Equipo y asistencia',
+    summary: 'Ficha de cada empleado, registro de entrada y salida, y novedades.',
+  },
+  {
+    id: 'pos',
+    name: 'Punto de venta (HighPOS)',
+    summary: 'Venta en mostrador o a la mesa, con caja, turnos y pantalla de cocina.',
+  },
+  {
+    id: 'integrations',
+    name: 'Integraciones',
+    summary: 'WhatsApp, respaldo en Google Drive y exportación para tu contador.',
+  },
+  {
+    id: 'assistant',
+    name: 'Asistente',
+    summary: 'Ayuda para redactar cotizaciones y mensajes, y un resumen de tu día.',
+  },
 ];
 
 const ALL_MODULES: HighbosModuleId[] = highbosModules.map((m) => m.id);
+const BASICO: HighbosModuleId[] = ['quotes', 'e-invoicing'];
+const ESENCIAL: HighbosModuleId[] = [...BASICO, 'crm', 'work-orders'];
+const STARTUP: HighbosModuleId[] = [...ESENCIAL, 'inventory', 'finance', 'team'];
+const EMPRESA: HighbosModuleId[] = [...STARTUP, 'pos', 'integrations', 'assistant'];
 
 export const highbosPlans: HighbosPlan[] = [
   {
@@ -77,8 +113,12 @@ export const highbosPlans: HighbosPlan[] = [
     price: { kind: 'monthly', amount: 89_900 },
     users: 1,
     invoicesPerMonth: 100,
-    modules: ['crm', 'quotes', 'e-invoicing'],
+    locations: 1,
+    companies: 1,
+    modules: BASICO,
     recommended: false,
+    audience: 'Para independientes y negocios que solo necesitan cotizar y facturar.',
+    support: 'Correo',
   },
   {
     id: 'esencial',
@@ -86,8 +126,12 @@ export const highbosPlans: HighbosPlan[] = [
     price: { kind: 'monthly', amount: 189_900 },
     users: 3,
     invoicesPerMonth: 300,
-    modules: ['crm', 'quotes', 'work-orders', 'inventory', 'e-invoicing'],
+    locations: 1,
+    companies: 1,
+    modules: ESENCIAL,
     recommended: false,
+    audience: 'Para negocios que empiezan a ordenar su operación.',
+    support: 'Chat y correo',
   },
   {
     id: 'startup',
@@ -95,8 +139,12 @@ export const highbosPlans: HighbosPlan[] = [
     price: { kind: 'monthly', amount: 349_900 },
     users: 8,
     invoicesPerMonth: 1_000,
-    modules: ALL_MODULES,
+    locations: 2,
+    companies: 1,
+    modules: STARTUP,
     recommended: true,
+    audience: 'Para equipos que necesitan toda la operación conectada.',
+    support: 'Chat, correo y WhatsApp',
   },
   {
     id: 'empresa',
@@ -104,8 +152,12 @@ export const highbosPlans: HighbosPlan[] = [
     price: { kind: 'monthly', amount: 649_900 },
     users: 20,
     invoicesPerMonth: 2_000,
-    modules: ALL_MODULES,
+    locations: 5,
+    companies: 3,
+    modules: EMPRESA,
     recommended: false,
+    audience: 'Para empresas con más gente, sedes e integraciones. Incluye HighPOS.',
+    support: 'Prioritario',
   },
   {
     id: 'personalizado',
@@ -113,17 +165,68 @@ export const highbosPlans: HighbosPlan[] = [
     price: { kind: 'custom' },
     users: null,
     invoicesPerMonth: null,
+    locations: null,
+    companies: null,
     modules: ALL_MODULES,
     recommended: false,
+    audience: 'Para empresas con necesidades propias.',
+    support: 'Gerente de cuenta',
   },
 ];
 
 export const highbosOverageNote =
   'Si llegas al tope de facturas o usuarios, no te bloqueamos: sigues trabajando y te avisamos para ajustar el plan.';
 
+/** HighBOS plans that already bring HighPOS (the `pos` module). */
+export const highbosPlansWithPos = highbosPlans.filter((p) => p.modules.includes('pos'));
+
+export interface HighposPlan {
+  id: 'mostrador' | 'restaurante' | 'sedes';
+  name: string;
+  price: Price;
+  /** null = tailored */
+  locations: number | null;
+  recommended: boolean;
+  audience: string;
+  support: string;
+}
+
+// HighPOS on its own, per register (caja). Inside HighBOS it comes with the
+// Empresa and Personalizado plans; the other plans add it per register.
+export const highposPlans: HighposPlan[] = [
+  {
+    id: 'mostrador',
+    name: 'Mostrador',
+    price: { kind: 'per-unit-monthly', amount: 119_900, unit: 'caja' },
+    locations: 1,
+    recommended: false,
+    audience: 'Para cafeterías, panaderías y comidas rápidas que venden en mostrador.',
+    support: 'Chat y correo',
+  },
+  {
+    id: 'restaurante',
+    name: 'Restaurante',
+    price: { kind: 'per-unit-monthly', amount: 169_900, unit: 'caja' },
+    locations: 1,
+    recommended: true,
+    audience: 'Para restaurantes y bares con mesas, meseros y cocina por estaciones.',
+    support: 'Chat, correo y WhatsApp',
+  },
+  {
+    id: 'sedes',
+    name: 'Varias sedes',
+    price: { kind: 'custom' },
+    locations: null,
+    recommended: false,
+    audience: 'Para cadenas y negocios con más de un local.',
+    support: 'Prioritario, con puesta en marcha',
+  },
+];
+
+/** The cheapest HighPOS plan, for "desde" labels. */
 export const highpos: { name: 'HighPOS'; price: Price } = {
   name: 'HighPOS',
-  price: { kind: 'per-unit-monthly', amount: 119_900, unit: 'caja' },
+  price: highposPlans[0].price,
 };
 
 export interface AdvisoryOption {

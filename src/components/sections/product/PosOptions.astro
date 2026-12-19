@@ -3,8 +3,10 @@
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
 import Button from '../../ui/Button.astro';
-import { highpos } from '../../../data/pricing';
-import { formatPrice, highbosFromPrice } from '../../../lib/format';
+import { highpos, highbosPlansWithPos } from '../../../data/pricing';
+import { formatPrice } from '../../../lib/format';
+
+const firstWithPos = highbosPlansWithPos[0];
 ---
 
 <section id="opciones" class="section section--paper" aria-labelledby="opciones-title">
@@ -16,15 +18,16 @@ import { formatPrice, highbosFromPrice } from '../../../lib/format';
     <div class="grid">
       <article class="card">
         <h3>HighPOS</h3>
-        <p class="price">{formatPrice(highpos.price)}</p>
-        <p>Si solo necesitas el punto de venta. Pagas por cada caja.</p>
+        <p class="price">Desde {formatPrice(highpos.price)}</p>
+        <p>Si solo necesitas el punto de venta. Pagas por cada caja, en el plan Mostrador o Restaurante.</p>
       </article>
       <article class="card card--main">
-        <h3>HighBOS <span class="tag">Incluye HighPOS</span></h3>
-        <p class="price">Desde {formatPrice(highbosFromPrice())}</p>
+        <h3>HighBOS <span class="tag">Incluye HighPOS desde {firstWithPos.name}</span></h3>
+        <p class="price">Plan {firstWithPos.name}: {formatPrice(firstWithPos.price)}</p>
         <p>
-          La caja viene adentro, con la misma cuenta y los mismos datos que clientes, inventario,
-          facturación y finanzas. Lo que cobras en el local queda en el mismo sistema.
+          Desde el plan {firstWithPos.name} la caja viene adentro, con la misma cuenta y los mismos
+          datos que clientes, inventario, facturación y finanzas. En los demás planes la sumas por
+          caja. Lo que cobras en el local queda en el mismo sistema.
         </p>
         <Button href="/highbos#planes" variant="secondary">Ver planes de HighBOS</Button>
       </article>

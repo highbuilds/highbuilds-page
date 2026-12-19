@@ -10,7 +10,7 @@ export interface Business {
   /** Extra words people may search with. */
   keywords: string[];
   modules: HighbosModuleId[];
-  /** Sells at a counter: HighPOS (included in HighBOS) is part of the proposal. */
+  /** Sells at a counter: HighPOS (in HighBOS Empresa, or per register) is part of the proposal. */
   pos?: boolean;
 }
 
