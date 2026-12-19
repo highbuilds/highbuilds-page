@@ -218,7 +218,12 @@ export function panelShape(pw: number, ph: number, r: number): Shape {
   return { x0: 0, y0: 0, x1: pw, y1: ph, r, stepX: pw / 2, depth: 0, stepR: 0 };
 }
 
-/** Interpolates panel -> card. The step grows in the second half so the panel reads as one shrinking object. */
+/**
+ * Interpolates panel -> card. The step grows in the second half so the panel
+ * reads as one shrinking object. Its corners take the card's radius from the
+ * first pixel of the step (shapePath caps it at half the depth), so the bottom
+ * edge stays rounded while it rises instead of turning square halfway.
+ */
 export function morphShape(from: Shape, to: Shape, m: number): Shape {
   const d = smoothstep(0.35, 1, m);
   return {
@@ -229,7 +234,7 @@ export function morphShape(from: Shape, to: Shape, m: number): Shape {
     r: lerp(from.r, to.r, m),
     stepX: lerp(from.stepX, to.stepX, m),
     depth: lerp(from.depth, to.depth, d),
-    stepR: lerp(from.stepR, to.stepR, d),
+    stepR: d > 0 ? to.stepR : from.stepR,
   };
 }
 
