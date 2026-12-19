@@ -541,6 +541,8 @@ const isCurrent = (href: string) => current === href;
          less, all that is left of the panel up there is two small bumps.
          Capped to just the logo and the menu button with a small gap. */
       --tab-w: min(calc(100% - 2 * (var(--frame) + 60px)), 212px);
+      /* and a shallower bar, so the tab hangs less into the panel */
+      --bar-h: 48px;
       --pill-w: calc(100% - 2 * (var(--frame) + 28px));
     }
     .nav__bar {
