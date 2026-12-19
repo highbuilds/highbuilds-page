@@ -259,11 +259,6 @@ const appLabel = {
                 <div>
                   <h3 id={`${s.id}-title`}>{s.title}</h3>
                   <p class="svc-desc visually-hidden">{s.desc}</p>
-                  {s.id === 'svc-advisory' && (
-                    <a class="svc-more" href="/asesoria">
-                      Conocer la asesoría <span aria-hidden="true">→</span>
-                    </a>
-                  )}
                 </div>
               </div>
             </article>
@@ -338,7 +333,8 @@ const appLabel = {
         strip.scrollTo({ left: tabs[i].offsetLeft - 8, behavior: reduce.matches ? 'auto' : 'smooth' });
       }
       const card = i >= 0 ? cards[i + 1] : null;
-      const text = card?.dataset.desc ?? '';
+      // Every line ends by pointing at the send arrow beside it (WhatsApp).
+      const text = card?.dataset.desc ? `${card.dataset.desc} Dale enviar para ver más.` : '';
       sr.textContent = text;
       if (card) go.href = `${WA}?text=${encodeURIComponent(`Hola, me interesa: ${card.dataset.title}`)}`;
       typeLine(text);
