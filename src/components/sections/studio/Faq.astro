@@ -185,7 +185,8 @@ const faqs = items;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-xl);
-    align-items: center;
+    /* top-aligned: opening a question grows the list, not the phone's position */
+    align-items: start;
   }
   .phone {
     position: relative;
