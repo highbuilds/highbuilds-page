@@ -23,11 +23,21 @@ const names = clients.map((c) => c.name).join(', ');
               <li class="client">
                 {client.logo ? (
                   <>
-                    <span
-                      class="client__logo"
-                      style={`--logo: url('${client.logo.src}'); --ratio: ${client.logo.ratio}`}
-                    />
-                    <span class="client__caption">{client.name}</span>
+                    {client.logo.color ? (
+                      <img
+                        class="client__logo client__logo--color"
+                        src={client.logo.src}
+                        alt=""
+                        style={`--ratio: ${client.logo.ratio}`}
+                        decoding="async"
+                      />
+                    ) : (
+                      <span
+                        class="client__logo"
+                        style={`--logo: url('${client.logo.src}'); --ratio: ${client.logo.ratio}`}
+                      />
+                    )}
+                    {client.logo.caption && <span class="client__caption">{client.name}</span>}
                   </>
                 ) : (
                   <span class="client__name">{client.name}</span>
@@ -117,6 +127,13 @@ const names = clients.map((c) => c.name).join(', ');
     background: var(--clients-color, var(--ink));
     mask: var(--logo) center / contain no-repeat;
     -webkit-mask: var(--logo) center / contain no-repeat;
+  }
+
+  .client__logo--color {
+    background: none;
+    mask: none;
+    -webkit-mask: none;
+    object-fit: contain;
   }
 
   .client__caption {
