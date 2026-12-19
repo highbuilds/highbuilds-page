@@ -1,0 +1,210 @@
+---
+// /chat: the conversation with Kaleina, full page. Same conversation as the
+// phone in Preguntas frecuentes (src/lib/kaleina.ts keeps it in sessionStorage).
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Chat con Kaleina · HighBuilds"
+  description="Pregúntale a Kaleina, la asistente de HighBuilds, por nuestros productos y servicios."
+  contact={false}
+>
+  <section class="chat-page" aria-labelledby="chat-title">
+    <div class="chat">
+      <header class="chat-head">
+        <img src="/images/kaleina-face.webp" alt="" width="44" height="44" />
+        <div>
+          <h1 id="chat-title">Kaleina</h1>
+          <p>Asistente IA de HighBuilds</p>
+        </div>
+      </header>
+      <div class="log" data-log aria-live="polite"></div>
+      <form class="ask" data-ask>
+        <textarea name="q" rows="1" maxlength="1000" placeholder="Escríbele a Kaleina…" aria-label="Mensaje para Kaleina"></textarea>
+        <button type="submit">Enviar</button>
+      </form>
+      <p class="note">Kaleina es una IA y puede equivocarse. Lo importante, confírmalo con el equipo.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { loadItems, send, itemHtml, type ChatItem } from '../lib/kaleina';
+
+  const GREETING =
+    'Hola, soy Kaleina, la asistente de HighBuilds. Cuéntame qué quieres construir o resolver y te oriento; si hace falta, te paso con el equipo.';
+  const log = document.querySelector<HTMLElement>('[data-log]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-ask]')!;
+  const input = form.elements.namedItem('q') as HTMLTextAreaElement;
+
+  const render = (items: ChatItem[], busy = false) => {
+    log.innerHTML =
+      `<div class="k-msg k-msg--bot">${GREETING}</div>` +
+      items.map(itemHtml).join('') +
+      (busy && items[items.length - 1]?.role === 'user' ? '<div class="k-msg k-msg--bot k-typing"><i></i><i></i><i></i></div>' : '');
+    log.scrollTop = log.scrollHeight;
+  };
+  render(loadItems());
+
+  let busy = false;
+  const submit = async () => {
+    if (busy || !input.value.trim()) return;
+    busy = true;
+    const text = input.value;
+    input.value = '';
+    await send(text, (items, b) => render(items, b));
+    busy = false;
+    input.focus();
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submit();
+  });
+  // Enter sends, Shift+Enter breaks the line
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      submit();
+    }
+  });
+  input.focus({ preventScroll: true });
+</script>
+
+<style>
+  .chat-page {
+    min-height: 100vh;
+    padding: calc(var(--nav-height) + var(--space-l)) var(--space-s) var(--space-l);
+    background: #fff;
+    display: grid;
+    place-items: start center;
+  }
+  .chat {
+    width: min(100%, 44rem);
+    height: calc(100vh - var(--nav-height) - 2 * var(--space-l));
+    min-height: 28rem;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgb(31 31 30 / 0.1);
+    border-radius: var(--radius-l);
+    background: #f6f4ef;
+    overflow: hidden;
+  }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    background: #fff;
+    border-bottom: 1px solid rgb(31 31 30 / 0.08);
+  }
+  .chat-head img {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .chat-head h1 {
+    font-size: var(--step-1);
+    line-height: 1.1;
+  }
+  .chat-head p {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .log {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+  }
+  .log :global(.k-msg) {
+    max-width: 80%;
+    padding: 0.6em 0.9em;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+  }
+  .log :global(.k-msg--bot) {
+    align-self: flex-start;
+    background: #fff;
+    border-bottom-left-radius: 6px;
+  }
+  .log :global(.k-msg--user) {
+    align-self: flex-end;
+    background: var(--violet-strong);
+    color: #fff;
+    border-bottom-right-radius: 6px;
+  }
+  .log :global(.k-msg--error) {
+    color: var(--ink-muted);
+  }
+  .log :global(.k-card) {
+    align-self: flex-start;
+    padding: 0.55em 0.9em;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgb(31 31 30 / 0.12);
+    font-weight: 700;
+    color: var(--violet-strong);
+    text-decoration: none;
+  }
+  .log :global(.k-typing) {
+    display: flex;
+    gap: 4px;
+  }
+  .log :global(.k-typing i) {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    animation: k-dot 1s infinite ease-in-out;
+  }
+  .log :global(.k-typing i:nth-child(2)) {
+    animation-delay: 0.15s;
+  }
+  .log :global(.k-typing i:nth-child(3)) {
+    animation-delay: 0.3s;
+  }
+  @keyframes k-dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+  .ask {
+    display: flex;
+    gap: var(--space-xs);
+    padding: var(--space-s) var(--space-m);
+    background: #fff;
+    border-top: 1px solid rgb(31 31 30 / 0.08);
+  }
+  .ask textarea {
+    flex: 1;
+    resize: none;
+    padding: 0.7em 1em;
+    border: 1px solid rgb(31 31 30 / 0.14);
+    border-radius: 18px;
+    font: inherit;
+    max-height: 8rem;
+  }
+  .ask button {
+    flex: none;
+    padding: 0 1.2em;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .note {
+    padding: 0 var(--space-m) var(--space-s);
+    background: #fff;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+</style>

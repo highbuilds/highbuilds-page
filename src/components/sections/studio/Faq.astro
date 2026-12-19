@@ -38,8 +38,28 @@ const faqs = items;
 <section id="preguntas" class="section faq" aria-labelledby="preguntas-title">
   <Container>
     <div class="layout">
-    <!-- Decorative: the phone sunk into a cracked white floor, on the section's own white. -->
-    <img class="phone" src="/images/faq/celular.webp" alt="" width="900" height="973" loading="lazy" decoding="async" />
+    <!-- The phone sunk into a cracked white floor, on the section's own white.
+         Opening a question turns it on: a chat with Kaleina on its screen. -->
+    <div class="phone" data-phone>
+      <img src="/images/faq/celular.webp" alt="" width="1100" height="790" loading="lazy" decoding="async" />
+      <div class="screen" data-screen inert>
+        <a class="notif" href="/chat" data-notif hidden>
+          <img src="/images/kaleina-face.webp" alt="" width="28" height="28" />
+          <span><strong>Kaleina</strong> Ir al chat</span>
+        </a>
+        <div class="screen-head">
+          <img src="/images/kaleina-face.webp" alt="" width="26" height="26" />
+          <span>Kaleina</span>
+        </div>
+        <div class="log" data-log aria-live="polite">
+          <div class="k-msg k-msg--bot">¿No encuentras lo que buscas? Pregunta aquí.</div>
+        </div>
+        <form class="ask" data-ask>
+          <input name="q" type="text" maxlength="1000" autocomplete="off" placeholder="Pregunta aquí" aria-label="Pregunta para Kaleina" />
+          <button type="submit" aria-label="Enviar">↑</button>
+        </form>
+      </div>
+    </div>
     <div class="body">
     <SectionHeading id="preguntas-title" eyebrow={eyebrow} title={title} />
     <div class="list">
@@ -57,6 +77,103 @@ const faqs = items;
   </Container>
 </section>
 
+<script>
+  import { loadItems, send, itemHtml, type ChatItem } from '../../../lib/kaleina';
+
+  // Screen of the phone picture: corners as fractions of the image box, fitted
+  // on the green screen of its "turning on" render (same framing as the
+  // picture). tl, tr, br, bl.
+  const QUAD = [
+    [0.3243, 0.0974],
+    [0.5694, 0.0458],
+    [0.6786, 0.8064],
+    [0.4341, 0.8854],
+  ];
+  // Brightness of that screen, frame by frame at 25 fps: it flickers and comes on.
+  const FLICKER = [0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0.2, 0, 0, 0, 0.6, 1, 0.3, 0, 0, 0, 0, 0.4, 0.9, 0.1, 0, 0, 1, 1, 0.5, 0.8, 1, 0.7, 1];
+  const GREETING = '¿No encuentras lo que buscas? Pregunta aquí.';
+
+  const section = document.getElementById('preguntas');
+  const phone = section?.querySelector<HTMLElement>('[data-phone]');
+  const screen = phone?.querySelector<HTMLElement>('[data-screen]');
+  if (section && phone && screen) {
+    const img = phone.querySelector('img')!;
+    const log = screen.querySelector<HTMLElement>('[data-log]')!;
+    const form = screen.querySelector<HTMLFormElement>('[data-ask]')!;
+    const input = form.elements.namedItem('q') as HTMLInputElement;
+    const notif = screen.querySelector<HTMLElement>('[data-notif]')!;
+
+    // matrix3d that maps the screen's own box (w x h) onto the quad: the chat
+    // takes the phone's tilt and perspective.
+    function fit() {
+      const W = img.clientWidth;
+      const H = img.clientHeight;
+      if (!W || !H) return;
+      const w = screen!.offsetWidth;
+      const h = screen!.offsetHeight;
+      const [p0, p1, p2, p3] = QUAD.map(([x, y]) => [x * W, y * H]);
+      // square -> quad (Heckbert), then scale the box down to the unit square
+      const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], dx3 = p0[0] - p1[0] + p2[0] - p3[0];
+      const dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1], dy3 = p0[1] - p1[1] + p2[1] - p3[1];
+      const den = dx1 * dy2 - dx2 * dy1;
+      const g = (dx3 * dy2 - dx2 * dy3) / den;
+      const hh = (dx1 * dy3 - dx3 * dy1) / den;
+      const a = p1[0] - p0[0] + g * p1[0], b = p3[0] - p0[0] + hh * p3[0], c = p0[0];
+      const d = p1[1] - p0[1] + g * p1[1], e = p3[1] - p0[1] + hh * p3[1], f = p0[1];
+      const m = [a / w, d / w, 0, g / w, b / h, e / h, 0, hh / h, 0, 0, 1, 0, c, f, 0, 1];
+      screen!.style.transform = `matrix3d(${m.map((v) => +v.toFixed(8)).join(',')})`;
+    }
+    new ResizeObserver(fit).observe(img);
+    img.addEventListener('load', fit);
+    fit();
+
+    const render = (items: ChatItem[], busy = false) => {
+      const greet = `<div class="k-msg k-msg--bot">${GREETING}</div>`;
+      log.innerHTML = greet + items.map(itemHtml).join('') + (busy && items[items.length - 1]?.role === 'user' ? '<div class="k-msg k-msg--bot k-typing"><i></i><i></i><i></i></div>' : '');
+      log.scrollTop = log.scrollHeight;
+      // once the visitor has written, "go to chat" stays until the session ends
+      notif.hidden = !items.some((i) => i.role === 'user');
+    };
+    render(loadItems());
+
+    let on = false;
+    function turnOn() {
+      if (on) return;
+      on = true;
+      screen!.removeAttribute('inert');
+      screen!.classList.add('is-on');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        screen!.style.opacity = '1';
+        return;
+      }
+      let i = 0;
+      const step = () => {
+        screen!.style.opacity = String(i < FLICKER.length ? FLICKER[i] : 1);
+        if (++i <= FLICKER.length) setTimeout(step, 40);
+      };
+      step();
+    }
+    section.querySelectorAll('details').forEach((d) =>
+      d.addEventListener('toggle', () => {
+        if (d.open) turnOn();
+      }),
+    );
+    // Already chatted in this session: the phone is on from the start.
+    if (loadItems().length) turnOn();
+
+    let busy = false;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy || !input.value.trim()) return;
+      busy = true;
+      const text = input.value;
+      input.value = '';
+      await send(text, (items, b) => render(items, b));
+      busy = false;
+    });
+  }
+</script>
+
 <style>
   /* All white: the phone picture's background is flattened to pure white, so
      it sits on the section with no edge. */
@@ -66,15 +183,166 @@ const faqs = items;
   }
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-xl);
     align-items: center;
   }
   .phone {
+    position: relative;
+    width: 100%;
+    max-width: 40rem;
+    justify-self: center;
+  }
+  .phone > img {
+    display: block;
     width: 100%;
     height: auto;
-    max-width: 34rem;
-    justify-self: center;
+  }
+  /* The chat on the phone. Laid out flat at 240 x 560 and mapped onto the
+     screen by fit() (matrix3d), so it tilts with the phone. Off until a
+     question is opened, then it flickers on like the render. */
+  .screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 240px;
+    height: 560px;
+    transform-origin: 0 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 34px;
+    overflow: hidden;
+    background: #f6f4ef;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.35;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .screen.is-on {
+    visibility: visible;
+  }
+  .screen-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 44px 16px 10px;
+    font-weight: 700;
+    border-bottom: 1px solid rgb(31 31 30 / 0.08);
+  }
+  .screen-head img,
+  .notif img {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .log {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+  }
+  .log :global(.k-msg) {
+    max-width: 85%;
+    padding: 7px 10px;
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+  }
+  .log :global(.k-msg--bot) {
+    align-self: flex-start;
+    background: #fff;
+    border-bottom-left-radius: 4px;
+  }
+  .log :global(.k-msg--user) {
+    align-self: flex-end;
+    background: var(--violet-strong);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .log :global(.k-msg--error) {
+    color: var(--ink-muted);
+  }
+  .log :global(.k-card) {
+    align-self: flex-start;
+    font-weight: 700;
+    color: var(--violet-strong);
+  }
+  .log :global(.k-typing) {
+    display: flex;
+    gap: 3px;
+  }
+  .log :global(.k-typing i) {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    animation: k-dot 1s infinite ease-in-out;
+  }
+  .log :global(.k-typing i:nth-child(2)) {
+    animation-delay: 0.15s;
+  }
+  .log :global(.k-typing i:nth-child(3)) {
+    animation-delay: 0.3s;
+  }
+  @keyframes k-dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+  .ask {
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px 22px;
+  }
+  .ask input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid rgb(31 31 30 / 0.14);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+  }
+  .ask button {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--ink);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  /* "Go to chat": a phone notification that stays once the visitor wrote. */
+  .notif {
+    position: absolute;
+    top: 30px;
+    left: 8px;
+    right: 8px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.96);
+    box-shadow: 0 6px 18px rgb(31 31 30 / 0.18);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 12px;
+  }
+  .notif[hidden] {
+    display: none;
+  }
+  .notif strong {
+    display: block;
   }
   @media (max-width: 860px) {
     .layout {
@@ -82,7 +350,7 @@ const faqs = items;
       gap: var(--space-l);
     }
     .phone {
-      max-width: 18rem;
+      max-width: 26rem;
     }
   }
   .list {

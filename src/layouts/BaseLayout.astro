@@ -11,12 +11,15 @@ interface Props {
   description?: string;
   /** 'tab' only on the home page (nav hangs from the hero frame); 'pill' elsewhere. */
   navStart?: 'tab' | 'pill';
+  /** Close with highbuilds.com's Contáctanos (every page but the home and /chat). */
+  contact?: boolean;
 }
 
 const {
   title,
   description = 'HighBuilds: software, IA y automatización para pymes. HighBOS reúne clientes, cotizaciones, inventario, facturación electrónica y finanzas en un solo sistema.',
   navStart = 'pill',
+  contact = navStart !== 'tab',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -79,7 +82,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main">
       <slot />
       {/* Every page but the home (which has its own Contacto) closes with highbuilds.com's. */}
-      {navStart !== 'tab' && <Contact />}
+      {contact && <Contact />}
     </main>
     {
       Astro.slots.has('stack') ? (
