@@ -1,6 +1,12 @@
 ---
 // Comparison: HighBOS and HighPOS against the usual alternatives, then the
-// sector templates ("Por sector") closing the same section.
+// sector templates ("Por sector") closing the same section. With
+// table={false} (on /highbos) only the sectors stay, under their own heading.
+
+interface Props {
+  table?: boolean;
+}
+const { table = true } = Astro.props;
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
 import Sectors from './Sectors.astro';
@@ -53,8 +59,16 @@ const markText = (m: Mark) =>
   m === 'yes' ? 'Sí' : m === 'no' ? 'No' : m === 'part' ? 'Parcial' : m.note;
 ---
 
-<section id="comparativa" class="section section--paper" aria-labelledby="comparativa-title">
+<section id={table ? 'comparativa' : 'por-sector'} class="section section--paper" aria-labelledby="comparativa-title">
   <Container>
+    {!table && (
+      <SectionHeading
+        id="comparativa-title"
+        title="Listo para tu tipo de negocio"
+        lede="Cada plantilla deja configurados los campos, estados y documentos de tu sector desde el primer día."
+      />
+    )}
+    {table && (<>
     <SectionHeading
       id="comparativa-title"
       title="Un sistema en vez de cinco"
@@ -119,6 +133,7 @@ const markText = (m: Mark) =>
       «Otros» resume lo habitual en cada tipo de herramienta; cada producto es distinto.
       *La facturación electrónica se hace a través de un proveedor externo.
     </p>
+    </>)}
 
     <Sectors />
   </Container>

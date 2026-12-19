@@ -1,7 +1,7 @@
 ---
 // /highbos: the management system. The window at the top is the one the home
-// card zooms open; then how a record travels through the modules, how it
-// compares, the plans and the usual questions.
+// card zooms open; then how a record travels through the modules, the sector
+// templates, the plans and the usual questions.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductHero from '../components/sections/product/ProductHero.astro';
 import Connected from '../components/sections/product/Connected.astro';
@@ -50,7 +50,7 @@ const faqs = [
     secondary={{ label: 'Ver planes', href: '#planes' }}
   />
   <Connected />
-  <Compare />
+  <Compare table={false} />
   <Plans
     id="planes"
     title="Elige el tamaño que necesitas hoy"
