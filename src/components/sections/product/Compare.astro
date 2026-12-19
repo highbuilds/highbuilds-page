@@ -12,7 +12,8 @@ const columns = ['HighBOS', 'HighPOS', 'Otros ERP', 'Otros CRM', 'Otros POS'] as
 const viaBos: Mark = { note: 'Con HighBOS' };
 const apart: Mark = { note: 'Aparte' };
 
-const rows: { label: string; hint?: string; marks: Mark[] }[] = [
+// `sub`: a footnote mark under the check of the given columns.
+const rows: { label: string; hint?: string; marks: Mark[]; sub?: { cols: number[]; text: string } }[] = [
   {
     label: 'Todo centralizado',
     hint: 'Una cuenta y los mismos datos para todo el negocio',
@@ -26,7 +27,11 @@ const rows: { label: string; hint?: string; marks: Mark[] }[] = [
   },
   { label: 'Órdenes de trabajo con estados', marks: ['yes', viaBos, 'part', 'no', 'no'] },
   { label: 'Inventario por bodega', marks: ['yes', 'yes', 'yes', 'no', 'part'] },
-  { label: 'Facturación electrónica DIAN', marks: ['yes', 'yes', 'yes', 'no', 'part'] },
+  {
+    label: 'Facturación electrónica DIAN',
+    marks: ['yes', 'yes', 'yes', 'no', 'part'],
+    sub: { cols: [0, 1], text: '*Tercerizado' },
+  },
   { label: 'Cartera, gastos y caja', marks: ['yes', viaBos, 'yes', 'no', 'part'] },
   { label: 'Punto de venta en caja', marks: ['yes', 'yes', apart, 'no', 'yes'] },
   {
@@ -39,7 +44,7 @@ const rows: { label: string; hint?: string; marks: Mark[] }[] = [
     marks: ['yes', 'yes', 'part', 'no', 'no'],
   },
   {
-    label: 'Implementación y soporte en Colombia',
+    label: 'Soporte 24/7',
     marks: ['yes', 'yes', 'part', 'part', 'part'],
   },
 ];
@@ -102,6 +107,7 @@ const markText = (m: Mark) =>
                         {markText(m)}
                       </span>
                     )}
+                    {row.sub?.cols.includes(i) && <span class="mark__sub">{row.sub.text}</span>}
                   </td>
                 ))}
               </tr>
@@ -112,6 +118,7 @@ const markText = (m: Mark) =>
     </div>
     <p class="note">
       «Otros» resume lo habitual en cada tipo de herramienta; cada producto es distinto.
+      *La facturación electrónica se hace a través de un proveedor externo.
     </p>
 
     <Sectors />
@@ -233,6 +240,14 @@ const markText = (m: Mark) =>
     stroke-width: 2.4;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  .mark__sub {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-muted);
   }
 
   .mark--no {

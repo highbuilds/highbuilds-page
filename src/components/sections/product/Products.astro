@@ -59,6 +59,16 @@ const posFrom = formatPrice(highpos.price);
     });
   });
   // Coming back (window buttons, back/forward): BaseLayout names and clears it.
+  // Arriving at /#productos (the window buttons, without history to go back
+  // to): the hero adds its pin height after the browser has already jumped to
+  // the anchor, so jump again once the layout has settled.
+  if (location.hash === '#productos') {
+    const section = document.getElementById('productos');
+    const settle = () =>
+      requestAnimationFrame(() => section?.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    if (document.readyState === 'complete') settle();
+    else window.addEventListener('load', settle, { once: true });
+  }
 </script>
 
 <style>
