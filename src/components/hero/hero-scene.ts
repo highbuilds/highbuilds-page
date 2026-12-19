@@ -1,20 +1,29 @@
 // Hero -> "Software a tu medida" transition.
-// The phone screen and the card are the same element ([data-card]): a white layer
-// whose visible shape is a clip-path that morphs from the screen rectangle to the
-// stepped card. The timeline only animates normalized values (0..1); `render()`
-// turns them into px with the current geometry, so a resize or ScrollTrigger
-// refresh can re-measure at any time without rebuilding the timeline.
+// The lavender panel ([data-shape]) is the card: its clip-path shrinks from the
+// whole panel to the stepped card while the ink frame around it grows. Over it,
+// an image sequence (hand with phone -> character with phone) is drawn on a
+// canvas, scrubbed by the scroll. The timeline only animates one normalized value
+// (0..1); `render()` turns it into px with the current geometry, so a resize or
+// ScrollTrigger refresh can re-measure at any time without rebuilding the timeline.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  HAND,
+  EARS_FREE,
+  FRAME,
   NAV_BOTTOM,
   STACKED_QUERY,
+  TOP_CUT_LAST,
+  clamp,
   computeLayout,
-  handBox,
+  introBox,
+  lerp,
+  lerpBox,
   morphShape,
-  screenOf,
+  panelShape,
+  sequenceClip,
   shapePath,
+  smoothstep,
+  type Box,
   type Layout,
   type Shape,
 } from './geometry';
@@ -23,14 +32,25 @@ gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 /** Pinned scroll length, in viewport heights. */
-const PIN_LENGTH = 1.8;
+const PIN_LENGTH = 2.4;
+/** Extra pinned viewports after the transition: the next section slides up over the finished card. */
+const HOLD = 1;
+/** Timeline progress at which the sequence reaches its last frame. */
+const FRAMES_END = 0.86;
+/** Timeline progress at which the panel has become the card. */
+const MORPH_END = 0.72;
+
+const framePath = (i: number) => `/images/hero/frames/kaleina-${String(i).padStart(3, '0')}.webp`;
 
 interface Refs {
   hero: HTMLElement;
   stage: HTMLElement;
   software: HTMLElement;
   title: HTMLElement;
-  hand: HTMLElement;
+  introFrame: HTMLImageElement;
+  shape: HTMLElement;
+  frames: HTMLElement;
+  canvas: HTMLCanvasElement;
   card: HTMLElement;
   content: HTMLElement;
   inner: HTMLElement;
@@ -47,7 +67,10 @@ function getRefs(hero: HTMLElement): Refs | null {
     stage: q('[data-hero-stage]'),
     software: q('[data-software]'),
     title: q('[data-hero-title]'),
-    hand: q('[data-hand]'),
+    introFrame: q<HTMLImageElement>('[data-intro-frame]'),
+    shape: q('[data-shape]'),
+    frames: q('[data-frames]'),
+    canvas: q<HTMLCanvasElement>('[data-frames-canvas]'),
     card: q('[data-card]'),
     content: q('[data-card-content]'),
     inner: q('[data-card-inner]'),
@@ -64,7 +87,7 @@ function px(v: number) {
   return `${Math.round(v * 100) / 100}px`;
 }
 
-function place(el: HTMLElement, b: { x: number; y: number; w: number; h: number }) {
+function place(el: HTMLElement, b: Box) {
   el.style.left = px(b.x);
   el.style.top = px(b.y);
   el.style.width = px(b.w);
@@ -85,7 +108,7 @@ function measurer(r: Refs) {
 /** Stacked (mobile) card layout: phones and portrait tablets. Same query as the CSS in Hero.astro. */
 const mobileQuery = window.matchMedia(STACKED_QUERY);
 
-/** Panel size at sub-pixel precision (client* values are rounded). */
+/** Stage size at sub-pixel precision (client* values are rounded). */
 function panelSize(el: HTMLElement) {
   const rect = el.getBoundingClientRect();
   return { pw: rect.width, ph: rect.height };
@@ -99,111 +122,252 @@ function frameSize(r: Refs) {
   return parseFloat(getComputedStyle(r.hero).paddingTop) || 0;
 }
 
-/** Positions text, client slots and character for a final layout. */
+/** Corner radius of the lavender panel in the hero (the --radius-xl token). */
+function panelRadius(r: Refs) {
+  return parseFloat(getComputedStyle(r.hero).getPropertyValue('--radius-xl')) || 32;
+}
+
+/** Positions text and client slots for a final layout. */
 function applyLayout(r: Refs, L: Layout) {
   place(r.content, L.content);
   place(r.clients, L.clients);
-  place(r.characterImg, L.character);
-  r.characterLayer.style.clipPath = L.characterClip;
-  r.characterLayer.style.display = L.showCharacter ? '' : 'none';
 }
 
 function clearInline(r: Refs) {
-  for (const el of [r.content, r.clients, r.characterImg, r.characterLayer, r.card, r.hand, r.inner]) {
+  for (const el of [r.content, r.clients, r.characterImg, r.characterLayer, r.card, r.inner, r.shape, r.frames]) {
     el.removeAttribute('style');
   }
   gsap.set([r.title, ...r.reveal, r.clients], { clearProps: 'all' });
   r.hero.classList.remove('is-laid-out', 'is-motion');
 }
 
+/**
+ * Loads the sequence in passes of decreasing stride (every 8th frame, then every
+ * 4th...), so a fast scroll always has a nearby frame to show. Frame 0 is the
+ * hero's own <img>, already loading with high priority.
+ */
+function frameLoader(first: HTMLImageElement, onLoad: (i: number) => void) {
+  const images: (HTMLImageElement | null)[] = Array.from({ length: FRAME.count }, () => null);
+  const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+  let started = false;
+
+  if (ready(first)) images[0] = first;
+  else first.addEventListener('load', () => ((images[0] = first), onLoad(0)), { once: true });
+
+  const start = () => {
+    if (started) return;
+    started = true;
+    const order: number[] = [];
+    for (const stride of [8, 4, 2, 1]) {
+      for (let i = 0; i < FRAME.count; i += stride) if (i > 0 && !order.includes(i)) order.push(i);
+    }
+    if (!order.includes(FRAME.count - 1)) order.splice(1, 0, FRAME.count - 1);
+    for (const i of order) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.addEventListener('load', () => ((images[i] = img), onLoad(i)), { once: true });
+      img.src = framePath(i);
+    }
+  };
+
+  /** Loaded frame closest to `i`, or null if none is in yet. */
+  const nearest = (i: number) => {
+    for (let d = 0; d < FRAME.count; d++) {
+      const a = images[i - d];
+      if (a) return { img: a, index: i - d };
+      const b = images[i + d];
+      if (b) return { img: b, index: i + d };
+    }
+    return null;
+  };
+
+  return { start, nearest };
+}
+
 /** Pinned, scroll-driven transition. */
 function setupMotion(r: Refs) {
   r.hero.classList.add('is-laid-out', 'is-motion');
 
-  const measure = measurer(r);
-  const state = { hand: 0, m: 0, char: 0 };
-  // Last rendered values: overlapping tweens call render() several times per frame.
-  const last = { hand: NaN, m: NaN, char: NaN };
-  let layout: Layout | null = null;
-  let screen: Shape | null = null;
-  let travel = 0;
+  const ctx = r.canvas.getContext('2d');
+  if (!ctx) return () => clearInline(r);
 
-  /** Writes only what changed; `force` after a relayout, when the geometry changed. */
+  const measure = measurer(r);
+  const state = { p: 0 };
+  let layout: Layout | null = null;
+  let panel: Shape | null = null;
+  let intro: Box | null = null;
+  let mobile = false;
+  let dpr = 1;
+  // What is on the canvas, to skip redundant draws.
+  let drawn = { index: -1, key: '' };
+  let lastP = NaN;
+
+  const loader = frameLoader(r.introFrame, (i) => {
+    // A frame closer to the one wanted than the one on screen: draw it.
+    const want = frameIndex(state.p);
+    if (Math.abs(i - want) < Math.abs(drawn.index - want)) render(true);
+  });
+
+  const frameIndex = (p: number) => Math.round(clamp(p / FRAMES_END, 0, 1) * (FRAME.count - 1));
+
+  const draw = (box: Box, index: number) => {
+    const found = loader.nearest(index);
+    if (!found) return;
+    const key = `${box.x}|${box.y}|${box.w}`;
+    if (found.index === drawn.index && key === drawn.key) return;
+    drawn = { index: found.index, key };
+
+    const { inset, right, bottom } = FRAME;
+    const k = box.w / FRAME.w;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, r.canvas.width, r.canvas.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(
+      found.img,
+      inset,
+      inset,
+      right - inset,
+      bottom - inset,
+      box.x + inset * k,
+      box.y + inset * k,
+      (right - inset) * k,
+      (bottom - inset) * k,
+    );
+
+    // Soften the source edges that cut the character, in case they show inside
+    // the card: the right edge always (no frame has content there at rest), the
+    // top edge on mobile, where the sequence box sits inside the card.
+    ctx.globalCompositeOperation = 'destination-out';
+    const fadeR = ctx.createLinearGradient(box.x + box.w * 0.955, 0, box.x + right * k, 0);
+    fadeR.addColorStop(0, 'rgba(0,0,0,0)');
+    fadeR.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.fillStyle = fadeR;
+    ctx.fillRect(box.x + box.w * 0.955, box.y, box.w * 0.05, box.h);
+    if (mobile) {
+      const fadeT = ctx.createLinearGradient(0, box.y + inset * k, 0, box.y + box.h * 0.14);
+      fadeT.addColorStop(0, 'rgba(0,0,0,1)');
+      fadeT.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = fadeT;
+      ctx.fillRect(box.x, box.y, box.w, box.h * 0.14);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  };
+
+  /** Writes everything derived from `state.p`; `force` after a relayout. */
   const render = (force = false) => {
-    if (!layout || !screen) return;
-    if (force || state.m !== last.m) {
-      r.card.style.clipPath = `path('${shapePath(morphShape(screen, layout.shape, state.m))}')`;
+    if (!layout || !panel || !intro) return;
+    if (!force && state.p === lastP) return;
+    lastP = state.p;
+    if (force) drawn = { index: -1, key: '' };
+
+    const p = state.p;
+    const index = frameIndex(p);
+    const f = clamp(p / FRAMES_END, 0, 1) * (FRAME.count - 1);
+    const t = clamp(p / MORPH_END, 0, 1);
+    // The panel shrinks fast at first: the sequence box must cover the panel's
+    // top and right edges before the frames where those edges cut the character.
+    const m = 1 - (1 - t) * (1 - t);
+
+    const shape = morphShape(panel, layout.shape, m);
+    r.shape.style.clipPath = `path('${shapePath(shape)}')`;
+
+    const box = lerpBox(intro, layout.character, m);
+    if (mobile) {
+      r.frames.style.clipPath = `path('${shapePath(shape)}')`;
+    } else {
+      // Cut by the card's top edge while the frames cut the hair, then let the
+      // ears rise over the ink frame.
+      const top = lerp(shape.y0, Math.min(shape.y0, box.y) - 2, smoothstep(TOP_CUT_LAST, EARS_FREE, f));
+      r.frames.style.clipPath = sequenceClip(shape.x1, top, shape.y1, shape.r);
     }
-    if (force || state.hand !== last.hand) {
-      r.hand.style.transform = `translate3d(0, ${px(state.hand * travel)}, 0)`;
-    }
-    if (force || state.char !== last.char) {
-      r.characterImg.style.transform = `translate3d(0, ${px((1 - state.char) * layout.characterHide)}, 0)`;
-    }
-    Object.assign(last, state);
+    draw(box, index);
   };
 
   const relayout = () => {
     const { pw, ph } = panelSize(r.stage);
     if (!pw || !ph) return;
-    const mobile = mobileQuery.matches;
+    mobile = mobileQuery.matches;
     layout = computeLayout(pw, ph, NAV_BOTTOM - frameSize(r), mobile, textPad(r), measure);
     applyLayout(r, layout);
+    panel = panelShape(pw, ph, panelRadius(r));
+    intro = introBox(pw, ph, mobile);
 
-    // The hand box comes from the panel size, never from the DOM: during a
-    // refresh the timeline can jump without onUpdate, so the hand's current
-    // transform may not match `state`.
-    const hand = handBox(pw, ph, mobile);
-    screen = screenOf(hand);
-    travel = ph - (hand.y + (HAND.top * hand.h) / HAND.h) + 24;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.round(pw * dpr);
+    const ch = Math.round(ph * dpr);
+    if (r.canvas.width !== cw || r.canvas.height !== ch) {
+      r.canvas.width = cw;
+      r.canvas.height = ch;
+    }
     render(true);
   };
 
   relayout();
+
+  // The section after the hero pulls itself up by --hero-hold (its own CSS), so it
+  // covers the pinned card during the hold, the way Contacto covers the FAQ on
+  // highbuilds.com.
+  const root = document.documentElement;
+  const setHold = () => root.style.setProperty('--hero-hold', `${Math.round(window.innerHeight * HOLD)}px`);
+  setHold();
+  root.classList.add('has-hero-hold');
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: r.hero,
       start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * PIN_LENGTH)}`,
+      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + HOLD))}`,
       pin: true,
       scrub: 0.6,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       // Re-sync the DOM with `state` after every refresh, whatever progress it lands on.
-      onRefresh: () => render(true),
+      onRefresh: () => {
+        setHold();
+        render(true);
+      },
     },
   });
 
   // Only opacity and y: the card text and buttons must stay focusable and in the
   // accessibility tree at every scroll position (no visibility: hidden).
-  tl.to(r.title, { opacity: 0, y: -48, ease: 'power1.in', duration: 0.2 }, 0)
-    .to(state, { hand: 1, ease: 'power1.in', duration: 0.34, onUpdate: render }, 0.04)
-    .to(state, { m: 1, ease: 'power2.inOut', duration: 0.46, onUpdate: render }, 0.04)
+  tl.to(state, { p: 1, duration: 1, onUpdate: render }, 0)
+    .to(r.title, { opacity: 0, y: -48, ease: 'power1.in', duration: 0.14 }, 0)
     .fromTo(
       r.reveal,
       { opacity: 0, y: 28 },
-      { opacity: 1, y: 0, ease: 'power2.out', duration: 0.14, stagger: 0.04 },
-      0.5,
+      { opacity: 1, y: 0, ease: 'power2.out', duration: 0.12, stagger: 0.035 },
+      0.68,
     )
-    .fromTo(r.clients, { opacity: 0, y: 20 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.14 }, 0.6)
-    .to(state, { char: 1, ease: 'power2.out', duration: 0.26, onUpdate: render }, 0.62)
-    .to({}, { duration: 0.12 }, 0.88);
+    .fromTo(r.clients, { opacity: 0, y: 20 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.12 }, 0.76)
+    // The hold: nothing moves, the next section covers the card.
+    .to({}, { duration: HOLD / PIN_LENGTH }, 1);
 
   ScrollTrigger.addEventListener('refresh', relayout);
+
+  // Rest of the sequence once the page is in, so it never competes with the first paint.
+  const startLoading = () => loader.start();
+  if (document.readyState === 'complete') startLoading();
+  else window.addEventListener('load', startLoading, { once: true });
 
   // Keyboard focus inside the card before it has formed: jump to the end of the
   // pin so the focused element is visible.
   const onFocusIn = () => {
     const st = tl.scrollTrigger;
-    if (st && st.progress < 1) window.scrollTo({ top: st.end, behavior: 'instant' });
+    if (!st) return;
+    const formed = st.start + window.innerHeight * PIN_LENGTH;
+    if (window.scrollY < formed) window.scrollTo({ top: formed, behavior: 'instant' });
   };
   r.card.addEventListener('focusin', onFocusIn);
 
   return () => {
     ScrollTrigger.removeEventListener('refresh', relayout);
+    window.removeEventListener('load', startLoading);
     r.card.removeEventListener('focusin', onFocusIn);
+    root.classList.remove('has-hero-hold');
+    root.style.removeProperty('--hero-hold');
+    ctx.clearRect(0, 0, r.canvas.width, r.canvas.height);
     clearInline(r);
   };
 }
@@ -221,7 +385,10 @@ function setupStatic(r: Refs) {
     if (!pw || !ph) return;
     const L = computeLayout(pw, ph, NAV_BOTTOM - frameSize(r), mobileQuery.matches, textPad(r), measure);
     applyLayout(r, L);
-    r.card.style.clipPath = `path('${shapePath(L.shape)}')`;
+    r.shape.style.clipPath = `path('${shapePath(L.shape)}')`;
+    place(r.characterImg, L.character);
+    r.characterLayer.style.clipPath = L.characterClip;
+    r.characterLayer.style.display = L.showCharacter ? '' : 'none';
   };
 
   let queued = false;
@@ -256,5 +423,4 @@ export function initHeroScene(hero: HTMLElement) {
 
   // Web fonts change the text height: re-measure once they are in.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
-
 }

@@ -1,6 +1,10 @@
 ---
+// "El día a día". Enters and leaves like Contacto on highbuilds.com:
+// - in: it slides up over the pinned hero card (the hero holds its pin for one
+//   extra viewport and sets --hero-hold; this section pulls itself up by it);
+// - out: it scrolls up off the next section, which waits underneath, slightly
+//   sunk and dimmed, and settles into place as it is uncovered (--reveal).
 import Container from '../../ui/Container.astro';
-import SectionHeading from '../../ui/SectionHeading.astro';
 
 const pains = [
   {
@@ -18,10 +22,15 @@ const pains = [
 ];
 ---
 
-<section id="te-suena" class="section section--paper" aria-labelledby="te-suena-title">
+<section id="te-suena" class="pains-section" aria-labelledby="te-suena-title" data-cover>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="grid-lines" aria-hidden="true"></div>
   <Container>
-    <SectionHeading id="te-suena-title" eyebrow="El día a día" title="¿Te suena?" tone="light" />
-    <ul class="pains">
+    <header class="head">
+      <p class="eyebrow">El día a día</p>
+      <h2 id="te-suena-title">¿Te <span class="it">suena?</span></h2>
+    </header>
+    <ul class="pains" role="list">
       {
         pains.map((pain, i) => (
           <li class="pain">
@@ -40,7 +49,117 @@ const pains = [
   </Container>
 </section>
 
+<script>
+  // Out: the next section is revealed from under this one. Only --reveal is
+  // written (0 = still covered, 1 = in place); the look is CSS.
+  const section = document.querySelector<HTMLElement>('[data-cover]');
+  // The next section, skipping scripts and styles the build may leave in between.
+  let next = section?.nextElementSibling as HTMLElement | null;
+  while (next && /^(SCRIPT|STYLE|LINK)$/.test(next.tagName)) next = next.nextElementSibling as HTMLElement | null;
+
+  if (section && next) {
+    const target = next;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    target.classList.add('cover-reveal');
+    let queued = false;
+    let last = '';
+
+    const update = () => {
+      queued = false;
+      const vh = window.innerHeight;
+      const travel = Math.min(vh * 0.55, 520);
+      const uncovered = vh - section.getBoundingClientRect().bottom;
+      const p = reduce.matches ? 1 : Math.max(0, Math.min(1, uncovered / travel));
+      const value = p.toFixed(4);
+      if (value === last) return;
+      last = value;
+      target.style.setProperty('--reveal', value);
+      target.style.setProperty('--reveal-shift', `${travel}px`);
+    };
+    const request = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    reduce.addEventListener('change', request);
+    update();
+  }
+</script>
+
 <style>
+  .pains-section {
+    position: relative;
+    /* above the pinned hero (in) and the next section (out) */
+    z-index: 3;
+    padding-block: clamp(80px, 14vh, 160px);
+    border-radius: var(--radius-xl);
+    border-block: 1px solid rgb(228 228 228 / 0.1);
+    background: var(--ink);
+    color: var(--paper);
+    /* top: casts on the hero as it covers it; bottom: lifts off the next section */
+    box-shadow:
+      0 -40px 80px rgb(31 31 30 / 0.22),
+      0 40px 80px rgb(0 0 0 / 0.55);
+    overflow: hidden;
+    isolation: isolate;
+    --focus-ring: var(--lavender);
+  }
+
+  /* Motion mode only: the hero holds its pin one extra viewport, this covers it. */
+  :global(html.has-hero-hold) .pains-section {
+    margin-top: calc(-1 * var(--hero-hold, 0px));
+  }
+
+  .glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(80% 60% at 50% 30%, rgb(138 107 255 / 0.35) 0%, transparent 60%),
+      radial-gradient(60% 60% at 80% 80%, rgb(231 201 140 / 0.18) 0%, transparent 60%),
+      linear-gradient(180deg, #1a1a19 0%, #0e0e0d 100%);
+  }
+
+  .grid-lines {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(228 228 228 / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(228 228 228 / 0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, transparent 80%);
+  }
+
+  .head {
+    text-align: center;
+    margin-bottom: clamp(2.5rem, 6vh, 4rem);
+  }
+
+  .eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: rgb(228 228 228 / 0.6);
+  }
+
+  .head h2 {
+    margin-top: 1.25rem;
+    font-size: clamp(2.5rem, 5.6vw, 5.5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: var(--white);
+  }
+
+  .it {
+    color: var(--lavender);
+  }
+
   .pains {
     list-style: none;
     padding: 0;
@@ -48,49 +167,85 @@ const pains = [
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-m);
   }
+
   .pain {
     display: grid;
     align-content: start;
     gap: var(--space-xs);
     padding: var(--space-l);
-    background: var(--white);
+    border: 1px solid rgb(228 228 228 / 0.13);
     border-radius: var(--radius-l);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.025));
+    box-shadow:
+      0 30px 80px rgb(0 0 0 / 0.35),
+      inset 0 1px 0 rgb(255 255 255 / 0.06);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
   }
+
   .pain__num {
     font-family: var(--font-display);
     font-size: var(--step-1);
     font-weight: 600;
-    color: var(--violet-strong);
+    color: var(--lavender);
   }
+
   .pain__title {
     font-size: var(--step-2);
+    color: var(--white);
   }
+
   .pain__text {
-    color: var(--ink-muted);
+    color: var(--paper-muted);
   }
+
   .bridge {
     margin-top: var(--space-xl);
+    text-align: center;
     font-family: var(--font-display);
     font-size: var(--step-2);
     font-weight: 600;
     line-height: var(--leading-snug);
   }
+
   .bridge a {
-    color: var(--ink);
+    color: var(--white);
     text-decoration: underline;
-    text-decoration-color: var(--violet);
+    text-decoration-color: var(--lavender);
     text-decoration-thickness: 3px;
     text-underline-offset: 5px;
   }
+
   .bridge a:hover {
-    color: var(--violet-strong);
+    color: var(--lavender);
   }
+
+  /* The section revealed from underneath (set by the script above). */
+  :global(.cover-reveal) {
+    position: relative;
+    z-index: 1;
+    transform: translateY(calc((var(--reveal, 1) - 1) * var(--reveal-shift, 0px)));
+  }
+
+  :global(.cover-reveal)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: #000;
+    opacity: calc((1 - var(--reveal, 1)) * 0.45);
+    pointer-events: none;
+  }
+
   @media (max-width: 720px) {
     .pains {
       grid-template-columns: 1fr;
     }
     .pain {
       padding: var(--space-m);
+    }
+    .pains-section {
+      border-radius: var(--radius-l);
     }
   }
 </style>

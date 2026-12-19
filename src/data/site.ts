@@ -9,10 +9,23 @@ export const navLinks: Link[] = [
   { label: 'Inicio', href: '/' },
   { label: 'HighBOS', href: '/highbos' },
   { label: 'HighPOS', href: '/highpos' },
-  { label: 'Asesoría', href: '/asesoria' },
   { label: 'Servicios', href: '/servicios' },
   { label: 'Nosotros', href: '/nosotros' },
 ];
+
+/** Company contact data (from highbuilds.com). */
+export const contact = {
+  whatsapp: 'https://wa.me/573508475497',
+  email: 'ventas@highbuilds.com',
+  city: 'Bogotá, Colombia',
+  hours: 'Lun – Sáb · 24h',
+  availability: 'Disponibles 2026',
+  social: [
+    { label: 'Instagram', href: 'https://www.instagram.com/highbuilds.co/' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@highbuilds_jugo' },
+    { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61595006721189' },
+  ],
+} as const;
 
 export const legalLinks: Link[] = [
   { label: 'Términos', href: '/terminos' },

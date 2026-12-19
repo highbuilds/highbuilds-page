@@ -1,93 +1,141 @@
 ---
-// Three client slots on the lavender panel, no box, no background, no border.
-// Every slot renders every client; the script shows one per slot and rotates them.
-// A client with `logo` shows the logo (tinted ink) instead of the name.
+// Client strip: logos with the name below (or the name alone, for clients without a
+// logo yet) move right to left in a continuous loop, entering by the right edge and
+// leaving by the left one.
+// No box, no background, no border. Names and logos take --clients-color (ink by
+// default; the hero sets paper when the strip sits on the ink frame).
 import { clients } from '../../data/clients';
 
-const SLOTS = 3;
-const slots = Array.from({ length: Math.min(SLOTS, clients.length) }, (_, i) => i);
+/** Copies of the list in the track: one scrolls out while the next fills the strip. */
+const COPIES = 3;
+const copies = Array.from({ length: COPIES }, (_, i) => i);
 const names = clients.map((c) => c.name).join(', ');
 ---
 
-<div class="clients" data-clients>
+<div class="clients" data-clients style={`--copies: ${COPIES}`}>
   <p class="visually-hidden">Clientes de HighBuilds: {names}.</p>
-  <div class="clients__row" aria-hidden="true">
-    {
-      slots.map((slot) => (
-        <div class="clients__slot" data-slot>
-          {clients.map((client, i) => (
-            <span class="client" data-client={i} data-active={i === slot ? '' : undefined}>
-              {client.logo ? (
-                <span class="client__logo" style={`--logo: url('${client.logo}')`} />
-              ) : (
-                <span class="client__name">{client.name}</span>
-              )}
-            </span>
-          ))}
-        </div>
-      ))
-    }
+  <div class="clients__viewport" aria-hidden="true">
+    <div class="clients__track" data-clients-track>
+      {
+        copies.map(() => (
+          <ul class="clients__list" data-clients-list>
+            {clients.map((client) => (
+              <li class="client">
+                {client.logo ? (
+                  <>
+                    <span
+                      class="client__logo"
+                      style={`--logo: url('${client.logo.src}'); --ratio: ${client.logo.ratio}`}
+                    />
+                    <span class="client__caption">{client.name}</span>
+                  </>
+                ) : (
+                  <span class="client__name">{client.name}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
   </div>
 </div>
 
 <script>
-  import { initClientRotator } from './client-rotator';
+  import { initClientStrip } from './client-rotator';
 
-  document.querySelectorAll<HTMLElement>('[data-clients]').forEach(initClientRotator);
+  document.querySelectorAll<HTMLElement>('[data-clients]').forEach(initClientStrip);
 </script>
 
 <style>
   .clients {
+    --clients-gap: clamp(2rem, 4vw, 3.5rem);
     display: flex;
     align-items: center;
   }
 
-  .clients__row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(0.5rem, 1.5vw, 1.25rem);
+  /* Logos fade in at the right edge and out at the left one. */
+  .clients__viewport {
     width: 100%;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   }
 
-  .clients__slot {
-    position: relative;
-    height: 3.25rem;
-    overflow: hidden;
-    container-type: inline-size;
+  .clients__track {
+    display: flex;
+    width: max-content;
+    animation: clients-scroll var(--clients-duration, 30s) linear infinite;
+  }
+
+  .clients__track.is-paused {
+    animation-play-state: paused;
+  }
+
+  /* One list width per loop: the next copy is then exactly where this one started. */
+  @keyframes clients-scroll {
+    to {
+      transform: translateX(calc(-100% / var(--copies)));
+    }
+  }
+
+  .clients__list {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--clients-gap);
+    margin: 0;
+    padding: 0 var(--clients-gap) 0 0;
+    list-style: none;
   }
 
   .client {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .client[data-active] {
-    opacity: 1;
-    visibility: visible;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 4.25rem;
   }
 
   .client__name {
     font-family: var(--font-display);
     font-weight: 600;
-    /* Shrinks long names to fit the slot, never below a readable 15px;
-       in narrow slots (mobile) long names break into two lines instead. */
-    font-size: max(15px, min(var(--step-2), 10.5cqi));
-    line-height: 1.05;
+    font-size: var(--step-1);
+    line-height: 1;
     letter-spacing: -0.01em;
-    text-align: center;
-    text-wrap: balance;
-    color: var(--ink);
+    white-space: nowrap;
+    color: var(--clients-color, var(--ink));
   }
 
+  /* Similar visual weight for every shape: a square logo gets the full height, a
+     wide wordmark a lower one (height ~ 1 / sqrt(width / height)). */
   .client__logo {
-    width: 100%;
-    height: 60%;
-    background: var(--ink);
+    --logo-h: min(2.75rem, calc(3rem / sqrt(var(--ratio))));
+    height: var(--logo-h);
+    width: calc(var(--logo-h) * var(--ratio));
+    background: var(--clients-color, var(--ink));
     mask: var(--logo) center / contain no-repeat;
     -webkit-mask: var(--logo) center / contain no-repeat;
+  }
+
+  .client__caption {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step--1);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--clients-color, var(--ink));
+  }
+
+  /* Reduced motion: one still row. */
+  @media (prefers-reduced-motion: reduce) {
+    .clients__track {
+      animation: none;
+    }
+
+    .clients__list + .clients__list {
+      display: none;
+    }
   }
 </style>

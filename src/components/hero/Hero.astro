@@ -1,11 +1,14 @@
 ---
 // Sections 1 (hero, #inicio) and 2 (card "Software a tu medida", #software). Owned by m1.
 // Without JS or with reduced motion they render as two consecutive panels in their
-// final state. With motion, hero-scene.ts stacks them in one pinned panel and the
-// phone screen ([data-card]) morphs into the card while scrolling.
+// final state. With motion, hero-scene.ts stacks them in one pinned panel: the
+// lavender panel ([data-shape]) shrinks into the stepped card while the ink frame
+// grows, and an image sequence (hand with phone -> character) plays with the scroll.
 import Button from '../ui/Button.astro';
 import ClientRotator from './ClientRotator.astro';
 import { cta } from '../../data/site';
+
+const FRAMES = '/images/hero/frames';
 ---
 
 <div class="hero" data-hero>
@@ -14,23 +17,26 @@ import { cta } from '../../data/site';
       <div class="intro__head">
         <h1 id="hero-title" data-hero-title>Impulsa tu empresa con IA</h1>
       </div>
-      <div class="hand" data-hand>
-        <img
-          src="/images/hero-hand-phone.webp"
-          alt=""
-          width="2000"
-          height="1125"
-          fetchpriority="high"
-          decoding="async"
-        />
-        <!-- Fills the transparent screen hole: white when the morph is off (reduced motion /
-             no JS); dark under the morphing card ([data-card]), which is the real screen. -->
-        <span class="hand__screen" aria-hidden="true"></span>
-      </div>
+      <!-- First frame of the sequence. With motion the canvas ([data-frames]) draws it
+           in the same place and takes over. -->
+      <img
+        class="intro-frame"
+        src={`${FRAMES}/kaleina-000.webp`}
+        alt=""
+        width="1920"
+        height="1080"
+        fetchpriority="high"
+        decoding="async"
+        data-intro-frame
+      />
     </section>
 
     <section id="software" class="hero__software panel" aria-labelledby="software-title" data-software>
-      <!-- The phone screen and the card: one element, its visible shape is a clip-path. -->
+      <!-- The lavender panel and the card: one element, its visible shape is a clip-path. -->
+      <div class="shape" data-shape data-nav-surface aria-hidden="true"></div>
+      <div class="frames" data-frames aria-hidden="true">
+        <canvas data-frames-canvas></canvas>
+      </div>
       <div class="card" data-card>
         <div class="card__content" data-card-content>
           <div class="card__inner" data-card-inner>
@@ -53,12 +59,12 @@ import { cta } from '../../data/site';
 
       <div class="character" data-character aria-hidden="true">
         <img
-          src="/images/character.webp"
+          src={`${FRAMES}/kaleina-105.webp`}
           alt=""
-          width="1944"
-          height="2000"
+          width="1920"
+          height="1080"
+          loading="lazy"
           decoding="async"
-          fetchpriority="low"
           data-character-img
         />
       </div>
@@ -92,15 +98,27 @@ import { cta } from '../../data/site';
     background: var(--lavender);
   }
 
+  /* Continuous corners where CSS can draw them (the transition draws its own,
+     see smoothCorner() in geometry.ts): a squircle needs a larger radius to
+     reach as far along the edge as the smoothed corner. */
+  @supports (corner-shape: squircle) {
+    .panel {
+      border-radius: calc(var(--radius-xl) * 1.6);
+      corner-shape: squircle;
+    }
+  }
+
   /* ---------- Section 1: hero ---------- */
 
   .hero__intro {
     height: calc(100svh - 2 * var(--frame));
     min-height: 480px;
     container-type: size;
-    /* Hand image box. Desktop: sized by height so the phone sits under the title. */
-    --img-h: 81.4cqh;
-    --img-w: calc(var(--img-h) * 2000 / 1125);
+    /* Scale of the first frame (px per source px). Same math as introScale() in
+       geometry.ts: phone top at 36 % of the panel (846 = rows from the phone top
+       to the cut bottom), at least wide enough for the source's right edge to reach
+       the panel's (1962 = 2 x (1916 - 935)), capped so the title keeps its room. */
+    --k: min(max(calc(100cqh * 0.64 / 846), calc(100cqw / 1962)), calc(100cqh * 0.64 * 1.22 / 846));
   }
 
   .intro__head {
@@ -108,8 +126,8 @@ import { cta } from '../../data/site';
     top: var(--nav-height);
     left: 0;
     right: 0;
-    /* Space between the nav and the top of the phone (first opaque row: 241/1125). */
-    height: calc(100cqh - var(--nav-height) - var(--img-h) * 884 / 1125);
+    /* Space between the nav and the top of the phone (row 230 of the frame). */
+    height: calc(100cqh - var(--nav-height) - var(--k) * 846);
     display: grid;
     place-items: center;
     padding-inline: var(--gutter);
@@ -122,29 +140,14 @@ import { cta } from '../../data/site';
     text-align: center;
   }
 
-  .hand {
+  /* Phone centered (column 935), cut bottom (row 1076) on the panel bottom. */
+  .intro-frame {
     position: absolute;
-    bottom: 0;
-    left: calc(50cqw - var(--img-w) / 2);
-    width: var(--img-w);
-    height: var(--img-h);
-  }
-
-  .hand img {
-    width: 100%;
-    height: 100%;
+    left: calc(50cqw - var(--k) * 935);
+    top: calc(100cqh - var(--k) * 1076);
+    width: calc(var(--k) * 1920);
+    height: calc(var(--k) * 1080);
     max-width: none;
-  }
-
-  /* Screen hole in the image: x 823..1126, y 257..887 of 2000x1125, radius ~36. */
-  .hand__screen {
-    position: absolute;
-    left: 41.15%;
-    top: 22.844%;
-    width: 15.15%;
-    height: 56%;
-    border-radius: calc(var(--img-w) * 0.018);
-    background: var(--white);
   }
 
   /* ---------- Section 2: card (fallback without JS) ---------- */
@@ -158,10 +161,14 @@ import { cta } from '../../data/site';
     gap: var(--space-l);
   }
 
+  .shape,
+  .frames,
+  .character {
+    display: none;
+  }
+
   .card {
     position: relative;
-    background: var(--white);
-    border-radius: var(--radius-xl);
   }
 
   .card__inner {
@@ -192,43 +199,56 @@ import { cta } from '../../data/site';
     margin-top: var(--space-xs);
   }
 
-  .character {
-    display: none;
-  }
-
   .hero__clients :global(.clients) {
     height: 100%;
   }
 
   /* ---------- Laid out by hero-scene.ts (static or motion) ---------- */
 
+  /* The section's own lavender is gone: the panel is now [data-shape], cut to
+     the card, and the ink frame shows around it. */
   .hero.is-laid-out .hero__software {
     display: block;
     padding: 0;
+    background: transparent;
+    isolation: isolate;
+  }
+
+  .hero.is-laid-out .shape {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: var(--lavender);
   }
 
   .hero.is-laid-out .card {
     position: absolute;
     inset: 0;
-    border-radius: 0;
+    z-index: 2;
+    pointer-events: none;
   }
 
   .hero.is-laid-out .card__content {
     position: absolute;
+    pointer-events: auto;
   }
 
   .hero.is-laid-out .card__inner {
     height: 100%;
   }
 
+  /* Over the ink frame, under the card's left part. */
   .hero.is-laid-out .hero__clients {
     position: absolute;
+    z-index: 2;
+    --clients-color: var(--paper);
   }
 
   .hero.is-laid-out .character {
     display: block;
     position: absolute;
     inset: 0;
+    z-index: 1;
     pointer-events: none;
   }
 
@@ -248,8 +268,7 @@ import { cta } from '../../data/site';
     position: relative;
     height: calc(100svh - 2 * var(--frame));
     overflow: hidden;
-    border-radius: var(--radius-xl);
-    background: var(--lavender);
+    isolation: isolate;
   }
 
   .hero.is-motion .panel {
@@ -261,23 +280,49 @@ import { cta } from '../../data/site';
     background: transparent;
   }
 
-  /* Under the morphing card the phone's own screen is "off": once the white
-     card pulls away, the phone that leaves shows a dark screen, not a hole. */
-  .hero.is-motion .hand__screen {
-    background: var(--ink);
+  /* Layers share the stage's stacking context: panel shape, then the title,
+     then the sequence, then the card text and the clients. */
+  .hero.is-motion .hero__software {
+    isolation: auto;
+    overflow: visible;
   }
 
-  .hero.is-motion .hand,
-  .hero.is-motion .character img {
-    will-change: transform;
+  .hero.is-motion .shape {
+    z-index: 0;
+  }
+
+  .hero.is-motion .hero__intro {
+    z-index: 1;
+  }
+
+  .hero.is-motion .intro-frame,
+  .hero.is-motion .character {
+    display: none;
+  }
+
+  .hero.is-motion .frames {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .hero.is-motion .frames canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero.is-motion .card,
+  .hero.is-motion .hero__clients {
+    z-index: 3;
   }
 
   /* Same query as STACKED_QUERY in geometry.ts: phones and portrait tablets. */
   @media (max-width: 720px), (max-width: 1023px) and (orientation: portrait) {
     .hero__intro {
-      /* Mobile: sized by width so the hand fills the panel width. */
-      --img-w: 210cqw;
-      --img-h: calc(var(--img-w) * 1125 / 2000);
+      /* Mobile: the phone takes 31.8 % of the panel width. */
+      --k: calc(100cqw * 0.318 / 320);
     }
 
     .card__inner {

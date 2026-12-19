@@ -1,70 +1,320 @@
 ---
+// Site footer, with the layout and content of highbuilds.com.
+// `reveal`: on the home page the footer sits pinned under Contacto and is
+// uncovered as Contacto scrolls up off it (BaseLayout's .contact-stack);
+// --reveal (0 -> 1) only drives the finishing touch.
 import Logo from '../ui/Logo.astro';
-import Container from '../ui/Container.astro';
-import { navLinks, legalLinks } from '../../data/site';
+import { contact, legalLinks } from '../../data/site';
+import { brandIcons } from '../../data/brand-icons';
+
+interface Props {
+  reveal?: boolean;
+}
+
+const { reveal = false } = Astro.props;
+
+const LIVE = 'https://highbuilds.com';
+
+const columns = [
+  {
+    title: 'Productos',
+    links: [
+      { label: 'HighBOS', href: '/highbos' },
+      { label: 'HighPOS', href: '/highpos' },
+      { label: 'Servicios', href: '/servicios' },
+      { label: 'Asesoría', href: '/asesoria' },
+    ],
+  },
+  {
+    title: 'Navegar',
+    links: [
+      { label: 'Nosotros', href: '/nosotros' },
+      { label: 'Equipo', href: `${LIVE}/#equipo` },
+      { label: 'Proyectos', href: `${LIVE}/proyectos/` },
+      { label: 'Blog', href: `${LIVE}/blog/` },
+      { label: 'Trabaja con nosotros', href: `${LIVE}/unetenos/` },
+      { label: 'FAQ', href: '/#preguntas' },
+    ],
+  },
+  {
+    title: 'Contacto',
+    links: [
+      { label: 'WhatsApp', href: contact.whatsapp, external: true },
+      { label: 'Email', href: `mailto:${contact.email}` },
+    ],
+  },
+];
+
+const social = [
+  { label: 'Instagram', href: contact.social[0].href, icon: brandIcons.instagram },
+  { label: 'TikTok', href: contact.social[1].href, icon: brandIcons.tiktok },
+  { label: 'Facebook', href: contact.social[2].href, icon: brandIcons.facebook },
+];
+
+const year = new Date().getFullYear();
 ---
 
-<footer class="footer section--ink">
-  <Container>
-    <div class="top">
-      <a href="/" class="brand" aria-label="HighBuilds, inicio"><Logo tone="dark" size={36} /></a>
-      <nav aria-label="Pie de página">
-        <ul role="list" class="links">
-          {navLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+<footer class:list={['footer', { 'footer--reveal': reveal }]} data-footer-reveal={reveal ? '' : undefined}>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="brand">
+        <a href="/" class="brand__logo" aria-label="HighBuilds, inicio"><Logo tone="dark" size={32} /></a>
+        <p class="footer-tag">Creamos tecnología que te pone en el mapa.</p>
+        <ul class="footer-social" role="list">
+          {
+            social.map((s) => (
+              <li>
+                <a href={s.href} target="_blank" rel="noopener" aria-label={s.label} title={s.label}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={s.icon} />
+                  </svg>
+                </a>
+              </li>
+            ))
+          }
         </ul>
-      </nav>
+      </div>
+
+      {
+        columns.map((col) => (
+          <nav aria-label={col.title}>
+            <h2 class="footer-h">{col.title}</h2>
+            <ul role="list">
+              {col.links.map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    {...('external' in l && l.external ? { target: '_blank', rel: 'noopener' } : {})}
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+
+      <div>
+        <h2 class="footer-h">Empresa</h2>
+        <ul role="list" class="facts">
+          <li>{contact.city}</li>
+          <li>{contact.hours}</li>
+          <li>{contact.availability}</li>
+        </ul>
+      </div>
     </div>
-    <div class="bottom">
-      <ul role="list" class="legal">
-        {legalLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-      </ul>
-      <p>Hecho en Bogotá</p>
+
+    <div class="footer-bottom">
+      <span>© {year} HighBuilds S.A.S · {contact.city}</span>
+      <span class="legal">
+        {legalLinks.map((l) => <a class="footer-legal" href={l.href}>{l.label}</a>)}
+      </span>
+      <span class="signature">Hecho con tiempo y criterio.</span>
     </div>
-  </Container>
+  </div>
 </footer>
+
+<script>
+  // --reveal = share of the footer already uncovered (0 -> 1), rAF-batched.
+  // Its position needs no JS: it is sticky under Contacto (BaseLayout).
+  const footer = document.querySelector<HTMLElement>('[data-footer-reveal]');
+  // The section above (Contacto), skipping scripts and styles the build may leave in between.
+  let cover = footer?.previousElementSibling as HTMLElement | null;
+  while (cover && /^(SCRIPT|STYLE|LINK)$/.test(cover.tagName)) cover = cover.previousElementSibling as HTMLElement | null;
+  if (footer && cover) {
+    const above = cover;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const vh = window.innerHeight;
+      const shown = Math.min(footer.offsetHeight, vh);
+      const uncovered = vh - above.getBoundingClientRect().bottom;
+      const p = Math.max(0, Math.min(1, uncovered / Math.max(1, shown)));
+      footer.style.setProperty('--reveal', p.toFixed(3));
+    };
+    const request = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    request();
+  }
+</script>
 
 <style>
   .footer {
-    padding-block: var(--space-2xl) var(--space-l);
+    --line: rgb(228 228 228 / 0.1);
+    --mute: #8c8c84;
+    position: relative;
+    padding: 60px 0 40px;
+    border-top: 1px solid var(--line);
+    background: var(--ink);
+    color: var(--paper);
+    --focus-ring: var(--lavender);
   }
-  .top {
+
+  .wrap {
+    width: 100%;
+    max-width: calc(var(--container-default) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.4fr repeat(4, 1fr);
+    gap: 40px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .footer-h {
+    margin: 0 0 16px;
+    font-family: var(--font-body);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  a {
+    color: rgb(228 228 228 / 0.8);
+    font-size: 0.90625rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  a:hover {
+    color: #fff;
+  }
+
+  .facts {
+    font-size: 0.90625rem;
+    color: rgb(228 228 228 / 0.8);
+  }
+
+  .brand__logo {
+    display: inline-flex;
+    border-radius: var(--radius-s);
+  }
+
+  .footer-tag {
+    max-width: 26ch;
+    margin: 18px 0 0;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.2;
+    color: rgb(228 228 228 / 0.85);
+  }
+
+  .footer-social {
+    flex-direction: row;
+    margin-top: 22px;
+  }
+
+  .footer-social a {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgb(228 228 228 / 0.18);
+    border-radius: 50%;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .footer-social a:hover {
+    border-color: rgb(228 228 228 / 0.5);
+    background: rgb(228 228 228 / 0.06);
+  }
+
+  .footer-social svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .footer-bottom {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--space-l);
-    padding-bottom: var(--space-xl);
-    border-bottom: 1px solid var(--line-dark);
+    align-items: center;
+    gap: 14px;
+    padding-top: 28px;
+    font-size: 0.78125rem;
+    color: var(--mute);
   }
-  .brand {
-    text-decoration: none;
-  }
-  .links,
+
   .legal {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-m);
+    gap: 6px 18px;
   }
-  a {
+
+  .footer-legal {
+    font-size: 0.78125rem;
+    color: var(--mute);
+  }
+
+  .footer-legal:hover {
     color: var(--paper);
-    text-underline-offset: 0.25em;
   }
-  .links a {
-    text-decoration: none;
+
+  .signature {
+    font-family: var(--font-display);
   }
-  .links a:hover,
-  .legal a:hover {
-    color: var(--lavender);
+
+  /* Home: settles from slightly sunk and dimmed as Contacto uncovers it. */
+  .footer--reveal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #000;
+    opacity: calc((1 - var(--reveal, 1)) * 0.45);
+    pointer-events: none;
   }
-  .bottom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-s);
-    padding-top: var(--space-m);
-    font-size: var(--step--1);
-    color: var(--paper-muted);
+
+  .footer--reveal .wrap {
+    transform: translateY(calc((1 - var(--reveal, 1)) * 48px)) scale(calc(0.96 + var(--reveal, 1) * 0.04));
+    transform-origin: 50% 100%;
   }
-  .legal a {
-    color: var(--paper-muted);
+
+  @media (max-width: 1000px) {
+    .footer-top {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+    .brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .footer-top {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer--reveal .wrap {
+      transform: none;
+    }
   }
 </style>

@@ -53,11 +53,44 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    {
+      Astro.slots.has('stack') ? (
+        <div class="contact-stack">
+          <slot name="stack" />
+          <Footer reveal />
+        </div>
+      ) : (
+        <Footer />
+      )
+    }
   </body>
 </html>
 
 <style>
+  /* Home: the footer stays pinned to the bottom of the screen under the last
+     section (Contacto), which scrolls up off it, as on highbuilds.com. The
+     wrapper bounds the sticky range to that section. */
+  .contact-stack {
+    position: relative;
+    z-index: 2;
+    background: var(--ink);
+  }
+
+  .contact-stack > :global(.footer) {
+    position: sticky;
+    bottom: 0;
+    z-index: 0;
+    isolation: isolate;
+  }
+
+  .contact-stack > :global(section) {
+    position: relative;
+    z-index: 3;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    /* lifts off the footer */
+    box-shadow: 0 40px 80px rgb(0 0 0 / 0.55);
+  }
+
   .skip-link {
     position: fixed;
     top: 0.75rem;

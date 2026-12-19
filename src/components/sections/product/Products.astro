@@ -22,10 +22,11 @@ const posFrom = formatPrice(highpos.price);
     <div class="grid">
       <article class="card card--main" aria-labelledby="p-highbos">
         <div class="mockwrap"><HighbosMock /></div>
-        <h3 id="p-highbos" class="name">HighBOS</h3>
+        <h3 id="p-highbos" class="name">HighBOS <span class="includes">Incluye HighPOS</span></h3>
         <p class="phrase">
           Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y
-          finanzas en un solo sistema, configurado para tu sector.
+          finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto
+          de venta HighPOS ya viene adentro.
         </p>
         <p class="from"><span>Desde</span> <strong>{bosFrom}</strong></p>
         <Button href="/highbos" variant="primary" tone="light" size="lg">Conocer HighBOS</Button>
@@ -34,8 +35,8 @@ const posFrom = formatPrice(highpos.price);
         <div class="mockwrap"><HighposMock /></div>
         <h3 id="p-highpos" class="name">HighPOS</h3>
         <p class="phrase">
-          El punto de venta para restaurantes y cafeterías. Va dentro de HighBOS: misma cuenta,
-          mismos datos.
+          El punto de venta para restaurantes y cafeterías. Viene incluido en HighBOS: misma
+          cuenta, mismos datos. Si solo necesitas la caja, también lo tienes por separado.
         </p>
         <p class="from"><span>Desde</span> <strong>{posFrom}</strong></p>
         <Button href="/highpos" variant="secondary" tone="light">Conocer HighPOS</Button>
@@ -75,7 +76,24 @@ const posFrom = formatPrice(highpos.price);
     font-size: var(--step-2);
   }
   .card--main .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
     font-size: var(--step-3);
+  }
+  .includes {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
   .phrase {
     max-width: 34rem;

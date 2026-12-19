@@ -1,32 +1,54 @@
 // Pure layout math for the hero -> card transition. No DOM access here.
-// All coordinates are in CSS px relative to the lavender panel (top-left = 0,0).
+// All coordinates are in CSS px relative to the hero stage (top-left = 0,0).
+//
+// The transition plays an image sequence (public/images/hero/frames): frame 0 is
+// the hand holding the phone, the last frame is the character holding it. The
+// lavender panel itself shrinks into the stepped card while the ink frame around
+// it grows. The sequence is drawn in one box that moves from the hero position
+// (introBox) to the final one (Layout.character).
 
-/** hero-hand-phone.webp, measured on the 2000x1125 source (alpha < 50 %). */
-export const HAND = {
-  w: 2000,
-  h: 1125,
-  /** Transparent screen hole: x 823..1125, y 257..886 inclusive. */
-  screen: { x: 823, y: 257, w: 303, h: 630, r: 36 },
-  /** First opaque row (top of the phone). */
-  top: 241,
+/** Image sequence, measured on the 1920x1080 sources. */
+export const FRAME = {
+  w: 1920,
+  h: 1080,
+  count: 106,
+  /** Dark half-transparent fringe on every edge: never drawn. */
+  inset: 4,
+  /** Last row drawn: the bottom edge, where hand and body are cut. */
+  bottom: 1076,
+  /** Last column drawn: the right edge, where the character is cut in frames 6..81. */
+  right: 1916,
 } as const;
 
-/** character.webp, measured on the 1944x2000 source. */
+/** Frames whose content is cut by the top edge of the source (the hair). */
+export const TOP_CUT_LAST = 57;
+/** First frame where the character is complete, so its ears may leave the card. */
+export const EARS_FREE = 84;
+
+/** Frame 0: the phone, measured with alpha > 50 %. */
+export const INTRO = {
+  /** Horizontal center of the phone. */
+  phoneCx: 935,
+  /** Top of the phone. */
+  phoneTop: 230,
+  /** Phone width. */
+  phoneW: 320,
+} as const;
+
+/** Last frame: the character. */
 export const CHAR = {
-  w: 1944,
-  h: 2000,
   /** Tip of the tallest ear. */
-  earTip: 24,
+  earTip: 179,
   /** Top of the hair between the ears: the card's top edge sits here. */
-  hairTop: 200,
-  /** Rightmost opaque column (bottom of the jacket). */
-  right: 1915,
-  /** Column through the hand and forearm that holds the phone (opaque from y 1128 down). */
-  armX: 330,
+  hairTop: 250,
+  /** Rightmost opaque column (shoulder). */
+  right: 1794,
+  /** Column through the hand and forearm that hold the phone: the step sits here. */
+  armX: 1080,
   /** Left edge of the forearm below the phone. */
-  armLeft: 124,
+  armLeft: 985,
   /** Left edge of the phone. */
-  phoneLeft: 40,
+  phoneLeft: 939,
 } as const;
 
 /** Bottom of the pill nav, in viewport px (pill top 16 + height 56). */
@@ -62,13 +84,11 @@ export interface Layout {
   /** Box for the card text (left part on desktop, top part on mobile). */
   content: Box;
   clients: Box;
-  /** Character image box. */
+  /** Box of the whole last frame (FRAME.w x FRAME.h), so the character lands in the card. */
   character: Box;
   showCharacter: boolean;
-  /** clip-path for the character layer: cut by the card's bottom edge. */
+  /** clip-path for the character in the final state: cut by the card's bottom edge. */
   characterClip: string;
-  /** Distance the character must drop to be fully hidden below the card bottom. */
-  characterHide: number;
 }
 
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -80,9 +100,79 @@ export const smoothstep = (e0: number, e1: number, x: number) => {
 
 const n = (v: number) => (Math.round(v * 100) / 100).toString();
 
+/** Corner smoothing: 0 is a circular arc, 0.6 is close to Apple's continuous corners. */
+export const SMOOTHING = 0.6;
+
+const rad = (deg: number) => (deg * Math.PI) / 180;
+
+interface Corner {
+  /** Where the curve starts, on the incoming edge. */
+  start: [number, number];
+  /** Where it ends, on the outgoing edge. */
+  end: [number, number];
+  /** "C A C" from `start` to `end`. */
+  d: string;
+}
+
 /**
- * SVG path for the stepped card. The command structure is identical for every
- * input (radius 0 arcs are straight lines), so any two shapes interpolate.
+ * One smooth corner at vertex (vx, vy). The path arrives along the unit vector
+ * (ux, uy) and leaves along (wx, wy); `sweep` 1 turns right (convex in a
+ * clockwise path), 0 turns left. Figma's corner smoothing (as in figma-squircle):
+ * bezier, circular arc, bezier, so the curvature grows instead of jumping.
+ * `limit` caps how far from the vertex the curve may start: the smoothing gives
+ * way first, then the radius. The commands are always the same, so any two
+ * corners interpolate.
+ */
+function smoothCorner(
+  vx: number,
+  vy: number,
+  ux: number,
+  uy: number,
+  wx: number,
+  wy: number,
+  radius: number,
+  limit: number,
+  sweep: 0 | 1,
+): Corner {
+  const r = clamp(radius, 0, Math.max(0, limit));
+  let xi = SMOOTHING;
+  let p = (1 + xi) * r;
+  if (p > limit) {
+    xi = r > 0 ? Math.max(0, limit / r - 1) : 0;
+    p = (1 + xi) * r;
+  }
+  const arc = 90 * (1 - xi);
+  const L = Math.sin(rad(arc / 2)) * r * Math.SQRT2;
+  const alpha = (90 - arc) / 2;
+  const p34 = r * Math.tan(rad(alpha / 2));
+  const beta = 45 * xi;
+  const c = p34 * Math.cos(rad(beta));
+  const dd = c * Math.tan(rad(beta));
+  const b = Math.max(0, (p - L - c - dd) / 3);
+  const a = 2 * b;
+
+  // Point at `along` on the incoming direction and `across` on the outgoing one, from S.
+  const sx = vx - ux * p;
+  const sy = vy - uy * p;
+  const at = (along: number, across: number) => `${n(sx + ux * along + wx * across)} ${n(sy + uy * along + wy * across)}`;
+  const e = a + b + c;
+  return {
+    start: [sx, sy],
+    end: [vx + wx * p, vy + wy * p],
+    d: [
+      `C ${at(a, 0)} ${at(a + b, 0)} ${at(e, dd)}`,
+      `A ${n(r)} ${n(r)} 0 0 ${sweep} ${at(e + L, dd + L)}`,
+      `C ${at(e + L + dd, dd + L + c)} ${at(e + L + dd, dd + L + b + c)} ${at(p, p)}`,
+    ].join(' '),
+  };
+}
+
+const lineTo = (c: Corner) => `L ${n(c.start[0])} ${n(c.start[1])}`;
+
+/**
+ * SVG path for the stepped card, with smooth corners. The command structure is
+ * identical for every input (radius 0 corners are straight), so any two shapes
+ * interpolate.
  */
 export function shapePath(s: Shape): string {
   const { x0, y0, x1, y1 } = s;
@@ -90,43 +180,45 @@ export function shapePath(s: Shape): string {
   const h = Math.max(0, y1 - y0);
   const depth = clamp(s.depth, 0, h);
   const yL = y1 - depth;
-  const r = clamp(s.r, 0, Math.min(w / 2, h / 2, (yL - y0) / 2));
-  const rs = clamp(s.stepR, 0, Math.min(depth / 2, w / 4));
-  const sx = clamp(s.stepX, x0 + r + rs, Math.max(x0 + r + rs, x1 - r - rs));
+  const limit = Math.max(0, Math.min(w / 2, h / 2, (yL - y0) / 2));
+  const stepLimit = Math.max(0, Math.min(depth / 2, w / 4));
+  const r = clamp(s.r, 0, limit);
+  const rs = clamp(s.stepR, 0, stepLimit);
+  const pr = Math.min((1 + SMOOTHING) * r, limit);
+  const ps = Math.min((1 + SMOOTHING) * rs, stepLimit);
+  const sx = clamp(s.stepX, x0 + pr + ps, Math.max(x0 + pr + ps, x1 - pr - ps));
+
+  const tl = smoothCorner(x0, y0, 0, -1, 1, 0, r, limit, 1);
+  const tr = smoothCorner(x1, y0, 1, 0, 0, 1, r, limit, 1);
+  const br = smoothCorner(x1, y1, 0, 1, -1, 0, r, limit, 1);
+  const so = smoothCorner(sx, y1, -1, 0, 0, -1, rs, stepLimit, 1);
+  const si = smoothCorner(sx, yL, 0, -1, -1, 0, rs, stepLimit, 0);
+  const bl = smoothCorner(x0, yL, -1, 0, 0, -1, r, limit, 1);
 
   return [
-    `M ${n(x0 + r)} ${n(y0)}`,
-    `H ${n(x1 - r)}`,
-    `A ${n(r)} ${n(r)} 0 0 1 ${n(x1)} ${n(y0 + r)}`,
-    `V ${n(y1 - r)}`,
-    `A ${n(r)} ${n(r)} 0 0 1 ${n(x1 - r)} ${n(y1)}`,
-    `H ${n(sx + rs)}`,
-    `A ${n(rs)} ${n(rs)} 0 0 1 ${n(sx)} ${n(y1 - rs)}`,
-    `V ${n(yL + rs)}`,
-    `A ${n(rs)} ${n(rs)} 0 0 0 ${n(sx - rs)} ${n(yL)}`,
-    `H ${n(x0 + r)}`,
-    `A ${n(r)} ${n(r)} 0 0 1 ${n(x0)} ${n(yL - r)}`,
-    `V ${n(y0 + r)}`,
-    `A ${n(r)} ${n(r)} 0 0 1 ${n(x0 + r)} ${n(y0)}`,
+    `M ${n(tl.end[0])} ${n(tl.end[1])}`,
+    lineTo(tr),
+    tr.d,
+    lineTo(br),
+    br.d,
+    lineTo(so),
+    so.d,
+    lineTo(si),
+    si.d,
+    lineTo(bl),
+    bl.d,
+    lineTo(tl),
+    tl.d,
     'Z',
   ].join(' ');
 }
 
-/** Shape of the phone screen: a plain rounded rect. */
-export function screenShape(b: Box, r: number): Shape {
-  return {
-    x0: b.x,
-    y0: b.y,
-    x1: b.x + b.w,
-    y1: b.y + b.h,
-    r,
-    stepX: b.x + b.w / 2,
-    depth: 0,
-    stepR: 0,
-  };
+/** The whole lavender panel: where the transition starts. */
+export function panelShape(pw: number, ph: number, r: number): Shape {
+  return { x0: 0, y0: 0, x1: pw, y1: ph, r, stepX: pw / 2, depth: 0, stepR: 0 };
 }
 
-/** Interpolates screen -> card. The step grows in the second half so the card reads as one stretching object. */
+/** Interpolates panel -> card. The step grows in the second half so the panel reads as one shrinking object. */
 export function morphShape(from: Shape, to: Shape, m: number): Shape {
   const d = smoothstep(0.35, 1, m);
   return {
@@ -141,10 +233,49 @@ export function morphShape(from: Shape, to: Shape, m: number): Shape {
   };
 }
 
+export function lerpBox(a: Box, b: Box, t: number): Box {
+  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) };
+}
+
+/**
+ * Scale of frame 0 in the hero (CSS px per source px). Mirrors --k in Hero.astro.
+ * Desktop: the phone top at 36 % of the panel, but at least wide enough for the
+ * source's right edge to reach the panel's right edge (the character enters cut
+ * by it from frame 6), up to the point where the title would lose its room.
+ * Mobile: the phone 31.8 % of the panel width.
+ */
+export function introScale(pw: number, ph: number, mobile: boolean): number {
+  if (mobile) return (pw * 0.318) / INTRO.phoneW;
+  const byHeight = (ph * 0.64) / (FRAME.bottom - INTRO.phoneTop);
+  const byWidth = pw / 2 / (FRAME.right - INTRO.phoneCx);
+  return Math.min(Math.max(byHeight, byWidth), byHeight * 1.22);
+}
+
+/** Box of frame 0 in the hero: phone centered, cut edge resting on the panel bottom. */
+export function introBox(pw: number, ph: number, mobile: boolean): Box {
+  const k = introScale(pw, ph, mobile);
+  return { x: pw / 2 - INTRO.phoneCx * k, y: ph - FRAME.bottom * k, w: FRAME.w * k, h: FRAME.h * k };
+}
+
+/**
+ * clip-path for the sequence on desktop: cut by the card's right and bottom
+ * edges (same smooth corners as the card), and by `top`. Open to the left, so the hand that
+ * holds the phone can fall over the step.
+ */
+export function sequenceClip(x1: number, top: number, y1: number, r: number): string {
+  const limit = Math.max(0, (y1 - top) / 2);
+  const tr = smoothCorner(x1, top, 1, 0, 0, 1, r, limit, 1);
+  const br = smoothCorner(x1, y1, 0, 1, -1, 0, r, limit, 1);
+  return (
+    `path('M -4000 ${n(top)} ${lineTo(tr)} ${tr.d} ${lineTo(br)} ${br.d} ` +
+    `L -4000 ${n(y1)} Z')`
+  );
+}
+
 /**
  * Final layout of the card, its text, the client slots and the character.
  * `measure(width)` returns the natural height of the card text at that width.
- * `navBottom` is the bottom of the pill nav in panel coordinates; `textPad` is the
+ * `navBottom` is the bottom of the pill nav in stage coordinates; `textPad` is the
  * card text's left padding, so the client slots line up with the text.
  */
 export function computeLayout(
@@ -160,32 +291,6 @@ export function computeLayout(
     : desktopLayout(pw, ph, navBottom, textPad, measure);
 }
 
-/**
- * Box of the hand image in panel coordinates, untransformed. Mirrors the CSS in
- * Hero.astro (.hero__intro --img-w/--img-h and .hand): desktop sizes it by height
- * (81.4 % of the panel), mobile by width (210 %); centered, resting on the bottom.
- * Computed instead of measured so it never depends on the current scroll transform.
- */
-export function handBox(pw: number, ph: number, mobile: boolean): Box {
-  const w = mobile ? pw * 2.1 : ((ph * 0.814) * HAND.w) / HAND.h;
-  const h = (w * HAND.h) / HAND.w;
-  return { x: pw / 2 - w / 2, y: ph - h, w, h };
-}
-
-/** Phone screen shape for a hand box. */
-export function screenOf(hand: Box): Shape {
-  const k = hand.w / HAND.w;
-  return screenShape(
-    {
-      x: hand.x + HAND.screen.x * k,
-      y: hand.y + HAND.screen.y * k,
-      w: HAND.screen.w * k,
-      h: HAND.screen.h * k,
-    },
-    HAND.screen.r * k,
-  );
-}
-
 function desktopLayout(pw: number, ph: number, nb: number, pad: number, measure: (w: number) => number): Layout {
   const side = clamp(pw * 0.045, 20, 72);
   const cardW = Math.min(pw - 2 * side, 1280);
@@ -196,19 +301,20 @@ function desktopLayout(pw: number, ph: number, nb: number, pad: number, measure:
 
   // Ears fully above the top edge: the card top sits at the hair line (hairTop),
   // and the ear tips (earTip) must stay clear of the nav. Solved for y0.
-  const k = (CHAR.hairTop - CHAR.earTip) / (CHAR.h - CHAR.hairTop);
+  const k = (CHAR.hairTop - CHAR.earTip) / (FRAME.bottom - CHAR.hairTop);
   const y0 = Math.max(nb + Math.max(ph * 0.05, 40), (nb + 20 + k * y1) / (1 + k));
   const cardH = y1 - y0;
 
-  // Scale that puts the hair line on the top edge and the image bottom on the bottom edge.
-  const sEars = cardH / (CHAR.h - CHAR.hairTop);
+  // Scale that puts the hair line on the top edge and the cut bottom on the bottom edge.
+  const sEars = cardH / (FRAME.bottom - CHAR.hairTop);
   // Left part ~50-60 % of the card, so the character fits in the right part.
   const stepX = clamp(x1 - 6 - (CHAR.right - CHAR.armX) * sEars, x0 + cardW * 0.5, x0 + cardW * 0.6);
   const sRight = (x1 - 6 - stepX) / (CHAR.right - CHAR.armX);
   const s = Math.min(sEars, sRight);
-  const imgTop = s === sEars ? y0 - CHAR.hairTop * s : y1 - CHAR.h * s;
+  // The cut bottom of the frame always rests on the card's bottom edge.
+  const imgTop = y1 - FRAME.bottom * s;
   const imgLeft = stepX - CHAR.armX * s;
-  const character: Box = { x: imgLeft, y: imgTop, w: CHAR.w * s, h: CHAR.h * s };
+  const character: Box = { x: imgLeft, y: imgTop, w: FRAME.w * s, h: FRAME.h * s };
 
   // Text box: from the card's left edge to just before the character's phone.
   const contentRight = imgLeft + CHAR.phoneLeft * s - 12;
@@ -228,8 +334,7 @@ function desktopLayout(pw: number, ph: number, nb: number, pad: number, measure:
     clients: { x: x0 + pad, y: yL, w: Math.max(0, clientsRight - (x0 + pad)), h: gap },
     character,
     showCharacter: true,
-    characterClip: `path('M -4000 -4000 H ${n(x1)} V ${n(y1 - r)} A ${r} ${r} 0 0 1 ${n(x1 - r)} ${n(y1)} H -4000 Z')`,
-    characterHide: y1 - (imgTop + CHAR.earTip * s) + 8,
+    characterClip: sequenceClip(x1, -4000, y1, r),
   };
 }
 
@@ -239,28 +344,26 @@ function mobileLayout(pw: number, ph: number, nb: number, measure: (w: number) =
   const cardW = x1 - x0;
   const r = 24;
   const y0 = nb + 14;
-  const clientsH = 64;
+  const clientsH = 76;
   const y1 = ph - clientsH - 8;
 
   const contentH = measure(cardW);
   const textBottom = y0 + contentH;
   const room = y1 - textBottom;
 
-  // Character under the text, cut by the card's bottom edge.
-  const s = Math.max(0.08, Math.min(room / 1150, (cardW * 1.02) / CHAR.w));
-  const imgTop = textBottom - CHAR.earTip * s - 4;
-  const imgLeft = x1 - CHAR.right * s;
-  const character: Box = { x: imgLeft, y: imgTop, w: CHAR.w * s, h: CHAR.h * s };
+  // Character under the text, its cut bottom on the card's bottom edge, centered.
+  const s = Math.max(0.05, Math.min((room - 4) / (FRAME.bottom - CHAR.earTip), cardW / (CHAR.right - CHAR.phoneLeft)));
+  const imgTop = y1 - FRAME.bottom * s;
+  const imgLeft = (x0 + x1) / 2 - ((CHAR.phoneLeft + CHAR.right) / 2) * s;
+  const character: Box = { x: imgLeft, y: imgTop, w: FRAME.w * s, h: FRAME.h * s };
+  const shape: Shape = { x0, y0, x1, y1, r, stepX: x1 - r, depth: 0, stepR: 0 };
 
   return {
-    shape: { x0, y0, x1, y1, r, stepX: x1 - r, depth: 0, stepR: 0 },
+    shape,
     content: { x: x0, y: y0, w: cardW, h: contentH },
     clients: { x: x0, y: y1 + 4, w: cardW, h: clientsH },
     character,
     showCharacter: room >= 110,
-    characterClip:
-      `path('M ${n(x0)} -4000 H ${n(x1)} V ${n(y1 - r)} A ${r} ${r} 0 0 1 ${n(x1 - r)} ${n(y1)} ` +
-      `H ${n(x0 + r)} A ${r} ${r} 0 0 1 ${n(x0)} ${n(y1 - r)} Z')`,
-    characterHide: y1 - (imgTop + CHAR.earTip * s) + 8,
+    characterClip: `path('${shapePath(shape)}')`,
   };
 }

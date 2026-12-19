@@ -5,8 +5,11 @@
 //           floating pill as the page scrolls. The morph is driven by one CSS
 //           custom property, --p (0 = tab, 1 = pill), so it is continuous.
 // 'pill' -> floating pill from the start (subpages).
+// Layout (from highbuilds.com): logo left, page links in a centred pill, CTA right.
+// Once it is the pill, its lettering is cut out of it (nav-knockout.ts): the
+// pill takes the inverse tone of the section behind it, split where two
+// sections meet, and the page shows through the letters.
 import Logo from '../ui/Logo.astro';
-import Button from '../ui/Button.astro';
 import { navLinks, cta } from '../../data/site';
 
 interface Props {
@@ -20,7 +23,9 @@ const isCurrent = (href: string) => current === href;
 ---
 
 <header class="nav" data-nav data-start={start} data-nav-state={start} style={`--p: ${start === 'pill' ? 1 : 0}`}>
-  <div class="nav__bar">
+  <div class="nav__bar" data-nav-bar>
+    <span class="nav__bg nav__bg--base" aria-hidden="true"></span>
+    <span class="nav__bg nav__bg--pill" aria-hidden="true" data-nav-bg></span>
     <span class="nav__flare nav__flare--l" aria-hidden="true"></span>
     <span class="nav__flare nav__flare--r" aria-hidden="true"></span>
 
@@ -42,20 +47,19 @@ const isCurrent = (href: string) => current === href;
       </ul>
     </nav>
 
-    <div class="nav__cta">
-      <Button href={cta.team.href} tone="dark">{cta.team.label}</Button>
+    <div class="nav__end">
+      <a class="nav__cta" href={cta.team.href}><span>{cta.team.label}</span></a>
+      <button
+        class="nav__toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-panel"
+        data-nav-toggle
+      >
+        <span class="visually-hidden" data-nav-toggle-label>Abrir menú</span>
+        <span class="nav__toggle-icon" aria-hidden="true"></span>
+      </button>
     </div>
-
-    <button
-      class="nav__toggle"
-      type="button"
-      aria-expanded="false"
-      aria-controls="nav-panel"
-      data-nav-toggle
-    >
-      <span class="visually-hidden" data-nav-toggle-label>Abrir menú</span>
-      <span class="nav__toggle-icon" aria-hidden="true"></span>
-    </button>
 
     <div class="nav__panel" id="nav-panel" data-nav-panel hidden>
       <nav aria-label="Principal (móvil)">
@@ -71,12 +75,14 @@ const isCurrent = (href: string) => current === href;
           }
         </ul>
       </nav>
-      <Button href={cta.team.href} tone="dark" size="lg">{cta.team.label}</Button>
+      <a class="nav__panel-cta" href={cta.team.href}>{cta.team.label}</a>
     </div>
   </div>
 </header>
 
 <script>
+  import { initNavKnockout } from './nav-knockout';
+
   // Scroll distance (px) over which the tab becomes a pill.
   const MORPH_DISTANCE = 140;
 
@@ -84,6 +90,7 @@ const isCurrent = (href: string) => current === href;
 
   if (nav) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const knockout = initNavKnockout(nav);
 
     // Tab -> pill, only on pages that start as a tab (the home page).
     if (nav.dataset.start === 'tab') {
@@ -99,6 +106,8 @@ const isCurrent = (href: string) => current === href;
         lastP = p;
         nav.style.setProperty('--p', p);
         nav.dataset.navState = Number(p) < 0.5 ? 'tab' : 'pill';
+        // The lettering is cut out only once the pill has its final shape.
+        knockout?.set(p === '1.0000');
       };
       const request = () => {
         if (!queued) {
@@ -110,6 +119,8 @@ const isCurrent = (href: string) => current === href;
       window.addEventListener('resize', request);
       reduce.addEventListener('change', request);
       update();
+    } else {
+      knockout?.set(true);
     }
 
     // Mobile menu.
@@ -158,6 +169,8 @@ const isCurrent = (href: string) => current === href;
     --bar-h: 56px;
     --pill-top: 16px;
     --flare: calc(var(--q) * 20px);
+    --tab-w: min(1180px, calc(100% - 2 * (var(--frame) + 20px) - 8vw));
+    --pill-w: min(880px, calc(100% - 2 * var(--frame) - 16px));
 
     position: fixed;
     inset: 0 0 auto;
@@ -165,26 +178,65 @@ const isCurrent = (href: string) => current === href;
     display: flex;
     justify-content: center;
     pointer-events: none;
+    /* The bar is ink: keep the focus ring visible on it. */
+    --focus-ring: var(--lavender);
   }
 
   .nav__bar {
     position: relative;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: clamp(1rem, 2vw, 2rem);
-    height: calc(var(--bar-h) + var(--q) * var(--frame));
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+    width: calc(var(--q) * var(--tab-w) + var(--p) * var(--pill-w));
+    height: calc(var(--bar-h) + var(--q) * (var(--frame) + 8px));
     margin-top: calc(var(--p) * var(--pill-top));
     /* While it is a tab, the top --frame px merge with the hero frame. */
-    padding: calc(var(--q) * var(--frame)) 6px 0 20px;
+    padding: calc(var(--q) * var(--frame)) 6px 0 calc(18px + var(--q) * 8px);
     border-radius: calc(var(--p) * var(--bar-h) / 2) calc(var(--p) * var(--bar-h) / 2) calc(var(--bar-h) / 2)
       calc(var(--bar-h) / 2);
-    background: var(--ink);
     color: var(--paper);
-    box-shadow:
-      /* Hairline ring so the ink pill stays distinct over ink sections. */
-      0 0 0 1px rgb(228 228 228 / calc(var(--p) * 0.24)),
-      0 12px 32px rgb(31 31 30 / calc(var(--p) * 0.22));
+    box-shadow: 0 12px 32px rgb(31 31 30 / calc(var(--p) * 0.22));
     pointer-events: auto;
+  }
+
+  .nav__bar > :not(.nav__bg, .nav__flare, .nav__panel) {
+    position: relative;
+  }
+
+  /* The bar's surface: its own layers so the pill can be masked. */
+  .nav__bg {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .nav__bg--pill {
+    background: var(--ink);
+  }
+
+  .nav__bg--base {
+    display: none;
+  }
+
+  /* Knockout: the base shows the sections' own colours through the holes (at .7,
+     so a bit of the content scrolling by shows through the letters); the pill is
+     the inverse tone, with the letters and the CTA cut out of its mask. */
+  .nav.is-knockout .nav__bg--base {
+    display: block;
+    background: var(--nav-page, var(--paper));
+    opacity: 0.7;
+  }
+
+  .nav.is-knockout .nav__bg--pill {
+    background: var(--nav-pill, var(--ink));
+    -webkit-mask: var(--nav-mask) 0 0 / 100% 100% no-repeat;
+    mask: var(--nav-mask) 0 0 / 100% 100% no-repeat;
+  }
+
+  .nav.is-knockout .nav__bar {
+    box-shadow: none;
   }
 
   /* Concave corners where the tab meets the frame. They shrink to 0 as it detaches. */
@@ -214,46 +266,127 @@ const isCurrent = (href: string) => current === href;
     );
   }
 
-  /* The bar is ink: keep the focus ring visible on it. */
-  .nav {
-    --focus-ring: var(--lavender);
-  }
-
   .nav__logo {
+    justify-self: start;
     display: inline-flex;
-    flex: none;
     text-decoration: none;
     border-radius: var(--radius-s);
   }
 
-  .nav__links ul {
-    display: flex;
-    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+  .nav__logo :global(.wordmark) {
+    transition: color 0.25s ease;
   }
 
-  .nav__links a,
-  .nav__panel nav a {
-    color: var(--paper-muted);
-    text-decoration: none;
-    font-weight: 500;
-    transition: color var(--duration-fast) var(--ease-out);
+  /* Page links: a pill of their own, centred in the bar. */
+  .nav__links ul {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid rgb(228 228 228 / calc(var(--q) * 0.18 + var(--p) * 0.14));
+    border-radius: var(--radius-pill);
+  }
+
+  .nav.is-knockout .nav__links ul {
+    border-color: transparent;
   }
 
   .nav__links a {
-    font-size: 0.9375rem;
+    display: block;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-pill);
+    color: var(--paper-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
     white-space: nowrap;
+    transition:
+      color 0.25s ease,
+      background-color var(--duration-fast) var(--ease-out);
   }
 
   .nav__links a:hover,
-  .nav__panel nav a:hover,
-  .nav__links a[aria-current='page'],
-  .nav__panel nav a[aria-current='page'] {
+  .nav__links a[aria-current='page'] {
     color: var(--paper);
+    background: rgb(228 228 228 / 0.08);
   }
 
-  .nav__cta {
+  .nav.is-knockout .nav__links a:hover,
+  .nav.is-knockout .nav__links a[aria-current='page'] {
+    background: rgb(128 128 128 / 0.22);
+  }
+
+  .nav__end {
+    justify-self: end;
     display: flex;
-    flex: none;
+    align-items: center;
+  }
+
+  /* CTA: WhatsApp green sweeps in on hover (as on highbuilds.com). */
+  .nav__cta {
+    --wa: #25d366;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.125rem;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--radius-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .nav__cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--wa);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .nav__cta span {
+    position: relative;
+    transition: color 0.25s ease;
+  }
+
+  .nav__cta:hover::before,
+  .nav__cta:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .nav__cta:hover span,
+  .nav__cta:focus-visible span {
+    color: #0b2614;
+    transition-delay: 0s;
+  }
+
+  /* Knockout: the real text stays for clicks and screen readers but turns
+     transparent over its hole; the CTA's fill is the hole itself. */
+  .nav.is-knockout .nav__logo :global(.wordmark),
+  .nav.is-knockout .nav__links a,
+  .nav.is-knockout .nav__cta span {
+    color: transparent;
+  }
+
+  .nav.is-knockout .nav__cta {
+    background: transparent;
+  }
+
+  .nav.is-knockout .nav__cta:hover span,
+  .nav.is-knockout .nav__cta:focus-visible span {
+    color: #0b2614;
   }
 
   /* Mobile toggle */
@@ -262,11 +395,16 @@ const isCurrent = (href: string) => current === href;
     place-items: center;
     width: 44px;
     height: 44px;
-    margin-left: auto;
     border: 0;
     border-radius: 50%;
     background: transparent;
     color: var(--paper);
+  }
+
+  /* On the knockout pill the bars take the colour of the section behind it, so
+     they read as cut out without being part of the mask. */
+  .nav.is-knockout .nav__toggle {
+    color: var(--nav-bar, var(--paper));
   }
 
   .nav__toggle-icon,
@@ -325,7 +463,7 @@ const isCurrent = (href: string) => current === href;
     border-radius: var(--radius-l);
     background: var(--ink);
     box-shadow:
-      0 0 0 1px rgb(228 228 228 / 0.24),
+      0 0 0 1px rgb(228 228 228 / 0.16),
       var(--shadow-m);
   }
 
@@ -339,38 +477,61 @@ const isCurrent = (href: string) => current === href;
     min-height: 48px;
     padding-inline: var(--space-s);
     border-radius: var(--radius-m);
+    color: var(--paper-muted);
     font-family: var(--font-display);
     font-size: var(--step-1);
+    font-weight: 500;
+    text-decoration: none;
   }
 
-  .nav__panel nav a:hover {
+  .nav__panel nav a:hover,
+  .nav__panel nav a[aria-current='page'] {
+    color: var(--paper);
     background: var(--ink-soft);
   }
 
-  /* Tighter desktop range so the six links and the button still fit. */
+  .nav__panel-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    border-radius: var(--radius-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--step-1);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* Tighter desktop range so the links and the button still fit. */
   @media (max-width: 1080px) and (min-width: 721px) {
-    .nav__bar {
-      gap: 0.875rem;
-      padding-left: 16px;
+    .nav {
+      --tab-w: calc(100% - 2 * (var(--frame) + 20px) - 2rem);
+      --pill-w: calc(100% - 2 * var(--frame) - 16px);
     }
-    .nav__links ul {
-      gap: 0.75rem;
+    .nav__bar {
+      gap: 0.5rem;
     }
     .nav__links a {
-      font-size: 0.875rem;
+      padding-inline: 0.625rem;
+      font-size: 0.8125rem;
     }
     .nav__logo :global(.wordmark) {
       display: none;
     }
-    .nav__cta :global(.btn) {
-      padding-inline: 1rem;
-      font-size: 0.9375rem;
+    .nav__cta {
+      padding-inline: 0.875rem;
+      font-size: 0.875rem;
     }
   }
 
   @media (max-width: 720px) {
+    .nav {
+      --tab-w: calc(100% - 2 * (var(--frame) + 28px));
+      --pill-w: calc(100% - 2 * (var(--frame) + 28px));
+    }
     .nav__bar {
-      width: calc(100% - 2 * (var(--frame) + 28px));
+      grid-template-columns: 1fr auto;
       padding-left: 16px;
     }
     .nav__links,
@@ -387,7 +548,9 @@ const isCurrent = (href: string) => current === href;
     .nav__toggle-icon::before,
     .nav__toggle-icon::after,
     .nav__links a,
-    .nav__panel nav a {
+    .nav__cta,
+    .nav__cta::before,
+    .nav__cta span {
       transition: none;
     }
   }

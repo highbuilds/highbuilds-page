@@ -1,6 +1,7 @@
 ---
-import Container from '../../ui/Container.astro';
+// "Por sector": the closing block of the comparison section (Compare.astro).
 import SectionHeading from '../../ui/SectionHeading.astro';
+
 
 const sectors = [
   {
@@ -31,37 +32,37 @@ const sectors = [
 ];
 ---
 
-<section id="sectores" class="section section--paper" aria-labelledby="sectores-title">
-  <Container>
-    <SectionHeading
-      id="sectores-title"
-      eyebrow="Por sector"
-      title="Tu sector ya viene configurado"
-      lede="Eliges tu plantilla y empiezas con los campos, estados y documentos de tu tipo de negocio."
-      tone="light"
-    />
-    <ul class="grid">
-      {
-        sectors.map((s) => (
-          <li class="card">
-            <h3 class="name">{s.name}</h3>
-            <p class="text">{s.text}</p>
-            <ul class="items">
-              {s.items.map((it) => <li>{it}</li>)}
-            </ul>
-            {s.href && (
-              <a class="more" href={s.href}>
-                Ver HighPOS <span aria-hidden="true">→</span>
-              </a>
-            )}
-          </li>
-        ))
-      }
-    </ul>
-  </Container>
-</section>
+<div id="sectores" class="embedded">
+  <SectionHeading
+    id="sectores-title"
+    eyebrow="Por sector"
+    title="Tu sector ya viene configurado"
+    lede="Eliges tu plantilla y empiezas con los campos, estados y documentos de tu tipo de negocio."
+    tone="light"
+  />
+  <ul class="grid">
+    {sectors.map((s) => (
+      <li class="card">
+        <h3 class="name">{s.name}</h3>
+        <p class="text">{s.text}</p>
+        <ul class="items">
+          {s.items.map((it) => <li>{it}</li>)}
+        </ul>
+        {s.href && (
+          <a class="more" href={s.href}>
+            Ver HighPOS <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</div>
 
 <style>
+  .embedded {
+    margin-top: var(--space-3xl);
+    scroll-margin-top: calc(var(--nav-height) + 2rem);
+  }
   .grid {
     list-style: none;
     padding: 0;
