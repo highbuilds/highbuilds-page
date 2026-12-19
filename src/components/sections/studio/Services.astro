@@ -40,12 +40,6 @@ const services = [
     desc: 'Asistentes que responden, califican y agendan por WhatsApp, web o teléfono. Disponibles 24/7 y con el tono de tu negocio. Transformamos leads en clientes y retomamos aquellos que llevan tiempo guardados.',
   },
   {
-    id: 'svc-auto',
-    short: 'Automatización',
-    title: 'Automatizaciones y software',
-    desc: 'Conectamos tus herramientas y eliminamos tareas repetitivas. Y cuando la herramienta no existe, la construimos: CRMs, paneles y sistemas a medida. ¡Cualquier idea podemos construirla!',
-  },
-  {
     id: 'svc-advisory',
     short: 'Asesoría',
     title: 'Asesoría tecnológica',
@@ -354,17 +348,38 @@ const appLabel = {
     window.addEventListener('resize', placeIndicator);
     document.fonts?.ready.then(placeIndicator);
 
-    // The card crossing the middle of the screen is the active one.
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          setActive(cards.indexOf(e.target as HTMLElement) - 1);
+    // The active card is the one level with the dock: the card under the
+    // dock's middle line (the screen's middle where the dock sits at the
+    // bottom, on narrow layouts), or the nearest one while the line falls in
+    // the gap between two cards. Read on scroll, so a fast scroll that skips
+    // cards still lands on the right one.
+    let queued = false;
+    const pick = () => {
+      queued = false;
+      const d = dock.getBoundingClientRect();
+      const wide = d.left < cards[0].getBoundingClientRect().left;
+      const mid = wide ? d.top + d.height / 2 : window.innerHeight / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      cards.forEach((c, k) => {
+        const r = c.getBoundingClientRect();
+        const dist = mid < r.top ? r.top - mid : mid > r.bottom ? mid - r.bottom : 0;
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = k;
         }
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    cards.forEach((c) => io.observe(c));
+      });
+      setActive(best - 1);
+    };
+    const request = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(pick);
+      }
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    pick();
 
     // The ad plays only while its card is on screen.
     const video = layout.querySelector<HTMLVideoElement>('[data-svc-video]');
