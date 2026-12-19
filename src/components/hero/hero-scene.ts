@@ -36,6 +36,14 @@ const PIN_LENGTH = 2.4;
 /** Extra pinned viewports after the transition: the next section slides up over the finished card. */
 const HOLD = 1;
 /**
+ * Scroll it takes the next section to cover the card, in viewports: longer
+ * than HOLD, so it rises slower than the page (1 / HOLD_SCROLL of the scroll
+ * speed) and the end of the swipe stays in view. It is pulled up by HOLD, so
+ * during the hold it is moved up by the difference, which shrinks to 0 as it
+ * lands.
+ */
+const HOLD_SCROLL = 1.8;
+/**
  * Second sequence, on the finished card: Kaleina swipes up on the phone and
  * drops it (public/images/hero/swipe, re-framed to the first sequence's frame
  * by scripts/hero-swipe-frames.py). It runs from frame 0 to SWIPE_AT over SWIPE_LEAD
@@ -340,6 +348,8 @@ function setupMotion(r: Refs) {
   // covers the pinned card during the hold, the way Contacto covers the FAQ on
   // highbuilds.com.
   const root = document.documentElement;
+  // The section that covers the card (Pains): the one carrying [data-cover].
+  const next = document.querySelector<HTMLElement>('[data-cover]');
   const setHold = () => root.style.setProperty('--hero-hold', `${Math.round(window.innerHeight * HOLD)}px`);
   setHold();
   root.classList.add('has-hero-hold');
@@ -349,7 +359,7 @@ function setupMotion(r: Refs) {
     scrollTrigger: {
       trigger: r.hero,
       start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + SWIPE_LEAD + HOLD))}`,
+      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + SWIPE_LEAD + HOLD_SCROLL))}`,
       pin: true,
       scrub: 0.6,
       anticipatePin: 1,
@@ -377,7 +387,15 @@ function setupMotion(r: Refs) {
     .to(state, { q: SWIPE_AT, duration: SWIPE_LEAD / PIN_LENGTH, onUpdate: render }, 1)
     // ...and the hold starts right after her finger starts sliding: the next
     // section rises over the card while she lets the phone go.
-    .to(state, { q: SWIPE_COUNT - 1, duration: HOLD / PIN_LENGTH, onUpdate: render }, 1 + SWIPE_LEAD / PIN_LENGTH);
+    .to(state, { q: SWIPE_COUNT - 1, duration: HOLD_SCROLL / PIN_LENGTH, onUpdate: render }, 1 + SWIPE_LEAD / PIN_LENGTH);
+  if (next) {
+    tl.fromTo(
+      next,
+      { y: () => -Math.round(window.innerHeight * (HOLD_SCROLL - HOLD)) },
+      { y: 0, duration: HOLD_SCROLL / PIN_LENGTH, immediateRender: false },
+      1 + SWIPE_LEAD / PIN_LENGTH,
+    );
+  }
 
   ScrollTrigger.addEventListener('refresh', relayout);
 
@@ -404,6 +422,7 @@ function setupMotion(r: Refs) {
     window.removeEventListener('load', startLoading);
     r.card.removeEventListener('focusin', onFocusIn);
     root.classList.remove('has-hero-hold');
+    if (next) gsap.set(next, { clearProps: 'transform' });
     root.style.removeProperty('--hero-hold');
     ctx.clearRect(0, 0, r.canvas.width, r.canvas.height);
     clearInline(r);
