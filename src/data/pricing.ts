@@ -191,13 +191,14 @@ export interface HighposPlan {
   support: string;
 }
 
-// HighPOS on its own, per register (caja). Inside HighBOS it comes with the
-// Empresa and Personalizado plans; the other plans add it per register.
+// HighPOS on its own, per site (local) with its first register (caja)
+// included; each extra register is highposExtraRegister. Inside HighBOS it
+// comes with the Empresa and Personalizado plans; the other plans add it.
 export const highposPlans: HighposPlan[] = [
   {
     id: 'mostrador',
     name: 'Mostrador',
-    price: { kind: 'per-unit-monthly', amount: 119_900, unit: 'caja' },
+    price: { kind: 'per-unit-monthly', amount: 119_900, unit: 'local' },
     locations: 1,
     recommended: false,
     audience: 'Para cafeterías, panaderías y comidas rápidas que venden en mostrador.',
@@ -206,7 +207,7 @@ export const highposPlans: HighposPlan[] = [
   {
     id: 'restaurante',
     name: 'Restaurante',
-    price: { kind: 'per-unit-monthly', amount: 169_900, unit: 'caja' },
+    price: { kind: 'per-unit-monthly', amount: 169_900, unit: 'local' },
     locations: 1,
     recommended: true,
     audience: 'Para restaurantes y bares con mesas, meseros y cocina por estaciones.',
@@ -222,6 +223,9 @@ export const highposPlans: HighposPlan[] = [
     support: 'Prioritario, con puesta en marcha',
   },
 ];
+
+/** Each register beyond the one a site includes. */
+export const highposExtraRegister: Price = { kind: 'per-unit-monthly', amount: 39_900, unit: 'caja' };
 
 /** The cheapest HighPOS plan, for "desde" labels. */
 export const highpos: { name: 'HighPOS'; price: Price } = {

@@ -9,7 +9,7 @@ import PosOptions from '../components/sections/product/PosOptions.astro';
 import Plans from '../components/sections/product/Plans.astro';
 import { highposCards, highposGroups, highposNotes } from '../data/plan-tables';
 import Faq from '../components/sections/studio/Faq.astro';
-import { highpos } from '../data/pricing';
+import { highpos, highposExtraRegister } from '../data/pricing';
 import { formatPrice } from '../lib/format';
 
 const faqs = [
@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: '¿Cómo se cobra?',
-    a: `Por caja, desde ${formatPrice(highpos.price)}, sin permanencia. Si tienes HighBOS Empresa o Personalizado, HighPOS ya viene incluido.`,
+    a: `Por local, desde ${formatPrice(highpos.price)}, con la primera caja incluida; cada caja adicional cuesta ${formatPrice(highposExtraRegister).replace(' por caja', '')}. Sin permanencia. Si tienes HighBOS Empresa o Personalizado, HighPOS ya viene incluido.`,
   },
   {
     q: '¿HighPOS es un sistema aparte de HighBOS?',
@@ -51,7 +51,7 @@ const faqs = [
   <Plans
     id="planes"
     title="Elige la caja que necesitas"
-    lede="Pagas por cada caja, cada mes, y cambias de plan cuando tu local crezca."
+    lede="Pagas por local, con la primera caja incluida, y sumas cajas cuando tu local crezca."
     plans={highposCards}
     groups={highposGroups}
     caption="Comparación de los planes de HighPOS"

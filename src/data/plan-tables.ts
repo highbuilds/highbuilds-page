@@ -6,6 +6,7 @@ import {
   highbosPlans,
   highposPlans,
   highbosPlansWithPos,
+  highposExtraRegister,
   type HighbosPlan,
 } from './pricing';
 import { formatCOP, formatPrice } from '../lib/format';
@@ -55,7 +56,7 @@ export const highbosCards: PlanCard[] = highbosPlans.map((p) => ({
 }));
 
 const bosN = highbosPlans.length;
-const posAddOn = 'Por caja';
+const posAddOn = 'Se suma aparte';
 
 export const highbosGroups: PlanGroup[] = [
   {
@@ -119,7 +120,8 @@ export const highbosGroups: PlanGroup[] = [
 
 /* ---------------- HighPOS ---------------- */
 
-const withPos = highbosPlansWithPos.map((p) => p.name).join(' y ');
+const withPos = highbosPlansWithPos.map((p) => p.name).join(' o ');
+const extraRegister = formatPrice(highposExtraRegister).replace(' por caja', '');
 
 export const highposCards: PlanCard[] = highposPlans.map((p) => ({
   name: p.name,
@@ -129,7 +131,8 @@ export const highposCards: PlanCard[] = highposPlans.map((p) => ({
   facts: [
     ['Sedes', count(p.locations)],
     ['Mesas y zonas', p.id === 'mostrador' ? 'No' : 'Sí'],
-    ['Cajas', p.id === 'sedes' ? TAILORED : 'Las que necesites'],
+    ['Cajas incluidas', p.id === 'sedes' ? TAILORED : '1'],
+    ['Caja adicional', p.id === 'sedes' ? TAILORED : extraRegister],
   ],
   cta: p.id === 'sedes' ? cta.call : cta.demo,
 }));
@@ -206,6 +209,12 @@ export const highposGroups: PlanGroup[] = [
     title: 'Sedes y acompañamiento',
     rows: [
       { label: 'Sedes', cells: highposPlans.map((p) => count(p.locations)) },
+      { label: 'Cajas incluidas por local', cells: highposPlans.map((p) => (p.id === 'sedes' ? TAILORED : '1')) },
+      {
+        label: 'Caja adicional',
+        hint: 'Otra tablet de venta en el mismo local',
+        cells: highposPlans.map((p) => (p.id === 'sedes' ? TAILORED : extraRegister)),
+      },
       { label: 'Reportes por sede', cells: onlySedes },
       { label: 'Soporte', cells: highposPlans.map((p) => p.support) },
     ],
@@ -213,6 +222,6 @@ export const highposGroups: PlanGroup[] = [
 ];
 
 export const highposNotes = [
-  `Si ya tienes HighBOS ${withPos}, HighPOS viene incluido. En los demás planes de HighBOS lo sumas por caja.`,
-  'Pagas por mes por cada caja, sin permanencia.',
+  `Si ya tienes HighBOS ${withPos}, HighPOS viene incluido. En los demás planes de HighBOS lo sumas aparte.`,
+  `Pagas por mes por cada local, con la primera caja incluida; cada caja adicional cuesta ${extraRegister}. Sin permanencia.`,
 ];
