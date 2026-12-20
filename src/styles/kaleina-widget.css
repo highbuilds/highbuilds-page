@@ -62,10 +62,10 @@
   }
   .face-float.is-visible .face-float-dot{
     transform: scale(1);
-    transition: transform .45s cubic-bezier(.34,1.8,.5,1) .9s;
+    transition: transform .45s cubic-bezier(.34,1.8,.5,1) .5s;
   }
   .face-float.is-visible .face-float-dot::after{
-    animation: ffPing 2.2s cubic-bezier(0,0,.2,1) 1.4s infinite;
+    animation: ffPing 2.2s cubic-bezier(0,0,.2,1) 1s infinite;
   }
   @keyframes ffPing{
     0%{ transform: scale(1); opacity: .6; }

@@ -789,11 +789,12 @@
       window.addEventListener('scroll', checkTeaserScroll, { passive: true });
       new MutationObserver(() => {
         if(!teaserDone && !chatOpen && chatLauncher.classList.contains('is-visible')){
-          setTimeout(() => { if(!teaserDone && !chatOpen) chatTeaser.classList.add('is-shown'); }, 450);
+          setTimeout(() => { if(!teaserDone && !chatOpen) chatTeaser.classList.add('is-shown'); }, 300);
         }
       }).observe(chatLauncher, { attributes: true, attributeFilter: ['class'] });
     }
 
-    // The face pops in shortly after load.
-    if(ownLauncher) setTimeout(() => chatLauncher.classList.add('is-visible'), 700);
+    // The face pops in as the page loads: two frames so the hidden state is
+    // painted first and the pop animation runs.
+    if(ownLauncher) requestAnimationFrame(() => requestAnimationFrame(() => chatLauncher.classList.add('is-visible')));
   }
