@@ -457,14 +457,20 @@ const faqs = items;
   /* Where it shows (last section of the page), the section starts lower so
      the banner sits in its own band above the title, not over the text. */
   .faq.is-cover-last {
-    padding-top: calc(var(--nav-height) + 0.5rem + var(--banner-h) + var(--space-l));
+    padding-top: calc(var(--nav-bottom) + 0.5rem + var(--banner-h) + var(--space-m));
   }
   .faq {
     --banner-h: 96px;
+    /* bottom of the nav pill (16px from the top, 56px tall) */
+    --nav-bottom: 72px;
   }
   .faq-banner {
     position: absolute;
-    top: calc(var(--nav-height) + 0.5rem);
+    /* Just under the nav pill, measured from the top of the screen: it shows
+       while the section is held at the bottom of the screen, so a section
+       shorter than the screen (top lower down) puts it above its own top
+       (100% = the section's height). */
+    top: calc(var(--nav-bottom) + 0.5rem - max(0px, 100vh - 100%));
     left: 50%;
     z-index: 3;
     display: flex;
