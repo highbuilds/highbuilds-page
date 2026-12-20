@@ -137,7 +137,15 @@ const isCurrent = (href: string) => current === href;
       }
       return null;
     };
+    // A change of tone is instant: with the colour transitions running, the
+    // bar faded from one tone to the other over the new section (a flash).
+    let lastTone = '';
     const setSplit = (topDark: boolean, split: number | null, bottomDark: boolean) => {
+      const tone = `${topDark}|${split}|${bottomDark}`;
+      if (tone === lastTone) return;
+      lastTone = tone;
+      nav.classList.add('is-retone');
+      requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.remove('is-retone')));
       bar.classList.toggle('is-dark', topDark);
       ghost.classList.toggle('is-dark', bottomDark);
       if (split === null) {
@@ -334,6 +342,12 @@ const isCurrent = (href: string) => current === href;
     clip-path: inset(-48px -48px calc(100% - var(--split)) -48px);
   }
   /* No colour fades on the line itself: both halves switch at once. */
+  .nav.is-retone .nav__bar,
+  .nav.is-retone .nav__bar *,
+  .nav.is-retone .nav__bar::before,
+  .nav.is-retone .nav__bar::after,
+  .nav.is-retone .nav__bar *::before,
+  .nav.is-retone .nav__bar *::after,
   .nav.is-split .nav__bar,
   .nav.is-split .nav__bar *,
   .nav.is-split .nav__bar::before,
