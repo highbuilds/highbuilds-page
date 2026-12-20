@@ -1,34 +1,28 @@
 ---
-// Site navigation. Owned by m1.
-// Contract: prop `start`; the root exposes data-nav-state="tab|pill".
-// 'tab'  -> hangs from the hero's top frame (concave corners) and morphs into a
-//           floating pill as the page scrolls. The morph is driven by one CSS
-//           custom property, --p (0 = tab, 1 = pill), so it is continuous.
-// 'pill' -> floating pill from the start (subpages).
-// Layout (from highbuilds.com): logo left, page links in a centred pill, CTA right.
-// Once it is the pill, its lettering is cut out of it (nav-knockout.ts): the
-// pill takes the inverse tone of the section behind it, split where two
-// sections meet, and the page shows through the letters.
+// Site navigation, as the visual guide draws it (guia-visual.html,
+// 2026-12-20): a black pill floating at the top, logo and wordmark on the
+// left, the page links in a bordered capsule in the middle, and the CTA on the
+// right as sunken glass that fills with WhatsApp green from left to right on
+// hover. A 1fr · auto · 1fr grid keeps the capsule centred. Tablet: no
+// wordmark and tighter links. Mobile: logo and menu button only; the links
+// open in a black panel under the pill.
+// `start` is kept for the layouts that pass it; the pill is the same on every
+// page now (it no longer hangs from the hero as a tab).
+// Layers: the nav is at z-index 100. «¿Te suena?» passes under it (90);
+// Contáctanos (contact-stack, 105) passes over it.
 import Logo from '../ui/Logo.astro';
 import { navLinks, cta } from '../../data/site';
 
 interface Props {
-  start: 'tab' | 'pill';
+  start?: 'tab' | 'pill';
 }
-
-const { start } = Astro.props;
 
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => current === href;
 ---
 
-<header class="nav" data-nav data-start={start} data-nav-state={start} style={`--p: ${start === 'pill' ? 1 : 0}`}>
-  <div class="nav__bar" data-nav-bar>
-    <span class="nav__bg nav__bg--base" aria-hidden="true"></span>
-    <span class="nav__bg nav__bg--pill" aria-hidden="true" data-nav-bg></span>
-    <span class="nav__flare nav__flare--l" aria-hidden="true"></span>
-    <span class="nav__flare nav__flare--r" aria-hidden="true"></span>
-
+<header class="nav" data-nav data-nav-state="pill">
+  <div class="nav__bar">
     <a class="nav__logo" href="/" aria-label="HighBuilds, inicio">
       <Logo size={28} tone="dark" />
     </a>
@@ -48,7 +42,7 @@ const isCurrent = (href: string) => current === href;
     </nav>
 
     <div class="nav__end">
-      <a class="nav__cta" href={cta.login.href}><span>{cta.login.label}</span></a>
+      <a class="nav__cta" href={cta.login.href}>{cta.login.label}</a>
       <button
         class="nav__toggle"
         type="button"
@@ -57,7 +51,7 @@ const isCurrent = (href: string) => current === href;
         data-nav-toggle
       >
         <span class="visually-hidden" data-nav-toggle-label>Abrir menú</span>
-        <span class="nav__toggle-icon" aria-hidden="true"></span>
+        <i aria-hidden="true"></i>
       </button>
     </div>
 
@@ -75,116 +69,68 @@ const isCurrent = (href: string) => current === href;
           }
         </ul>
       </nav>
-      <a class="nav__panel-cta" href={cta.login.href}>{cta.login.label}</a>
+      <a class="nav__cta nav__cta--panel" href={cta.login.href}>{cta.login.label}</a>
     </div>
   </div>
 </header>
 
 <script>
-  import { initNavKnockout } from './nav-knockout';
-
-  // Scroll distance (px) over which the tab becomes a pill.
-  const MORPH_DISTANCE = 140;
-
+  // Mobile menu.
   const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = nav?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const label = nav?.querySelector<HTMLElement>('[data-nav-toggle-label]');
+  const panel = nav?.querySelector<HTMLElement>('[data-nav-panel]');
 
-  if (nav) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const knockout = initNavKnockout(nav);
-
-    // Tab -> pill, only on pages that start as a tab (the home page).
-    if (nav.dataset.start === 'tab') {
-      let queued = false;
-      let lastP = '';
-      const update = () => {
-        queued = false;
-        const y = Math.max(0, window.scrollY);
-        // Reduced motion: switch states without interpolating.
-        const p = (reduce.matches ? (y > 4 ? 1 : 0) : Math.min(1, y / MORPH_DISTANCE)).toFixed(4);
-        // Past the morph distance --p stays at 1: skip the style write (it invalidates layout).
-        if (p === lastP) return;
-        lastP = p;
-        nav.style.setProperty('--p', p);
-        nav.dataset.navState = Number(p) < 0.5 ? 'tab' : 'pill';
-        // The lettering is cut out only once the pill has its final shape.
-        knockout?.set(p === '1.0000');
-      };
-      const request = () => {
-        if (!queued) {
-          queued = true;
-          requestAnimationFrame(update);
-        }
-      };
-      window.addEventListener('scroll', request, { passive: true });
-      window.addEventListener('resize', request);
-      reduce.addEventListener('change', request);
-      update();
-    } else {
-      knockout?.set(true);
-    }
-
-    // Mobile menu.
-    const toggle = nav.querySelector<HTMLButtonElement>('[data-nav-toggle]');
-    const label = nav.querySelector<HTMLElement>('[data-nav-toggle-label]');
-    const panel = nav.querySelector<HTMLElement>('[data-nav-panel]');
-
-    if (toggle && panel && label) {
-      const setOpen = (open: boolean) => {
-        toggle.setAttribute('aria-expanded', String(open));
-        label.textContent = open ? 'Cerrar menú' : 'Abrir menú';
-        panel.hidden = !open;
-        nav.classList.toggle('is-open', open);
-      };
-
-      toggle.addEventListener('click', () => {
-        setOpen(toggle.getAttribute('aria-expanded') !== 'true');
-      });
-
-      panel.addEventListener('click', (event) => {
-        if ((event.target as HTMLElement).closest('a')) setOpen(false);
-      });
-
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !panel.hidden) {
-          setOpen(false);
-          toggle.focus();
-        }
-      });
-
-      document.addEventListener('click', (event) => {
-        if (!panel.hidden && !nav.contains(event.target as Node)) setOpen(false);
-      });
-
-      window.matchMedia('(min-width: 721px)').addEventListener('change', (event) => {
-        if (event.matches) setOpen(false);
-      });
-    }
+  if (nav && toggle && panel && label) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Cerrar menú' : 'Abrir menú';
+      panel.hidden = !open;
+      nav.classList.toggle('is-open', open);
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    panel.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (!panel.hidden && !nav.contains(event.target as Node)) setOpen(false);
+    });
+    window.matchMedia('(min-width: 721px)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
   }
 </script>
 
 <style>
   .nav {
-    /* --p: 0 = tab hanging from the hero frame, 1 = floating pill. */
-    --q: calc(1 - var(--p));
-    --bar-h: 56px;
-    --pill-top: 16px;
-    --flare: calc(var(--q) * 20px);
-    --tab-w: min(1180px, calc(100% - 2 * (var(--frame) + 20px) - 8vw));
-    --pill-w: min(880px, calc(100% - 2 * var(--frame) - 16px));
+    /* guide tokens for the pill (dark in both themes) */
+    --nav-pill: #1f1f1e;
+    --nav-ink: #f5f5f5;
+    --nav-ink-muted: #b9b9b6;
+    --nav-line: rgb(228 228 228 / 0.14);
+    --nav-link-active: rgb(228 228 228 / 0.08);
+    --nav-cta: rgb(255 255 255 / 0.08);
+    --nav-cta-low: rgb(255 255 255 / 0.02);
+    --whatsapp: #25d366;
+    --on-whatsapp: #0b2614;
+    --shadow-sunken-dark: inset 6px 6px 14px #121211, inset -6px -6px 14px #2c2c2a,
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
 
     position: fixed;
-    inset: 0 0 auto;
+    top: 16px;
+    left: 0;
+    right: 0;
     z-index: 100;
     display: flex;
     justify-content: center;
+    padding-inline: calc(var(--frame) + 8px);
     pointer-events: none;
-    /* The bar is ink: keep the focus ring visible on it. */
-    --focus-ring: var(--lavender);
-  }
-
-  /* «El día a día» (z-index 110) covers the nav; an open mobile menu stays on top. */
-  .nav.is-open {
-    z-index: 120;
   }
 
   .nav__bar {
@@ -193,135 +139,67 @@ const isCurrent = (href: string) => current === href;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: clamp(0.75rem, 1.6vw, 1.5rem);
-    width: calc(var(--q) * var(--tab-w) + var(--p) * var(--pill-w));
-    height: calc(var(--bar-h) + var(--q) * (var(--frame) + 8px));
-    margin-top: calc(var(--p) * var(--pill-top));
-    /* While it is a tab, the top --frame px merge with the hero frame. */
-    padding: calc(var(--q) * var(--frame)) 6px 0 calc(18px + var(--q) * 8px);
-    border-radius: calc(var(--p) * var(--bar-h) / 2) calc(var(--p) * var(--bar-h) / 2) calc(var(--bar-h) / 2)
-      calc(var(--bar-h) / 2);
-    color: var(--paper);
-    box-shadow: 0 12px 32px rgb(31 31 30 / calc(var(--p) * 0.22));
+    width: min(880px, 100%);
+    height: 56px;
+    padding: 0 6px 0 18px;
+    border-radius: var(--radius-pill);
+    background: var(--nav-pill);
+    color: var(--nav-ink);
+    box-shadow: 0 12px 32px rgb(31 31 30 / 0.22);
     pointer-events: auto;
-  }
-
-  .nav__bar > :not(.nav__bg, .nav__flare, .nav__panel) {
-    position: relative;
-  }
-
-  /* The bar's surface: its own layers so the pill can be masked. */
-  .nav__bg {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-  }
-
-  .nav__bg--pill {
-    background: var(--ink);
-  }
-
-  .nav__bg--base {
-    display: none;
-  }
-
-  /* Knockout: the base shows the sections' own colours through the holes (at .7,
-     so a bit of the content scrolling by shows through the letters); the pill is
-     the inverse tone, with the letters and the CTA cut out of its mask. */
-  .nav.is-knockout .nav__bg--base {
-    display: block;
-    background: var(--nav-page, var(--paper));
-    opacity: 0.7;
-  }
-
-  .nav.is-knockout[data-nav-solid] .nav__bg--base {
-    opacity: 1;
-  }
-
-  .nav.is-knockout .nav__bg--pill {
-    background: var(--nav-pill, var(--ink));
-    -webkit-mask: var(--nav-mask) 0 0 / 100% 100% no-repeat;
-    mask: var(--nav-mask) 0 0 / 100% 100% no-repeat;
-  }
-
-  .nav.is-knockout .nav__bar {
-    box-shadow: none;
-  }
-
-  /* Concave corners where the tab meets the frame. They shrink to 0 as it detaches. */
-  .nav__flare {
-    position: absolute;
-    top: calc(var(--q) * var(--frame));
-    width: var(--flare);
-    height: var(--flare);
-    pointer-events: none;
-  }
-
-  .nav__flare--l {
-    right: 100%;
-    background: radial-gradient(
-      circle at 0 100%,
-      transparent calc(var(--flare) - 0.5px),
-      var(--ink) var(--flare)
-    );
-  }
-
-  .nav__flare--r {
-    left: 100%;
-    background: radial-gradient(
-      circle at 100% 100%,
-      transparent calc(var(--flare) - 0.5px),
-      var(--ink) var(--flare)
-    );
   }
 
   .nav__logo {
     justify-self: start;
     display: inline-flex;
+    align-items: center;
+    color: inherit;
     text-decoration: none;
     border-radius: var(--radius-s);
   }
-
+  .nav__logo :global(.logo--dark) {
+    color: var(--nav-ink);
+  }
   .nav__logo :global(.wordmark) {
-    transition: color 0.25s ease;
+    font-size: 18px;
   }
 
-  /* Page links: a pill of their own, centred in the bar. */
+  /* Links in a bordered capsule */
   .nav__links ul {
     display: flex;
     gap: 2px;
+    margin: 0;
     padding: 4px;
-    border: 1px solid rgb(228 228 228 / calc(var(--q) * 0.18 + var(--p) * 0.14));
+    list-style: none;
+    border: 1px solid var(--nav-line);
     border-radius: var(--radius-pill);
   }
-
-  .nav.is-knockout .nav__links ul {
-    border-color: transparent;
-  }
-
   .nav__links a {
     display: block;
     padding: 0.5rem 0.875rem;
     border-radius: var(--radius-pill);
-    color: var(--paper-muted);
-    font-size: 0.875rem;
+    font-size: 14px;
     font-weight: 500;
+    line-height: 1.2;
+    color: var(--nav-ink-muted);
     text-decoration: none;
     white-space: nowrap;
     transition:
       color 0.25s ease,
-      background-color var(--duration-fast) var(--ease-out);
+      background-color 0.16s var(--ease-out);
   }
-
   .nav__links a:hover,
   .nav__links a[aria-current='page'] {
-    color: var(--paper);
-    background: rgb(228 228 228 / 0.08);
+    color: var(--nav-ink);
+    background: var(--nav-link-active);
   }
 
-  .nav.is-knockout .nav__links a:hover,
-  .nav.is-knockout .nav__links a[aria-current='page'] {
-    background: rgb(128 128 128 / 0.22);
+  .nav__links a:focus-visible,
+  .nav__cta:focus-visible,
+  .nav__logo:focus-visible,
+  .nav__toggle:focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: 2px;
   }
 
   .nav__end {
@@ -330,137 +208,115 @@ const isCurrent = (href: string) => current === href;
     align-items: center;
   }
 
-  /* CTA «Ingresar»: WhatsApp green sweeps in on hover (visual guide). */
+  /* CTA: sunken glass (liquid glass + the sunken look of Servicios' card 00).
+     The sunk shadow is a layer over the green and fades as the green fills the
+     hollow, so once full the button sits flush. */
   .nav__cta {
-    --wa: #25d366;
+    --cta-sunk: var(--shadow-sunken-dark);
     position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
     padding: 0 1.125rem;
-    overflow: hidden;
-    isolation: isolate;
     border-radius: var(--radius-pill);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 0.9375rem;
+    background: linear-gradient(135deg, var(--nav-cta), var(--nav-cta-low));
+    -webkit-backdrop-filter: blur(var(--glass-blur-s)) saturate(1.9);
+    backdrop-filter: blur(var(--glass-blur-s)) saturate(1.9);
+    color: var(--nav-ink);
+    font-size: 15px;
     font-weight: 500;
-    text-decoration: none;
+    line-height: 1;
     white-space: nowrap;
-    transition:
-      color 0.25s ease,
-      background-color 0.25s ease;
+    text-decoration: none;
+    transition: color 0.25s ease;
   }
-
+  .nav__cta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--cta-sunk);
+    pointer-events: none;
+    transition: opacity 0.55s var(--ease-out);
+  }
   .nav__cta::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--wa);
-    transform: scaleX(0);
-    transform-origin: right center;
-    transition: transform 0.45s var(--ease-out);
+    background: var(--whatsapp);
+    clip-path: inset(0 100% 0 0 round 999px);
+    transition: clip-path 0.55s var(--ease-out);
   }
-
-  .nav__cta span {
-    position: relative;
-    transition: color 0.25s ease;
+  .nav__cta:hover::after,
+  .nav__cta:focus-visible::after {
+    opacity: 0;
   }
-
   .nav__cta:hover::before,
   .nav__cta:focus-visible::before {
-    transform: scaleX(1);
-    transform-origin: left center;
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+  .nav__cta:hover,
+  .nav__cta:focus-visible {
+    color: var(--on-whatsapp);
   }
 
-  .nav__cta:hover span,
-  .nav__cta:focus-visible span {
-    color: #0b2614;
-    transition-delay: 0s;
-  }
-
-  /* Knockout: the real text stays for clicks and screen readers but turns
-     transparent over its hole; the CTA's fill is the hole itself. */
-  .nav.is-knockout .nav__logo :global(.wordmark),
-  .nav.is-knockout .nav__links a,
-  .nav.is-knockout .nav__cta span {
-    color: transparent;
-  }
-
-  .nav.is-knockout .nav__cta {
-    background: transparent;
-  }
-
-  .nav.is-knockout .nav__cta:hover span,
-  .nav.is-knockout .nav__cta:focus-visible span {
-    color: #0b2614;
-  }
-
-  /* Mobile toggle */
+  /* Menu button: three bars that fold into an X */
   .nav__toggle {
     display: none;
-    place-items: center;
     width: 44px;
     height: 44px;
+    place-items: center;
     border: 0;
     border-radius: 50%;
-    background: transparent;
-    color: var(--paper);
+    background: none;
+    color: inherit;
+    cursor: pointer;
   }
-
-  /* On the knockout pill the bars take the colour of the section behind it, so
-     they read as cut out without being part of the mask. */
-  .nav.is-knockout .nav__toggle {
-    color: var(--nav-bar, var(--paper));
-  }
-
-  .nav__toggle-icon,
-  .nav__toggle-icon::before,
-  .nav__toggle-icon::after {
+  .nav__toggle i,
+  .nav__toggle i::before,
+  .nav__toggle i::after {
     display: block;
+    position: relative;
     width: 20px;
     height: 2px;
     border-radius: 2px;
     background: currentColor;
     transition:
-      transform var(--duration-base) var(--ease-out),
-      background-color var(--duration-fast);
+      transform 0.3s var(--ease-out),
+      background-color 0.2s ease;
   }
-
-  .nav__toggle-icon {
-    position: relative;
-  }
-
-  .nav__toggle-icon::before,
-  .nav__toggle-icon::after {
+  .nav__toggle i::before,
+  .nav__toggle i::after {
     content: '';
     position: absolute;
     left: 0;
   }
-
-  .nav__toggle-icon::before {
+  .nav__toggle i::before {
     transform: translateY(-6px);
   }
-
-  .nav__toggle-icon::after {
+  .nav__toggle i::after {
     transform: translateY(6px);
   }
-
-  .nav.is-open .nav__toggle-icon {
+  .nav.is-open .nav__toggle i {
     background: transparent;
   }
-
-  .nav.is-open .nav__toggle-icon::before {
+  .nav.is-open .nav__toggle i::before {
     transform: rotate(45deg);
   }
-
-  .nav.is-open .nav__toggle-icon::after {
+  .nav.is-open .nav__toggle i::after {
     transform: rotate(-45deg);
   }
 
-  /* Mobile panel, under the bar */
+  /* Mobile panel under the pill; above Contáctanos while open */
+  .nav.is-open {
+    z-index: 120;
+  }
   .nav__panel {
     position: absolute;
     top: calc(100% + 8px);
@@ -470,87 +326,68 @@ const isCurrent = (href: string) => current === href;
     gap: var(--space-s);
     padding: var(--space-xs) var(--space-xs) var(--space-s);
     border-radius: var(--radius-l);
-    background: var(--ink);
+    background: var(--nav-pill);
     box-shadow:
-      0 0 0 1px rgb(228 228 228 / 0.16),
+      0 0 0 1px var(--nav-line),
       var(--shadow-m);
   }
-
   .nav__panel[hidden] {
     display: none;
   }
-
+  .nav__panel ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
   .nav__panel nav a {
     display: flex;
     align-items: center;
     min-height: 48px;
     padding-inline: var(--space-s);
     border-radius: var(--radius-m);
-    color: var(--paper-muted);
+    color: var(--nav-ink-muted);
     font-family: var(--font-display);
     font-size: var(--step-1);
     font-weight: 500;
     text-decoration: none;
   }
-
   .nav__panel nav a:hover,
   .nav__panel nav a[aria-current='page'] {
-    color: var(--paper);
-    background: var(--ink-soft);
+    color: var(--nav-ink);
+    background: var(--nav-link-active);
+  }
+  .nav__cta--panel {
+    min-height: 48px;
   }
 
-  .nav__panel-cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 52px;
-    border-radius: var(--radius-pill);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: var(--step-1);
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  /* Tighter desktop range so the links and the button still fit. */
+  /* Tablet: no wordmark, tighter links */
   @media (max-width: 1080px) and (min-width: 721px) {
-    .nav {
-      --tab-w: calc(100% - 2 * (var(--frame) + 20px) - 2rem);
-      --pill-w: calc(100% - 2 * var(--frame) - 16px);
-    }
     .nav__bar {
       gap: 0.5rem;
     }
     .nav__links a {
       padding-inline: 0.625rem;
-      font-size: 0.8125rem;
+      font-size: 13px;
     }
     .nav__logo :global(.wordmark) {
       display: none;
     }
     .nav__cta {
       padding-inline: 0.875rem;
-      font-size: 0.875rem;
+      font-size: 14px;
     }
   }
 
+  /* Mobile: logo and menu button */
   @media (max-width: 720px) {
-    .nav {
-      /* Wide enough a shoulder of the hero panel on each side of the tab for
-         its rounded corner and the tab's concave flare, as on desktop: with
-         less, all that is left of the panel up there is two small bumps.
-         Capped to just the logo and the menu button with a small gap. */
-      --tab-w: min(calc(100% - 2 * (var(--frame) + 60px)), 212px);
-      /* and a shallower bar, so the tab hangs less into the panel */
-      --bar-h: 48px;
-      --pill-w: calc(100% - 2 * (var(--frame) + 28px));
-    }
     .nav__bar {
       grid-template-columns: 1fr auto;
+      height: 48px;
       padding-left: 16px;
     }
     .nav__links,
-    .nav__cta {
+    .nav__end .nav__cta {
       display: none;
     }
     .nav__toggle {
@@ -559,13 +396,12 @@ const isCurrent = (href: string) => current === href;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nav__toggle-icon,
-    .nav__toggle-icon::before,
-    .nav__toggle-icon::after,
     .nav__links a,
-    .nav__cta,
     .nav__cta::before,
-    .nav__cta span {
+    .nav__cta::after,
+    .nav__toggle i,
+    .nav__toggle i::before,
+    .nav__toggle i::after {
       transition: none;
     }
   }

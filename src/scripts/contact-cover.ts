@@ -84,7 +84,7 @@ if (main && stack) {
   // <main> is made sticky (html.contact-armed) only from half a screen before
   // it would stick: until it sticks, sticky and static look the same, so the
   // switch is invisible, and before it <main> is no stacking context of its
-  // own and «¿Te suena?» (z-index 110) can cover the nav (100).
+  // own (the sections inside keep their layers).
   const arm = () => root.classList.toggle('contact-armed', window.scrollY >= stickAt() - window.innerHeight / 2);
 
   const onScroll = () => {

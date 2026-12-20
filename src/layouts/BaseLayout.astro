@@ -143,7 +143,7 @@ const teaser = ['/highbos', '/highpos', '/servicios'].includes(path);
     position: relative;
     /* Above whatever the still page stacks at its end (cards, links), below
        the nav (100). */
-    z-index: 50;
+    z-index: 105; /* over the nav (100): Contáctanos covers it as it rises */
     /* Ink behind the footer and Contáctanos' rounded bottom lip. */
     background: var(--ink);
   }
@@ -153,8 +153,7 @@ const teaser = ['/highbos', '/highpos', '/servicios'].includes(path);
   /* Sticky once its last section is in place (--main-stick and
      --contact-pull are set by the script). Only near the end of the page
      (html.contact-armed): a sticky element is always its own stacking context,
-     so while <main> is sticky nothing inside it can rise above the nav, and
-     «¿Te suena?» has to cover the nav near the top. */
+     and the sections inside <main> keep their own layers until then. */
   :global(html.has-contact-cover.contact-armed) main {
     position: sticky;
     top: var(--main-stick, 0px);

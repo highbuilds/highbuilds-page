@@ -7,7 +7,7 @@
      White dominates: the page redefines the base tokens so shared pieces
      (buttons, eyebrow, section titles) flip to dark-on-white. The footer
      keeps the site's dark tokens. The shared nav reads the white page
-     behind it and turns into a dark pill on its own (nav-knockout.js).
+     behind it; the nav is a black pill on every page.
      ============================================ */
   html{ background: #fff; }
   .cr-page{
