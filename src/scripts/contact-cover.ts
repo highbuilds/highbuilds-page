@@ -3,9 +3,10 @@
 // (Servicios on the home page) keeps scrolling up until it is off screen, and
 // Contáctanos slides up over the fixed section from the first pixel.
 //
-// How: <main> is sticky with top = screen height - its own height
-// (html.has-contact-cover, --main-stick), so once its bottom reaches the bottom
-// of the screen it stays put. The elements before the last section would stop
+// How: <main> is sticky (html.has-contact-cover, --main-stick) from the moment
+// its last section's top reaches the top of the screen (or, if that section is
+// shorter than the screen, its bottom reaches the bottom), and Contáctanos is
+// pulled up (--contact-pull) so it starts covering at that moment. The elements before the last section would stop
 // with it, so they get a `translate` that grows with the scroll from that point
 // on, at the page's pace: they keep moving as if nothing were stuck.
 //
@@ -38,8 +39,12 @@ if (main && stack) {
   }
 
   let anims: Animation[] = [];
+  // How much of <main>'s end stays on screen while it is stuck: the last
+  // section from its top (it never moves up, even if taller than the screen),
+  // or the last screen if that section is shorter.
+  const hold = () => Math.max(last ? last.offsetHeight : 0, window.innerHeight);
   // Scroll position at which <main> sticks.
-  const stickAt = () => main.offsetTop + main.offsetHeight - window.innerHeight;
+  const stickAt = () => main.offsetTop + main.offsetHeight - hold();
 
   const onScroll = () => {
     if (anims.length || !above.length) return;
@@ -49,7 +54,12 @@ if (main && stack) {
 
   const build = () => {
     const vh = window.innerHeight;
-    root.style.setProperty('--main-stick', `${Math.min(0, vh - main.offsetHeight)}px`);
+    const h = hold();
+    root.style.setProperty('--main-stick', `${Math.min(0, h - main.offsetHeight)}px`);
+    // A last section taller than the screen is held from its top, so the part
+    // below the screen would scroll by with nothing moving: Contáctanos is
+    // pulled up by that much and starts covering at once.
+    root.style.setProperty('--contact-pull', `${Math.min(0, vh - h)}px`);
     anims.forEach((a) => a.cancel());
     anims = [];
     const scroller = document.scrollingElement || document.documentElement;

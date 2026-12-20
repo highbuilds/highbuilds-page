@@ -141,11 +141,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
   /* Contáctanos covers the page's last section, which stays fixed
      (scripts/contact-cover.ts); what is above it keeps scrolling away. */
-  /* Sticky from the moment its bottom reaches the bottom of the screen
-     (--main-stick = screen height - its height, set by the script). */
+  /* Sticky once its last section is in place (--main-stick and
+     --contact-pull are set by the script). */
   :global(html.has-contact-cover) main {
     position: sticky;
     top: var(--main-stick, 0px);
+  }
+  :global(html.has-contact-cover) .contact-stack {
+    margin-top: var(--contact-pull, 0px);
   }
 
   .contact-stack > :global(.footer) {
