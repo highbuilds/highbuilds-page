@@ -55,8 +55,14 @@ if (main && stack) {
   // section from its top (it never moves up, even if taller than the screen),
   // or the last screen if that section is shorter.
   const hold = () => Math.max(last ? last.offsetHeight : 0, window.innerHeight);
+  // <main>'s top in the page as laid out. Not main.offsetTop: while main is
+  // stuck that reports the stuck position, which grows with the scroll (in
+  // browsers without scroll timelines that froze Servicios). The stack after it
+  // is not sticky.
+  const mainTop = () =>
+    stack.offsetTop - (parseFloat(getComputedStyle(stack).marginTop) || 0) - main.offsetHeight;
   // Scroll position at which <main> sticks.
-  const stickAt = () => main.offsetTop + main.offsetHeight - hold();
+  const stickAt = () => mainTop() + main.offsetHeight - hold();
 
   const onScroll = () => {
     if (anims.length || !above.length) return;
@@ -68,10 +74,11 @@ if (main && stack) {
     const vh = window.innerHeight;
     const h = hold();
     root.style.setProperty('--main-stick', `${Math.min(0, h - main.offsetHeight)}px`);
-    // A last section taller than the screen is held from its top, so the part
-    // below the screen would scroll by with nothing moving: Contáctanos is
-    // pulled up by that much and starts covering at once.
-    root.style.setProperty('--contact-pull', `${Math.min(0, vh - h)}px`);
+    // Contáctanos starts rising the moment what is above the last section has
+    // left the screen: pulled up when that section is taller than the screen
+    // (held from its top, nothing above it is left), pushed down by what is
+    // still showing above it when it is shorter.
+    root.style.setProperty('--contact-pull', `${Math.round(vh - (last ? last.offsetHeight : vh))}px`);
     anims.forEach((a) => a.cancel());
     anims = [];
     const scroller = document.scrollingElement || document.documentElement;
