@@ -48,7 +48,7 @@ const isCurrent = (href: string) => current === href;
     </nav>
 
     <div class="nav__end">
-      <a class="nav__cta" href={cta.team.href}><span>{cta.team.label}</span></a>
+      <a class="nav__cta" href={cta.login.href}><span>{cta.login.label}</span></a>
       <button
         class="nav__toggle"
         type="button"
@@ -75,7 +75,7 @@ const isCurrent = (href: string) => current === href;
           }
         </ul>
       </nav>
-      <a class="nav__panel-cta" href={cta.team.href}>{cta.team.label}</a>
+      <a class="nav__panel-cta" href={cta.login.href}>{cta.login.label}</a>
     </div>
   </div>
 </header>
@@ -330,9 +330,10 @@ const isCurrent = (href: string) => current === href;
     align-items: center;
   }
 
-  /* CTA: WhatsApp green sweeps in on hover (as on highbuilds.com). */
+  /* CTA «Ingresar» (clients' platform): the brand violet sweeps in on hover.
+     It was WhatsApp green while it led to WhatsApp. */
   .nav__cta {
-    --wa: #25d366;
+    --wa: var(--violet);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -377,7 +378,7 @@ const isCurrent = (href: string) => current === href;
 
   .nav__cta:hover span,
   .nav__cta:focus-visible span {
-    color: #0b2614;
+    color: var(--ink);
     transition-delay: 0s;
   }
 

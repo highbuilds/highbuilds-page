@@ -5,8 +5,8 @@ import Nav from '../components/nav/Nav.astro';
 import Footer from '../components/footer/Footer.astro';
 import Contact from '../components/legacy/Contact.astro';
 import Reveal from '../components/legacy/Reveal.astro';
-import KaleinaBubble from '../components/KaleinaBubble.astro';
 import '../styles/legacy.css';
+import '../styles/kaleina-widget.css';
 import '../styles/cookie-banner.css';
 import '../styles/site-cursor.css';
 
@@ -31,10 +31,13 @@ const {
 const ogImage = new URL('/assets/og-image.jpg', Astro.site);
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// Kaleina's face bottom right: not on the home page (its chat is the phone in
-// Preguntas frecuentes) nor on /faq (the chat itself).
+// Kaleina's face bottom right, which opens the chat in a panel
+// (scripts/kaleina-widget.js): not on the home page (its chat is the phone in
+// Preguntas frecuentes), /faq (the chat itself) or /nosotros. On the product
+// and services pages she greets with "¿Tienes dudas? Pregúntame".
 const path = Astro.url.pathname.replace(/\/+$/, '');
-const bubble = path !== '' && path !== '/faq';
+const bubble = !['', '/faq', '/nosotros'].includes(path);
+const teaser = ['/highbos', '/highpos', '/servicios'].includes(path);
 ---
 
 <!doctype html>
@@ -116,10 +119,12 @@ const bubble = path !== '' && path !== '/faq';
       )
     }
     <Reveal />
-    {bubble && <KaleinaBubble />}
+    {bubble && <div id="kaleinaChat" hidden data-teaser={teaser ? '' : undefined}></div>}
     <script>
-      // From the old highbuilds.com: the cookie card (builds its own DOM).
+      // From the old highbuilds.com: the cookie card and Kaleina's chat (the
+      // face bottom right, only where #kaleinaChat is). Each builds its own DOM.
       import '../scripts/cookie-banner.js';
+      import '../scripts/kaleina-widget.js';
       // The old site's cursor: a dot that takes the tone of what is under it,
       // and on the hero the "Mantén presionado" ring
       import '../scripts/site-cursor.js';

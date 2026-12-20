@@ -41,6 +41,8 @@ export const legalLinks: Link[] = [
 export type ContactIntent = 'demo' | 'llamada';
 
 export const cta = {
+  /** Clients' platform (address still to be given: '#' until then). */
+  login: { label: 'Ingresar', href: '#' },
   team: { label: 'Hablar con el equipo', href: '/#contacto' },
   demo: { label: 'Solicitar demo →', href: '/?intent=demo#contacto' },
   call: { label: 'Agenda una llamada', href: '/?intent=llamada#contacto' },
