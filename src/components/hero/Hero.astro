@@ -6,9 +6,14 @@
 // grows, and an image sequence (hand with phone -> character) plays with the scroll.
 import Button from '../ui/Button.astro';
 import ClientRotator from './ClientRotator.astro';
-import { cta } from '../../data/site';
+import { cta, contact } from '../../data/site';
 
 const FRAMES = '/images/hero/frames';
+// The mail card in the phone's chat lists the company's networks.
+const networks = [
+  ...contact.social,
+  { label: 'LinkedIn', href: '#' }, // address still to be given
+];
 ---
 
 <div class="hero" data-hero data-nav-tone="#ffffff">
@@ -42,6 +47,45 @@ const FRAMES = '/images/hero/frames';
         decoding="async"
         data-intro-frame
       />
+      <!-- Kaleina's chat on the phone's screen, over its black glass (screen
+           rect measured on frame 0: x 788, y 244, 291 x 604 source px). A short
+           scripted first day: her greeting, the visitor's message already typed
+           in the field goes out, her answer and a card to allow the mail. It
+           fades out as soon as the page scrolls (the phone starts moving). -->
+      <div class="hchat" data-hero-chat>
+        <div class="hchat__head">
+          <img src="/images/kaleina-bubble.webp" alt="" width="28" height="28" />
+          <span><strong>Kaleina</strong><small>Asistente IA de HighBuilds</small></span>
+        </div>
+        <div class="hchat__log" role="log" aria-live="polite">
+          <p class="hchat__msg hchat__msg--bot" data-step="greet">
+            Hola, soy Kaleina. Hoy es nuestro primer día de trabajo juntos. ¿Qué necesitas gestionar de tu
+            empresa?
+          </p>
+          <p class="hchat__msg hchat__msg--me" data-step="ask">
+            ¿Puedes enviarle las redes sociales de la organización a Ángel por correo?
+          </p>
+          <p class="hchat__typing" data-step="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+          <p class="hchat__msg hchat__msg--bot" data-step="answer">Acepta la siguiente tarjeta para enviar el correo.</p>
+          <div class="hchat__card" data-step="card">
+            <p class="hchat__card-top">Enviar correo</p>
+            <p class="hchat__mail"><b>Para:</b> Ángel</p>
+            <p class="hchat__mail"><b>Asunto:</b> Redes sociales de HighBuilds</p>
+            <ul class="hchat__links" role="list">
+              {networks.map((n) => <li><a href={n.href} target="_blank" rel="noopener">{n.label}</a></li>)}
+            </ul>
+            <div class="hchat__actions">
+              <button type="button" class="hchat__allow" data-allow>Permitir</button>
+              <button type="button" class="hchat__deny" data-deny>Ahora no</button>
+            </div>
+            <p class="hchat__done" data-done hidden>Correo enviado a Ángel ✓</p>
+          </div>
+        </div>
+        <div class="hchat__field" aria-hidden="true">
+          <span data-field>¿Puedes enviarle las redes sociales de la organización a Ángel por correo?</span>
+          <i class="hchat__send"></i>
+        </div>
+      </div>
     </section>
 
     <section id="software" class="hero__software panel" aria-labelledby="software-title" data-software>
@@ -90,6 +134,53 @@ const FRAMES = '/images/hero/frames';
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   if (hero) initHeroScene(hero);
+
+  // Kaleina's chat on the phone: greeting, the typed message goes out, she
+  // answers and shows the mail card. With reduced motion it starts finished.
+  const chat = document.querySelector<HTMLElement>('[data-hero-chat]');
+  if (chat) {
+    const step = (name: string) => chat.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
+    const field = chat.querySelector<HTMLElement>('[data-field]')!;
+    const show = (name: string) => step(name).classList.add('is-in');
+    const hide = (name: string) => step(name).classList.remove('is-in');
+    const send = () => {
+      field.textContent = '';
+      chat.classList.add('is-sent');
+      show('ask');
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      show('greet');
+      send();
+      show('answer');
+      show('card');
+    } else {
+      const at = (ms: number, fn: () => void) => setTimeout(fn, ms);
+      at(600, () => show('greet'));
+      at(3000, send);
+      at(3700, () => show('typing'));
+      at(5000, () => {
+        hide('typing');
+        show('answer');
+      });
+      at(5700, () => show('card'));
+    }
+    // A demo: allowing only shows the sent state, no mail goes out.
+    const done = chat.querySelector<HTMLElement>('[data-done]')!;
+    const actions = chat.querySelector<HTMLElement>('.hchat__actions')!;
+    chat.querySelector('[data-allow]')?.addEventListener('click', () => {
+      actions.hidden = true;
+      done.hidden = false;
+    });
+    chat.querySelector('[data-deny]')?.addEventListener('click', () => {
+      actions.hidden = true;
+      done.textContent = 'Listo, no lo envío.';
+      done.hidden = false;
+    });
+    // Only while the page is at the top: the phone moves as soon as it scrolls.
+    const onScroll = () => chat.classList.toggle('is-away', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
 
   // Rotating word under the kicker (the old site's hero-rotate.js). The slot's
   // width is pinned in px so it can animate to the next word's width instead
@@ -274,6 +365,228 @@ const FRAMES = '/images/hero/frames';
     max-width: none;
   }
 
+  /* ---------- Kaleina's chat on the phone's screen ---------- */
+  /* Same coordinates as .intro-frame (and the canvas' frame 0): the screen's
+     rect on the 1920x1080 source, scaled by --k. A little inside it so the
+     black bezel frames it. Sizes inside are source px times --k too. */
+  .hchat {
+    --u: var(--k);
+    position: absolute;
+    left: calc(50cqw - var(--k) * 935 + var(--k) * 792);
+    top: calc(100cqh - var(--k) * 1076 + var(--k) * 248);
+    width: calc(var(--k) * 283);
+    height: calc(var(--k) * 596);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: calc(var(--k) * 33);
+    background: var(--white);
+    color: var(--ink);
+    font-size: calc(var(--u) * 17);
+    line-height: 1.3;
+    transition: opacity 0.25s ease;
+  }
+  .hchat.is-away {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hchat__head {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 10);
+    padding: calc(var(--u) * 34) calc(var(--u) * 14) calc(var(--u) * 10);
+    border-bottom: 1px solid var(--line-light);
+  }
+  .hchat__head img {
+    width: calc(var(--u) * 34);
+    height: calc(var(--u) * 34);
+    border-radius: 50%;
+  }
+  .hchat__head span {
+    display: grid;
+  }
+  .hchat__head strong {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  .hchat__head small {
+    font-size: 0.78em;
+    color: var(--ink-muted);
+  }
+  .hchat__log {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: calc(var(--u) * 8);
+    padding: calc(var(--u) * 12);
+    overflow: hidden;
+  }
+  .hchat__log > * {
+    display: none;
+  }
+  .hchat__log > :global(.is-in) {
+    display: block;
+    animation: hchat-in 0.35s var(--ease-out) both;
+  }
+  .hchat__msg {
+    max-width: 88%;
+    padding: calc(var(--u) * 9) calc(var(--u) * 12);
+    border-radius: calc(var(--u) * 16);
+  }
+  .hchat__msg--bot {
+    align-self: flex-start;
+    background: var(--surface);
+    border-bottom-left-radius: calc(var(--u) * 5);
+  }
+  .hchat__msg--me {
+    align-self: flex-end;
+    background: var(--ink);
+    color: var(--paper);
+    border-bottom-right-radius: calc(var(--u) * 5);
+  }
+  .hchat__typing {
+    align-self: flex-start;
+    padding: calc(var(--u) * 10) calc(var(--u) * 12);
+    border-radius: calc(var(--u) * 16);
+    background: var(--surface);
+  }
+  .hchat__typing.is-in {
+    display: flex;
+    gap: calc(var(--u) * 4);
+  }
+  .hchat__typing i {
+    width: calc(var(--u) * 7);
+    height: calc(var(--u) * 7);
+    border-radius: 50%;
+    background: var(--ink-muted);
+    animation: hchat-dot 1s ease-in-out infinite;
+  }
+  .hchat__typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .hchat__typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .hchat__card {
+    padding: calc(var(--u) * 12);
+    border-radius: calc(var(--u) * 16);
+    background: var(--white);
+    box-shadow: var(--shadow-m);
+    border: 1px solid var(--line-light);
+  }
+  .hchat__card-top {
+    font-family: var(--font-display);
+    font-weight: 600;
+    margin-bottom: calc(var(--u) * 6);
+  }
+  .hchat__mail {
+    font-size: 0.86em;
+    color: var(--ink-muted);
+  }
+  .hchat__mail b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .hchat__links {
+    list-style: none;
+    padding: 0;
+    margin: calc(var(--u) * 6) 0 calc(var(--u) * 10);
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--u) * 5);
+  }
+  .hchat__links a {
+    display: inline-block;
+    padding: calc(var(--u) * 3) calc(var(--u) * 9);
+    border-radius: var(--radius-pill);
+    background: var(--violet);
+    color: var(--ink);
+    font-size: 0.82em;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .hchat__actions {
+    display: flex;
+    gap: calc(var(--u) * 6);
+  }
+  .hchat__actions[hidden],
+  .hchat__done[hidden] {
+    display: none;
+  }
+  .hchat__actions button {
+    flex: 1;
+    padding: calc(var(--u) * 8) calc(var(--u) * 6);
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--ink);
+    font: inherit;
+    font-size: 0.9em;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .hchat__allow {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .hchat__deny {
+    background: transparent;
+    color: var(--ink);
+  }
+  .hchat__done {
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+  .hchat__field {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 8);
+    margin: 0 calc(var(--u) * 10) calc(var(--u) * 26);
+    padding: calc(var(--u) * 8) calc(var(--u) * 8) calc(var(--u) * 8) calc(var(--u) * 12);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: 0.86em;
+    color: var(--ink);
+  }
+  .hchat__field span {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hchat__send {
+    flex: none;
+    width: calc(var(--u) * 26);
+    height: calc(var(--u) * 26);
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .hchat.is-sent .hchat__send {
+    background: var(--ink-muted);
+    opacity: 0.4;
+  }
+  @keyframes hchat-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes hchat-dot {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hchat__log > :global(.is-in),
+    .hchat__typing i {
+      animation: none;
+    }
+  }
+
   /* ---------- Section 2: card (fallback without JS) ---------- */
 
   .hero__software {
@@ -416,8 +729,13 @@ const FRAMES = '/images/hero/frames';
     z-index: 0;
   }
 
-  .hero.is-motion .hero__intro {
+  /* No z-index on the intro panel itself (it would be a stacking context):
+     its title goes under the sequence, its chat over it. */
+  .hero.is-motion .intro__head {
     z-index: 1;
+  }
+  .hero.is-motion .hchat {
+    z-index: 3;
   }
 
   .hero.is-motion .intro-frame,
