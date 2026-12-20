@@ -85,6 +85,7 @@ const networks = [
           <span data-field>¿Puedes enviarle las redes sociales de la organización a Ángel por correo?</span>
           <i class="hchat__send"></i>
         </div>
+        <i class="hchat__off" aria-hidden="true"></i>
       </div>
     </section>
 
@@ -130,7 +131,7 @@ const networks = [
 </div>
 
 <script>
-  import { initHeroScene } from './hero-scene';
+  import { initHeroScene, OFF_LEAD } from './hero-scene';
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   if (hero) initHeroScene(hero);
@@ -176,8 +177,15 @@ const networks = [
       done.textContent = 'Listo, no lo envío.';
       done.hidden = false;
     });
-    // Only while the page is at the top: the phone moves as soon as it scrolls.
-    const onScroll = () => chat.classList.toggle('is-away', window.scrollY > 8);
+    // The first bit of scroll locks the phone: its screen goes dark like an
+    // iPhone's (and lights up again back at the top). The panel only starts
+    // moving after OFF_LEAD (hero-scene.ts); just before, the chat goes away
+    // and the frames' own black screen is left.
+    const onScroll = () => {
+      const y = window.scrollY;
+      chat.classList.toggle('is-off', y > 8);
+      chat.classList.toggle('is-away', y > window.innerHeight * OFF_LEAD * 0.85);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
@@ -388,6 +396,32 @@ const networks = [
   }
   .hchat.is-away {
     opacity: 0;
+    pointer-events: none;
+  }
+  /* iPhone lock: the picture dims and the glass goes black, quick and eased
+     in; waking up is a little faster. */
+  .hchat__off {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease-out;
+  }
+  .hchat > :not(.hchat__off) {
+    transition: filter 0.22s ease-out, transform 0.22s ease-out;
+  }
+  .hchat.is-off .hchat__off {
+    opacity: 1;
+    transition: opacity 0.42s cubic-bezier(0.55, 0, 0.75, 0.2);
+  }
+  .hchat.is-off > :not(.hchat__off) {
+    filter: brightness(0.55);
+    transform: scale(0.985);
+    transition: filter 0.35s ease-in, transform 0.42s ease-in;
+  }
+  .hchat.is-off {
     pointer-events: none;
   }
   .hchat__head {

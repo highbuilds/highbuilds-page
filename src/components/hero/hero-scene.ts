@@ -30,6 +30,14 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 /** Pinned scroll length, in viewport heights. */
 const PIN_LENGTH = 2.4;
+/**
+ * Scroll at the very start, in viewports, where nothing moves yet: the phone
+ * screen turns off there, like an iPhone being locked (Hero.astro), and only
+ * then the panel starts closing in.
+ */
+export const OFF_LEAD = 0.35;
+/** OFF_LEAD in timeline units (1 = PIN_LENGTH viewports). */
+const OFF = OFF_LEAD / PIN_LENGTH;
 /** Extra pinned viewports after the transition: the next section slides up over the finished card. */
 const HOLD = 1;
 /**
@@ -389,7 +397,7 @@ function setupMotion(r: Refs) {
     scrollTrigger: {
       trigger: r.hero,
       start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * (PIN_LENGTH + SWIPE_LEAD + HOLD_SCROLL))}`,
+      end: () => `+=${Math.round(window.innerHeight * (OFF_LEAD + PIN_LENGTH + SWIPE_LEAD + HOLD_SCROLL))}`,
       pin: true,
       scrub: 0.6,
       anticipatePin: 1,
@@ -404,21 +412,21 @@ function setupMotion(r: Refs) {
 
   // Only opacity and y: the card text and buttons must stay focusable and in the
   // accessibility tree at every scroll position (no visibility: hidden).
-  tl.to(state, { p: 1, duration: 1, onUpdate: render }, 0)
-    .to(r.title, { opacity: 0, y: -48, ease: 'power1.in', duration: 0.14 }, 0)
+  tl.to(state, { p: 1, duration: 1, onUpdate: render }, OFF)
+    .to(r.title, { opacity: 0, y: -48, ease: 'power1.in', duration: 0.14 }, OFF)
     .fromTo(
       r.reveal,
       { opacity: 0, y: 28 },
       { opacity: 1, y: 0, ease: 'power2.out', duration: 0.12, stagger: 0.035 },
-      0.68,
+      OFF + 0.68,
     )
-    .fromTo(r.clients, { opacity: 0, y: 20 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.12 }, 0.76)
+    .fromTo(r.clients, { opacity: 0, y: 20 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.12 }, OFF + 0.76)
     // On the finished card Kaleina swipes up on the phone...
-    .to(state, { q: SWIPE_AT, duration: SWIPE_LEAD / PIN_LENGTH, onUpdate: render }, 1)
+    .to(state, { q: SWIPE_AT, duration: SWIPE_LEAD / PIN_LENGTH, onUpdate: render }, OFF + 1)
     // ...and the hold starts right after her finger starts sliding: the next
     // section rises over the card (slowly at first, see coverAt) while she
     // lets the phone go.
-    .to(state, { q: SWIPE_COUNT - 1, duration: HOLD_SCROLL / PIN_LENGTH, onUpdate: render }, 1 + SWIPE_LEAD / PIN_LENGTH);
+    .to(state, { q: SWIPE_COUNT - 1, duration: HOLD_SCROLL / PIN_LENGTH, onUpdate: render }, OFF + 1 + SWIPE_LEAD / PIN_LENGTH);
 
   // The slow rise of the next section, straight from the scroll position
   // (no scrub smoothing: a lag would leave it short of its place when the pin
@@ -435,7 +443,7 @@ function setupMotion(r: Refs) {
     const st = tl.scrollTrigger;
     if (!st) return null;
     const vh = window.innerHeight;
-    return { vh, start: st.start + vh * (PIN_LENGTH + SWIPE_LEAD) };
+    return { vh, start: st.start + vh * (OFF_LEAD + PIN_LENGTH + SWIPE_LEAD) };
   };
 
   // While the section is slow, the offset cancels most of the scroll. Set from
@@ -595,7 +603,7 @@ function setupMotion(r: Refs) {
   const onFocusIn = () => {
     const st = tl.scrollTrigger;
     if (!st) return;
-    const formed = st.start + window.innerHeight * PIN_LENGTH;
+    const formed = st.start + window.innerHeight * (OFF_LEAD + PIN_LENGTH);
     if (window.scrollY < formed) window.scrollTo({ top: formed, behavior: 'instant' });
   };
   r.card.addEventListener('focusin', onFocusIn);
