@@ -457,7 +457,7 @@ const faqs = items;
   /* Where it shows (last section of the page), the section starts lower so
      the banner sits in its own band above the title, not over the text. */
   .faq.is-cover-last {
-    padding-top: calc(var(--nav-bottom) + 1.5rem + var(--banner-h) + var(--space-m));
+    padding-top: calc(var(--nav-bottom) + 1.5rem + 25px + var(--banner-h) + var(--space-m));
   }
   .faq {
     --banner-h: 96px;
@@ -470,7 +470,7 @@ const faqs = items;
        while the section is held at the bottom of the screen, so a section
        shorter than the screen (top lower down) puts it above its own top
        (100% = the section's height). */
-    top: calc(var(--nav-bottom) + 1.5rem - max(0px, 100vh - 100%));
+    top: calc(var(--nav-bottom) + 1.5rem + 25px - max(0px, 100vh - 100%));
     left: 50%;
     z-index: 3;
     display: flex;
