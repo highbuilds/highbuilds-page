@@ -6,11 +6,26 @@ import Products from '../components/sections/product/Products.astro';
 import Compare from '../components/sections/product/Compare.astro';
 import Services from '../components/sections/studio/Services.astro';
 import Faq from '../components/sections/studio/Faq.astro';
+import { contact } from '../data/site';
+
+// Tells search engines which profiles are the company's own (not shown on the page).
+const organization = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'HighBuilds',
+  legalName: contact.legalName,
+  url: 'https://highbuilds.com/',
+  logo: 'https://highbuilds.com/assets/highbuilds_logo.svg',
+  email: contact.email,
+  address: { '@type': 'PostalAddress', addressLocality: 'Bogotá', addressCountry: 'CO' },
+  sameAs: contact.social.map((s) => s.href),
+});
 ---
 
 <BaseLayout title="HighBuilds · Software, IA y automatización" navStart="tab">
   <!-- Back from a product window: hold the first frame until its card is parsed. -->
   <link slot="head" rel="expect" href="#productos-end" blocking="render" />
+  <script slot="head" type="application/ld+json" set:html={organization} />
   <Hero />
   <Pains />
   <Products />
