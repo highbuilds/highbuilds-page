@@ -396,14 +396,15 @@
      ============================================ */
   .final-cta{
     position: relative;
-    /* slides up over the pinned FAQ (same cover as FAQ over Blog) */
+    /* slides up over the still page (scripts/contact-cover.ts) */
     z-index: 3;
     /* top: casts on FAQ as it covers it; bottom: lifts off the footer */
     box-shadow: 0 -40px 80px rgba(31,31,30,.22), 0 40px 80px rgba(0,0,0,.55);
     padding: clamp(80px, 14vh, 160px) 0;
-    /* rounded lip + hairline so its edge reads against the dark footer */
-    border-radius: 0 0 var(--r-xl) var(--r-xl);
-    border-bottom: 1px solid rgba(228,228,228,.1);
+    /* rounded on top too, as «¿Te suena?» when it slides up over the page;
+       hairline so its edges read against the page above and the dark footer */
+    border-radius: var(--r-xl);
+    border-block: 1px solid rgba(228,228,228,.1);
     overflow:hidden;
     /* dark tokens again: body turns .theme-cream before this section */
     --ink: #1F1F1E; --paper: #E4E4E4; --mute: #8c8c84;

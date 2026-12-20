@@ -120,6 +120,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       // The old site's cursor: a dot that takes the tone of what is under it,
       // and on the hero the "Mantén presionado" ring
       import '../scripts/site-cursor.js';
+      // Contáctanos slides up over the still page, like «¿Te suena?»
+      import '../scripts/contact-cover';
     </script>
   </body>
 </html>
@@ -130,8 +132,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
      wrapper bounds the sticky range to that section. */
   .contact-stack {
     position: relative;
-    z-index: 2;
-    background: var(--ink);
+    /* Above whatever the still page stacks at its end (cards, links), below
+       the nav (100). */
+    z-index: 50;
+    /* Ink behind the footer and Contáctanos' bottom lip; its rounded top
+       corners show the page it is covering. */
+    background: linear-gradient(to bottom, transparent 32px, var(--ink) 32px);
+  }
+
+  /* Contáctanos enters like «¿Te suena?» (scripts/contact-cover.ts): the page
+     holds still, stuck to the bottom of the screen, while the stack slides up
+     over it from a gap that the script sizes. */
+  :global(html.has-contact-cover) main {
+    position: sticky;
+    bottom: 0;
+  }
+  :global(html.has-contact-cover) .contact-stack {
+    margin-top: var(--contact-gap, 0px);
   }
 
   .contact-stack > :global(.footer) {
