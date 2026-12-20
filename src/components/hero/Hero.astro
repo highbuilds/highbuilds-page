@@ -7,12 +7,14 @@
 import Button from '../ui/Button.astro';
 import ClientRotator from './ClientRotator.astro';
 import { cta, contact } from '../../data/site';
+import { brandIcons } from '../../data/brand-icons';
 
 const FRAMES = '/images/hero/frames';
-// The mail card in the phone's chat lists the company's networks.
+// The mail card in the phone's chat lists the company's networks, as app
+// icons (brand colour and mark) like the attachments of a mail.
 const networks = [
-  ...contact.social,
-  { label: 'LinkedIn', href: '#' }, // address still to be given
+  ...contact.social.map((n) => ({ ...n, key: n.label.toLowerCase() as 'instagram' | 'tiktok' | 'facebook' })),
+  { label: 'LinkedIn', href: '#', key: 'linkedin' as const }, // address still to be given
 ];
 ---
 
@@ -72,7 +74,18 @@ const networks = [
             <p class="hchat__mail"><b>Para:</b> Ángel</p>
             <p class="hchat__mail"><b>Asunto:</b> Redes sociales de HighBuilds</p>
             <ul class="hchat__links" role="list">
-              {networks.map((n) => <li><a href={n.href} target="_blank" rel="noopener">{n.label}</a></li>)}
+              {
+                networks.map((n) => (
+                  <li>
+                    <a class:list={['hchat__app', `hchat__app--${n.key}`]} href={n.href} target="_blank" rel="noopener">
+                      <span class="hchat__app-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d={brandIcons[n.key]} /></svg>
+                      </span>
+                      <span class="hchat__app-name">{n.label}</span>
+                    </a>
+                  </li>
+                ))
+              }
             </ul>
             <div class="hchat__actions">
               <button type="button" class="hchat__allow" data-allow>Permitir</button>
@@ -154,6 +167,7 @@ const networks = [
       send();
       show('answer');
       show('card');
+      step('greet').classList.add('is-gone');
     } else {
       const at = (ms: number, fn: () => void) => setTimeout(fn, ms);
       at(600, () => show('greet'));
@@ -163,7 +177,10 @@ const networks = [
         hide('typing');
         show('answer');
       });
-      at(5700, () => show('card'));
+      at(5700, () => {
+        step('greet').classList.add('is-gone');
+        show('card');
+      });
     }
     // A demo: allowing only shows the sent state, no mail goes out.
     const done = chat.querySelector<HTMLElement>('[data-done]')!;
@@ -522,23 +539,64 @@ const networks = [
     color: var(--ink);
     font-weight: 600;
   }
+  /* The networks as app icons in a row, each a real link, like a mail's
+     attachments. */
   .hchat__links {
     list-style: none;
-    padding: 0;
-    margin: calc(var(--u) * 6) 0 calc(var(--u) * 10);
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc(var(--u) * 5);
+    padding: calc(var(--u) * 10) 0 0;
+    margin: calc(var(--u) * 8) 0 calc(var(--u) * 12);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: calc(var(--u) * 6);
+    border-top: 1px solid var(--line-light);
   }
-  .hchat__links a {
-    display: inline-block;
-    padding: calc(var(--u) * 3) calc(var(--u) * 9);
-    border-radius: var(--radius-pill);
-    background: var(--violet);
+  .hchat__app {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--u) * 5);
     color: var(--ink);
-    font-size: 0.82em;
-    font-weight: 500;
     text-decoration: none;
+  }
+  .hchat__app-icon {
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 46);
+    aspect-ratio: 1;
+    border-radius: calc(var(--u) * 13);
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 8) rgb(31 31 30 / 0.18);
+    transition: transform 0.2s var(--ease-out);
+  }
+  .hchat__app-icon svg {
+    width: 52%;
+    height: 52%;
+    fill: currentColor;
+  }
+  .hchat__app:hover .hchat__app-icon {
+    transform: translateY(calc(var(--u) * -2));
+  }
+  .hchat__app-name {
+    font-size: 0.7em;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .hchat__app--instagram {
+    --brand: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  }
+  .hchat__app--tiktok {
+    --brand: #000;
+  }
+  .hchat__app--facebook {
+    --brand: #0866ff;
+  }
+  .hchat__app--linkedin {
+    --brand: #0a66c2;
+  }
+  /* Kaleina's greeting leaves once the card is in: the chat keeps only the
+     visitor's message, her answer and the card. */
+  .hchat__log > :global(.is-gone) {
+    display: none;
   }
   .hchat__actions {
     display: flex;
