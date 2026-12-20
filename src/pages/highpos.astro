@@ -16,32 +16,9 @@ import BlogPreview from '../components/sections/product/features/BlogPreview.ast
 import PosOptions from '../components/sections/product/PosOptions.astro';
 import Plans from '../components/sections/product/Plans.astro';
 import { highposCards, highposGroups, highposNotes } from '../data/plan-tables';
-import Faq from '../components/sections/studio/Faq.astro';
 import { highpos, highposExtraRegister } from '../data/pricing';
 import { formatPrice } from '../lib/format';
 
-const faqs = [
-  {
-    q: '¿Puedo seguir vendiendo si se cae el internet?',
-    a: 'Sí. HighPOS sigue vendiendo sin conexión y sincroniza lo vendido cuando vuelve.',
-  },
-  {
-    q: '¿Factura electrónicamente?',
-    a: 'Sí. Cada venta se puede facturar ante la DIAN, a través de un proveedor tercerizado.',
-  },
-  {
-    q: '¿Cómo se cobra?',
-    a: `Por local, desde ${formatPrice(highpos.price)}, con la primera caja incluida; cada caja adicional cuesta ${formatPrice(highposExtraRegister).replace(' por caja', '')}. Sin permanencia. Si tienes HighBOS Empresa o Personalizado, HighPOS ya viene incluido.`,
-  },
-  {
-    q: '¿HighPOS es un sistema aparte de HighBOS?',
-    a: 'No. HighPOS es la parte de HighBOS para vender en el local: lo que cobras queda en el mismo sistema.',
-  },
-  {
-    q: '¿Sirve para mi negocio?',
-    a: 'Está pensado para restaurantes y cafeterías. En el buscador puedes ver si tu tipo de negocio lo usa.',
-  },
-];
 ---
 
 <BaseLayout
@@ -173,7 +150,6 @@ const faqs = [
     notes={highposNotes}
   />
   <PosOptions />
-  <Faq items={faqs} title="Lo que suelen preguntarnos de HighPOS" />
   <BlogPreview
     title="Para leer antes de decidir"
     posts={[

@@ -1,0 +1,101 @@
+---
+// Kaleina's face, bottom right, on every page but the home page (which has
+// the phone in Preguntas frecuentes) and /faq (which is the chat). It only
+// links to /faq: the chat lives there. No "¡Háblame!" bubble on hover; the
+// green dot pops in a moment after the face, as on the old highbuilds.com.
+---
+
+<a class="kb" href="/faq" aria-label="Chatea con Kaleina">
+  <img src="/images/kaleina-bubble.webp" alt="" width="64" height="64" decoding="async" />
+  <span class="kb__dot" aria-hidden="true"></span>
+</a>
+
+<style>
+  .kb {
+    --size: 64px;
+    position: fixed;
+    right: clamp(14px, 3vw, 28px);
+    bottom: clamp(14px, 3vw, 28px);
+    z-index: 115;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 3px rgb(255 255 255 / 0.92),
+      0 14px 32px -10px rgb(0 0 0 / 0.6);
+    animation: kb-in 0.5s cubic-bezier(0.34, 1.4, 0.5, 1) 0.4s both;
+    transition: transform 0.25s ease;
+  }
+  .kb:hover {
+    transform: translateY(-3px) scale(1.04);
+  }
+  .kb:focus-visible {
+    outline: 2px solid var(--violet-strong);
+    outline-offset: 5px;
+  }
+  .kb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+  /* "new message" dot: pops in after the face, then pings */
+  .kb__dot {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 2.5px #fff;
+    animation: kb-dot 0.45s cubic-bezier(0.34, 1.8, 0.5, 1) 1.3s both;
+  }
+  .kb__dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #22c55e;
+    opacity: 0;
+    animation: kb-ping 2.2s cubic-bezier(0, 0, 0.2, 1) 1.8s infinite;
+  }
+  @keyframes kb-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.6);
+    }
+  }
+  @keyframes kb-dot {
+    from {
+      transform: scale(0);
+    }
+  }
+  @keyframes kb-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    70%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+  @media (max-width: 720px) {
+    .kb {
+      --size: 54px;
+    }
+    .kb__dot {
+      width: 12px;
+      height: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kb,
+    .kb__dot,
+    .kb__dot::after {
+      animation: none;
+    }
+  }
+</style>

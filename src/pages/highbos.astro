@@ -13,35 +13,10 @@ import FeatureGrid from '../components/sections/product/features/FeatureGrid.ast
 import Steps from '../components/sections/product/features/Steps.astro';
 import BlogPreview from '../components/sections/product/features/BlogPreview.astro';
 import Plans from '../components/sections/product/Plans.astro';
-import Faq from '../components/sections/studio/Faq.astro';
 import { highbosOverageNote } from '../data/pricing';
 import { highbosCards, highbosGroups } from '../data/plan-tables';
 import { formatPrice, highbosFromPrice } from '../lib/format';
 
-const faqs = [
-  {
-    q: '¿Para qué tipo de negocio sirve?',
-    a: 'Para empresas de servicios, comercios y restaurantes, entre otros. En el buscador encuentras tu tipo de negocio y el plan mínimo que te sirve.',
-  },
-  {
-    q: '¿HighBOS reemplaza a mi contador?',
-    a: 'No. HighBOS organiza tu operación y le entrega los datos listos a tu contador. La contabilidad sigue en sus manos.',
-  },
-  {
-    q: '¿Puedo facturar electrónicamente ante la DIAN?',
-    a: 'Sí. La facturación electrónica DIAN está incluida en todos los planes, a través de un proveedor tercerizado.',
-  },
-  { q: '¿Qué pasa si llego al tope de facturas o usuarios?', a: highbosOverageNote },
-  {
-    q: '¿Puedo cambiar de plan o cancelar?',
-    a: 'Sí. Con el pago mensual no hay permanencia: cambias de plan o cancelas cuando lo necesites.',
-  },
-  {
-    q: '¿HighPOS viene incluido?',
-    a: 'En los planes Empresa y Personalizado, sí. En los demás lo sumas aparte. HighPOS es la parte de HighBOS para vender en el local: lo que cobras queda en el mismo sistema.',
-  },
-  { q: '¿De quién son mis datos?', a: 'Tuyos. Puedes descargarlos cuando quieras.' },
-];
 ---
 
 <BaseLayout
@@ -197,7 +172,6 @@ const faqs = [
     caption="Comparación de los planes de HighBOS"
     notes={[highbosOverageNote, 'Puedes probarlo gratis durante 14 días.']}
   />
-  <Faq items={faqs} title="Lo que suelen preguntarnos de HighBOS" />
   <BlogPreview
     title="Para leer antes de decidir"
     posts={[
