@@ -56,6 +56,8 @@ if (main && stack) {
   const DWELL = 0.8;
   const dwell = () => (last?.hasAttribute('data-cover-dwell') ? Math.round(DWELL * window.innerHeight) : 0);
   let dwelt = false;
+  // Lets the section make room for what it shows during the dwell (the FAQ's banner).
+  if (last?.hasAttribute('data-cover-dwell')) last.classList.add('is-cover-last');
   const checkDwell = () => {
     if (dwelt || !last || !dwell()) return;
     // Contáctanos' top reaches the bottom of the screen at stack.offsetTop - vh.
