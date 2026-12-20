@@ -194,17 +194,18 @@ const faqs = items;
       }),
     );
     // As the last section of a page, the scroll before Contáctanos covers it
-    // shows the banner first and then turns the phone on, as if the
-    // notification woke it (scripts/contact-cover.ts). The phone waits for the
-    // banner's drop-in (0.7s in the CSS) to land.
+    // turns the phone on and, once it has finished flickering on, drops the
+    // banner in (scripts/contact-cover.ts).
     section.addEventListener('cover:dwell', () => {
+      turnOn();
       const banner = section.querySelector<HTMLElement>('[data-banner]');
-      if (!banner) return turnOn();
-      banner.classList.add('is-shown');
-      banner.removeAttribute('aria-hidden');
-      banner.removeAttribute('tabindex');
-      const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700;
-      setTimeout(turnOn, wait);
+      if (!banner) return;
+      const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : FLICKER.length * 40 + 500;
+      setTimeout(() => {
+        banner.classList.add('is-shown');
+        banner.removeAttribute('aria-hidden');
+        banner.removeAttribute('tabindex');
+      }, wait);
     });
     // Already chatted in this session: the phone is on from the start.
     if (loadItems().length) turnOn();
