@@ -1,5 +1,8 @@
 ---
-// Decorative HTML/CSS mockup of the HighPOS tablet screen. Generic sample data only.
+// Decorative HTML/CSS mockup of the HighPOS sale screen, in the same app window
+// as HighBOS (visual guide): liquid glass, ink dots and a centred title in the
+// bar, the product tiles on the glass and the ticket on a white panel.
+// Generic sample data only.
 import WindowControls from './WindowControls.astro';
 
 interface Props {
@@ -16,11 +19,14 @@ const items = [
 const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 'Jugos'];
 ---
 
-<div class="tablet" role={controls ? undefined : 'img'} aria-label={controls ? undefined : label}>
-  {controls && <div class="bezel"><WindowControls product="highpos" /></div>}
-  <div class="screen" role={controls ? 'img' : undefined} aria-label={controls ? label : undefined}>
+<div class="win hb-glass" role={controls ? undefined : 'img'} aria-label={controls ? undefined : label}>
+  <div class="bar">
+    {controls ? <WindowControls product="highpos" /> : <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>}
+    <span class="name" aria-hidden="true">HighPOS</span>
+  </div>
+  <div class="body" role={controls ? 'img' : undefined} aria-label={controls ? label : undefined}>
     <ul class="tiles">
-      {tiles.map((t) => <li>{t}</li>)}
+      {tiles.map((t, i) => <li class:list={{ on: i === 0 }}>{t}</li>)}
     </ul>
     <div class="ticket">
       <p class="t-title">Mesa 4</p>
@@ -40,80 +46,101 @@ const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 
 </div>
 
 <style>
-  .tablet {
-    padding: 10px;
-    background: var(--ink);
+  .win {
     border-radius: var(--radius-l);
-    box-shadow: var(--shadow-m);
+    font-size: 13px;
+    color: var(--ink);
+    text-align: left;
   }
-  .bezel {
+  .bar {
+    position: relative;
     display: flex;
-    padding: 2px 4px 10px;
+    align-items: center;
+    height: 40px;
+    padding: 0 14px;
   }
-  .screen {
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.28;
+  }
+  .name {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: 500;
+    pointer-events: none;
+  }
+  .body {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
-    gap: var(--space-xs);
-    padding: var(--space-xs);
-    background: var(--cream);
-    border-radius: var(--radius-m);
-    font-size: var(--step--1);
-    color: var(--ink);
+    gap: 10px;
+    padding: 0 10px 10px;
   }
+  /* Tiles sit on the glass like the HighBOS module list; the selected one
+     takes the list's active treatment. */
   .tiles {
     list-style: none;
-    padding: 0;
+    margin: 0;
+    padding: 6px;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-2xs);
+    gap: 6px;
     align-content: start;
   }
   .tiles li {
     display: grid;
     place-items: center;
     min-height: 3.2rem;
-    padding: 0.4rem;
-    background: var(--white);
-    border-radius: var(--radius-s);
+    padding: 6px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.35);
     text-align: center;
-    font-weight: 700;
+    font-weight: 500;
   }
-  .tiles li:first-child {
-    background: var(--lavender);
+  .tiles .on {
+    background: var(--glass-rim-low);
+    font-weight: 700;
   }
   .ticket {
     display: grid;
     align-content: start;
-    gap: var(--space-xs);
-    padding: var(--space-xs);
-    background: var(--white);
-    border-radius: var(--radius-s);
+    gap: 8px;
+    padding: 12px;
+    border-radius: var(--radius-m);
+    background: var(--surface-raised);
   }
   .t-title {
-    font-family: var(--font-display);
-    font-weight: 600;
+    margin: 0;
+    font: 600 16px/1.2 var(--font-display);
   }
   .t-list {
     list-style: none;
+    margin: 0;
     padding: 0;
-    display: grid;
-    gap: var(--space-2xs);
   }
   .t-list li {
     display: flex;
     justify-content: space-between;
-    gap: var(--space-2xs);
-    padding-bottom: var(--space-2xs);
-    border-bottom: 1px dashed var(--line-light);
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line-light);
   }
   .q {
     color: var(--ink-muted);
+    font-size: 12px;
   }
   .pay {
-    padding: 0.5rem;
+    padding: 8px;
+    border-radius: var(--radius-pill);
     background: var(--ink);
     color: var(--paper);
-    border-radius: var(--radius-pill);
     text-align: center;
     font-weight: 700;
   }

@@ -1,9 +1,12 @@
 ---
-// Decorative HTML/CSS mockup of the HighBOS work-order board. Generic sample data only.
+// Decorative HTML/CSS mockup of the HighBOS work-order board, drawn as the
+// visual guide's app window: liquid glass, three ink dots and a centred title in
+// the bar, the module list on the glass and a white panel with the rows.
+// Generic sample data only.
 import WindowControls from './WindowControls.astro';
 const rows = [
   { id: 'OT-1042', who: 'Cliente de ejemplo', job: 'Mantenimiento general', state: 'En curso', tone: 'violet' },
-  { id: 'OT-1041', who: 'Empresa de muestra', job: 'Instalación de equipo', state: 'Por aprobar', tone: 'cream' },
+  { id: 'OT-1041', who: 'Empresa de muestra', job: 'Instalación de equipo', state: 'Por aprobar', tone: 'soft' },
   { id: 'OT-1040', who: 'Negocio de prueba', job: 'Revisión y diagnóstico', state: 'Listo', tone: 'ink' },
   { id: 'OT-1039', who: 'Cliente de ejemplo', job: 'Cambio de repuestos', state: 'En curso', tone: 'violet' },
 ];
@@ -17,14 +20,11 @@ const { controls = false } = Astro.props;
 const label = 'Maqueta de HighBOS: tablero de órdenes de trabajo con estados';
 ---
 
-<div class="mock" role={controls ? undefined : 'img'} aria-label={controls ? undefined : label}>
-  {
-    controls ? (
-      <div class="bar"><WindowControls product="highbos" /></div>
-    ) : (
-      <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
-    )
-  }
+<div class="win hb-glass" role={controls ? undefined : 'img'} aria-label={controls ? undefined : label}>
+  <div class="bar">
+    {controls ? <WindowControls product="highbos" /> : <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>}
+    <span class="name" aria-hidden="true">HighBOS</span>
+  </div>
   <div class="body" role={controls ? 'img' : undefined} aria-label={controls ? label : undefined}>
     <ul class="side">
       {nav.map((n) => <li class:list={{ on: n === 'Órdenes' }}>{n}</li>)}
@@ -40,7 +40,7 @@ const label = 'Maqueta de HighBOS: tablero de órdenes de trabajo con estados';
                 <b>{r.who}</b>
                 <small>{r.job}</small>
               </span>
-              <span class={`chip chip--${r.tone}`}>{r.state}</span>
+              <span class={`hb-chip hb-chip--${r.tone}`}>{r.state}</span>
             </li>
           ))
         }
@@ -50,109 +50,104 @@ const label = 'Maqueta de HighBOS: tablero de órdenes de trabajo con estados';
 </div>
 
 <style>
-  .mock {
-    background: var(--white);
+  .win {
     border-radius: var(--radius-l);
-    box-shadow: var(--shadow-m);
-    overflow: hidden;
-    font-size: var(--step--1);
+    font-size: 13px;
     color: var(--ink);
     text-align: left;
   }
+  /* guide: bar 40px, dots 10px ink at .28, title centred */
   .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 14px;
+  }
+  .dots {
     display: flex;
     gap: 6px;
-    padding: 10px 14px;
-    background: var(--paper);
   }
-  .bar i {
-    width: 9px;
-    height: 9px;
+  .dots i {
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    background: var(--paper-muted);
+    background: var(--ink);
+    opacity: 0.28;
+  }
+  .name {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: 500;
+    pointer-events: none;
   }
   .body {
     display: grid;
-    grid-template-columns: 8.5rem 1fr;
+    grid-template-columns: 116px 1fr;
+    gap: 10px;
+    padding: 0 10px 10px;
   }
   .side {
     list-style: none;
-    padding: var(--space-xs);
+    margin: 0;
+    padding: 6px;
     display: grid;
-    align-content: start;
     gap: 2px;
-    background: var(--ink);
-    color: var(--paper-muted);
+    align-content: start;
   }
   .side li {
-    padding: 0.4rem 0.6rem;
-    border-radius: var(--radius-s);
+    padding: 7px 10px;
+    border-radius: 10px;
   }
   .side .on {
-    background: var(--violet);
-    color: var(--ink);
+    background: var(--glass-rim-low);
     font-weight: 700;
   }
   .main {
-    padding: var(--space-s);
     min-width: 0;
+    padding: 12px;
+    border-radius: var(--radius-m);
+    background: var(--surface-raised);
   }
   .title {
-    font-family: var(--font-display);
-    font-weight: 600;
-    margin-bottom: var(--space-xs);
+    margin: 0 0 8px;
+    font: 600 16px/1.2 var(--font-display);
   }
   .rows {
     list-style: none;
+    margin: 0;
     padding: 0;
-    display: grid;
-    gap: var(--space-2xs);
   }
   .row {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 62px 1fr auto;
+    gap: 8px;
     align-items: center;
-    gap: var(--space-xs);
-    padding: 0.5rem 0.6rem;
-    border: 1px solid var(--line-light);
-    border-radius: var(--radius-s);
+    padding: 8px 0;
+    border-top: 1px solid var(--line-light);
   }
   .id {
     color: var(--ink-muted);
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
   .what {
     display: grid;
     min-width: 0;
   }
-  .what b {
-    font-weight: 700;
+  .what b,
+  .what small {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .what small {
     color: var(--ink-muted);
-    font-size: inherit;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  .row :global(.hb-chip) {
     white-space: nowrap;
-  }
-  .chip {
-    padding: 0.2rem 0.6rem;
-    border-radius: var(--radius-pill);
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .chip--violet {
-    background: var(--lavender);
-  }
-  .chip--cream {
-    background: var(--cream);
-  }
-  .chip--ink {
-    background: var(--ink);
-    color: var(--paper);
   }
   @media (max-width: 720px) {
     .body {

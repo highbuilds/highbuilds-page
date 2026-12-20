@@ -2,7 +2,7 @@
 // Top of a product page, laid out like traffic.doctor's hero: a small pill,
 // a kicker line, the headline, what it does, the two ways forward and a
 // trust line, all centred; under them the product's window (the same one the
-// home card zooms open, see ProductWindow) in a liquid-glass frame over the
+// home card zooms open, see ProductWindow) over the
 // brand shapes (visual guide).
 import Container from '../../ui/Container.astro';
 import Button from '../../ui/Button.astro';
@@ -42,7 +42,7 @@ const { product, pill, kicker, title, summary, trust, secondary } = Astro.props;
   </Container>
   <Container class="ph-window hb-stage">
     <div class="hb-stage__shapes" aria-hidden="true"><i></i><i></i></div>
-    <div class="frame hb-glass"><ProductWindow product={product} /></div>
+    <ProductWindow product={product} />
     <p class="sample">Datos de ejemplo.</p>
   </Container>
 </section>
@@ -115,11 +115,6 @@ const { product, pill, kicker, title, summary, trust, secondary } = Astro.props;
   .product-hero :global(.ph-window) {
     position: relative;
     margin-top: var(--space-2xl);
-  }
-  /* Glass frame around the window, over the stage's brand shapes. */
-  .frame {
-    padding: 12px;
-    border-radius: calc(var(--radius-xl) + 4px);
   }
   .product-hero :global(.pw) {
     position: relative;

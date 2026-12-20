@@ -45,34 +45,27 @@ const buttons = [
 </script>
 
 <style>
+  /* Visual guide: three ink dots at .28 opacity (no macOS colours). They
+     darken on hover so it reads that they do something. */
   .wc {
     display: flex;
     gap: 6px;
   }
   .wc__btn {
+    position: relative;
     display: block;
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    transition: filter var(--duration-fast) ease;
+    background: var(--ink);
+    opacity: 0.28;
+    transition: opacity var(--duration-fast) ease;
   }
-  /* A focused macOS window: the buttons show their colours. */
-  .wc__btn--close {
-    background: #ff5f57;
-  }
-  .wc__btn--min {
-    background: #febc2e;
-  }
-  .wc__btn--zoom {
-    background: #28c840;
-  }
-  .wc__btn:hover {
-    filter: brightness(0.85);
+  .wc__btn:hover,
+  .wc__btn:focus-visible {
+    opacity: 0.6;
   }
   /* Small dots, comfortable targets. */
-  .wc__btn {
-    position: relative;
-  }
   .wc__btn::after {
     content: '';
     position: absolute;
