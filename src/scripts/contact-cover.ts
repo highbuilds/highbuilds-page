@@ -23,7 +23,9 @@ const root = document.documentElement;
 const stack = document.querySelector<HTMLElement>('.contact-stack');
 const main = document.getElementById('main');
 
-if (stack && main) {
+const section = stack?.querySelector<HTMLElement>('.legacy-contact') ?? stack;
+
+if (stack && main && section) {
   root.classList.add('has-contact-cover');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -50,7 +52,7 @@ if (stack && main) {
   const setStatic = () => {
     anim?.cancel();
     anim = null;
-    stack.style.transform = '';
+    section.style.transform = '';
     root.style.setProperty('--contact-gap', '0px');
   };
 
@@ -58,7 +60,7 @@ if (stack && main) {
     if (reduce.matches || anim) return;
     const { vh, start, length } = range();
     const t = clamp((window.scrollY - start) / length, 0, 1);
-    stack.style.transform = `translate3d(0, ${offsetAt(t, vh)}px, 0)`;
+    section.style.transform = `translate3d(0, ${offsetAt(t, vh)}px, 0)`;
   };
 
   const build = () => {
@@ -71,7 +73,7 @@ if (stack && main) {
     anim?.cancel();
     anim = null;
     if (!ScrollTimelineCtor || max <= 0) {
-      stack.style.transform = '';
+      section.style.transform = '';
       return onScroll();
     }
     const { start, length } = range();
@@ -88,8 +90,8 @@ if (stack && main) {
     for (let i = 1; i < frames.length; i++) {
       frames[i].offset = Math.max(frames[i].offset as number, frames[i - 1].offset as number);
     }
-    stack.style.transform = '';
-    anim = stack.animate(frames, {
+    section.style.transform = '';
+    anim = section.animate(frames, {
       timeline: new ScrollTimelineCtor({ source: scroller, axis: 'block' }),
       fill: 'both',
       easing: 'linear',
