@@ -1,6 +1,8 @@
 ---
 // /servicios: the studio's services one by one (what each covers and a way to
 // ask for it), how we work, the advisory options and the partner discounts.
+// Built with the visual guide (light surfaces, liquid glass over the brand
+// shapes, solid white cards, violet chips), starting on a white hero.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import Button from '../components/ui/Button.astro';
@@ -19,32 +21,46 @@ const ask = (title: string) =>
   description="Páginas web y e-commerce, anuncios y avatares con IA, chatbots y agentes de voz, automatizaciones y software a medida, y asesoría tecnológica."
 >
   <section class="hero" aria-labelledby="svc-page-title">
-    <Container>
+    <Container class="hero__copy">
+      <p class="pill"><span class="pill__dot" aria-hidden="true"></span>Servicios</p>
       <h1 id="svc-page-title">Construimos lo que tu negocio necesita</h1>
       <p class="lede">
         Web, anuncios con IA, chatbots, automatizaciones, software a medida y asesoría. Trabajamos por
         fases y con precio fijo, para que sepas qué recibes antes de empezar.
       </p>
       <div class="actions">
-        <Button href={contact.whatsapp} tone="dark" size="lg">Escríbenos por WhatsApp</Button>
-        <Button href={cta.call.href} variant="secondary" tone="dark" size="lg">{cta.call.label}</Button>
+        <Button href={contact.whatsapp} size="lg">Escríbenos por WhatsApp</Button>
+        <Button href={cta.call.href} variant="secondary" size="lg">{cta.call.label}</Button>
       </div>
-      <nav class="jump" aria-label="Servicios">
-        {services.map((s) => <a href={`#${s.id}`}>{s.short}</a>)}
+    </Container>
+    <Container class="hero__stage hb-stage">
+      <div class="hb-stage__shapes" aria-hidden="true"><i></i><i></i></div>
+      <nav class="jump hb-glass" aria-label="Servicios">
+        {
+          services.map((s, i) => (
+            <a href={`#${s.id}`}>
+              <span class="jump__num">{String(i + 1).padStart(2, '0')}</span>
+              {s.short}
+            </a>
+          ))
+        }
       </nav>
     </Container>
   </section>
 
-  <section class="section section--paper list" aria-label="Lista de servicios">
+  <section class="section list" aria-label="Lista de servicios">
     <Container>
       <ol class="services" role="list">
         {
           services.map((s, i) => (
-            <li class="svc" id={s.id}>
-              <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <li class="svc hb-card--solid" id={s.id}>
+              <span class="hb-chip hb-chip--violet num">{String(i + 1).padStart(2, '0')}</span>
               <div class="main">
                 <h2>{s.title}</h2>
                 <p class="desc">{s.desc}</p>
+                <a class="ask" href={ask(s.title)} target="_blank" rel="noopener">
+                  Cotizar por WhatsApp <span aria-hidden="true">→</span>
+                </a>
               </div>
               <div class="side">
                 <p class="side__title">Qué incluye</p>
@@ -53,9 +69,6 @@ const ask = (title: string) =>
                     <li>{it}</li>
                   ))}
                 </ul>
-                <a class="ask" href={ask(s.title)} target="_blank" rel="noopener">
-                  Cotizar por WhatsApp <span aria-hidden="true">→</span>
-                </a>
               </div>
             </li>
           ))
@@ -70,52 +83,97 @@ const ask = (title: string) =>
 </BaseLayout>
 
 <style>
+  /* ---- Hero: white surface, centred copy, the jumps on glass over the shapes ---- */
   .hero {
     padding-top: calc(var(--section-pad-y) + var(--nav-height));
-    padding-bottom: var(--section-pad-y);
-    background: var(--ink);
-    color: var(--paper);
-    --focus-ring: var(--lavender);
+    padding-bottom: var(--space-2xl);
+    background: var(--surface);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .hero :global(.hero__copy) {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.4rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, var(--glass-fill-top), var(--glass-fill-bottom));
+    box-shadow: var(--shadow-glass);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .pill__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--violet);
+    box-shadow: 0 0 0 4px rgb(177 156 248 / 0.25);
   }
   h1 {
     max-width: 16ch;
-    margin-top: var(--space-s);
+    margin-top: var(--space-m);
     font-size: var(--step-5);
     line-height: var(--leading-tight);
-    color: var(--white);
+    text-wrap: balance;
   }
   .lede {
     max-width: 40rem;
     margin-top: var(--space-m);
     font-size: var(--step-1);
-    color: var(--paper-muted);
+    color: var(--ink-muted);
+    text-wrap: pretty;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-s);
     margin-top: var(--space-l);
   }
+  .hero :global(.hero__stage) {
+    position: relative;
+    margin-top: var(--space-2xl);
+    padding-block: var(--space-l);
+  }
   .jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-    margin-top: var(--space-xl);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 6px;
+    max-width: 960px;
+    margin-inline: auto;
+    padding: 10px;
+    border-radius: var(--radius-xl);
   }
   .jump a {
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--line-dark);
-    border-radius: var(--radius-pill);
-    color: var(--paper);
-    font-size: var(--step--1);
-    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-l);
+    color: var(--ink);
+    font-weight: 600;
     text-decoration: none;
     transition: background-color var(--duration-fast) ease;
   }
   .jump a:hover {
-    background: rgb(228 228 228 / 0.08);
+    background: var(--glass-rim-low);
+  }
+  .jump__num {
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    color: var(--violet-strong);
   }
 
+  /* ---- The services: solid white cards on the paper surface ---- */
+  .list {
+    background: var(--surface-paper);
+  }
   .services {
     list-style: none;
     padding: 0;
@@ -127,16 +185,10 @@ const ask = (title: string) =>
     grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr);
     gap: var(--space-l);
     padding: var(--space-xl);
-    border-radius: var(--radius-xl);
-    background: var(--white);
     scroll-margin-top: calc(var(--nav-height) + 2rem);
   }
   .num {
-    font-family: var(--font-display);
-    font-size: var(--step-3);
-    font-weight: 600;
-    line-height: 1;
-    color: var(--violet-strong);
+    align-self: start;
   }
   .main h2 {
     font-size: var(--step-3);
@@ -146,13 +198,33 @@ const ask = (title: string) =>
     margin-top: var(--space-s);
     color: var(--ink-muted);
   }
+  .ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-top: var(--space-m);
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) ease,
+      color var(--duration-fast) ease;
+  }
+  .ask:hover {
+    background: var(--ink);
+    color: var(--surface);
+  }
   .side {
     display: grid;
     align-content: start;
     gap: var(--space-s);
     padding: var(--space-m);
     border-radius: var(--radius-l);
-    background: var(--paper);
+    background: var(--surface);
   }
   .side__title {
     font-size: 0.75rem;
@@ -181,18 +253,6 @@ const ask = (title: string) =>
     border-radius: 50%;
     background: var(--violet);
   }
-  .ask {
-    justify-self: start;
-    font-weight: 700;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--violet);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-  }
-  .ask:hover {
-    color: var(--violet-strong);
-  }
 
   @media (max-width: 960px) {
     .svc {
@@ -207,6 +267,9 @@ const ask = (title: string) =>
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-s);
       padding: var(--space-m);
+    }
+    .num {
+      justify-self: start;
     }
   }
 </style>

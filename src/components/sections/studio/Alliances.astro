@@ -88,7 +88,7 @@ const ask = (what: string) =>
 
 <style>
   .alliances {
-    background: var(--white);
+    background: var(--surface);
     color: var(--ink);
   }
 
@@ -126,14 +126,15 @@ const ask = (what: string) =>
     border-radius: var(--radius-xl);
     text-align: center;
   }
+  /* Visual guide: violet, solid white, ink. */
   .card--wide {
-    background: var(--lavender);
+    background: var(--violet);
+    color: var(--ink);
   }
-  .card--violet {
-    background: var(--surface-paper);
-  }
+  .card--violet,
   .card--code {
-    background: var(--surface);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-m);
   }
   .card--tall {
     background: var(--ink);
@@ -199,7 +200,7 @@ const ask = (what: string) =>
     padding: 5px;
     border: 1px solid var(--line-light);
     border-radius: var(--radius-pill);
-    background: var(--surface-raised);
+    background: var(--surface);
   }
   .code:focus-within {
     outline: 2px solid var(--violet-strong);

@@ -10,49 +10,64 @@ const steps = [
 ];
 ---
 
-<section id="como-trabajamos" class="section section--cream" aria-labelledby="como-trabajamos-title">
+<section id="como-trabajamos" class="section process" aria-labelledby="como-trabajamos-title">
   <Container>
     <SectionHeading
       id="como-trabajamos-title"
       title="Por fases y con precio fijo"
       lede="Cada fase termina con algo que puedes revisar. Si algo no encaja, lo ajustamos antes de seguir."
     />
+    <div class="stage hb-stage">
+      <div class="hb-stage__shapes" aria-hidden="true"><i></i><i></i></div>
     <ol class="steps" role="list">
       {
         steps.map((s, i) => (
-          <li class="step">
-            <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <li class="step hb-glass">
+            <span class="num hb-chip hb-chip--violet" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <h3>{s.name}</h3>
             <p>{s.text}</p>
           </li>
         ))
       }
     </ol>
+    </div>
   </Container>
 </section>
 
 <style>
+  /* Visual guide: the four phases as glass cards over the brand shapes. */
+  .process {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .stage {
+    margin-top: var(--space-xl);
+    padding-block: var(--space-l);
+  }
   .steps {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
     gap: var(--space-m);
+    list-style: none;
+    padding: 0;
   }
   .step {
     display: grid;
     gap: var(--space-2xs);
     align-content: start;
-    padding-top: var(--space-s);
-    border-top: 2px solid var(--ink);
+    padding: var(--space-m);
+    border-radius: var(--radius-xl);
   }
   .num {
-    font-family: var(--font-display);
-    font-weight: 600;
-    color: var(--violet-strong);
+    justify-self: start;
   }
   .step h3 {
+    margin-top: var(--space-2xs);
     font-size: var(--step-2);
   }
   .step p {
-    color: var(--ink-muted);
+    color: var(--ink);
+    opacity: 0.82;
   }
 </style>
