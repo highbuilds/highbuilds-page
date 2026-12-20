@@ -1,120 +1,73 @@
-// Contáctanos enters like «¿Te suena?» on the home page: the page above it
-// stays still and the section slides up over it, its top edge at 1 - coverAt(t)
-// of the screen across COVER_SCROLL screens of scroll.
+// Contáctanos covers the page's last section, which stays fixed: on the home
+// page the FAQ (with its phone) never moves up. Everything above that section
+// (Servicios on the home page) keeps scrolling up until it is off screen, and
+// Contáctanos slides up over the fixed section from the first pixel.
 //
-// How: <main> is sticky (html.has-contact-cover, --main-stick), so once its
-// last section is on screen it stays put while Contáctanos covers it; the stack gets a gap of
-// (COVER_SCROLL - 1) screens above it so <main> already holds when the section
-// first shows; and an offset pulls the stack up into that gap at the eased
-// pace. Same maths as the hero hold in hero-scene.ts (liftAt).
+// How: <main> is sticky with top = screen height - its own height
+// (html.has-contact-cover, --main-stick), so once its bottom reaches the bottom
+// of the screen it stays put. The elements before the last section would stop
+// with it, so they get a `translate` that grows with the scroll from that point
+// on, at the page's pace: they keep moving as if nothing were stuck.
 //
-// Where the browser has scroll-driven animations the offset is a
-// scroll-timeline animation, applied in the same frame as the scroll; elsewhere
-// a scroll listener sets it. With reduced motion there is no offset or gap:
-// the section simply covers the still page at scroll speed.
-
-// One screen at the page's pace: Contáctanos starts covering the moment the
-// page above stops (no slow start, which left a screen of plain white).
-// Raise COVER_SCROLL and use an eased coverAt (t * t) for a slow entrance.
-const COVER_SCROLL = 1;
-const coverAt = (t: number) => t;
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+// Where the browser has scroll-driven animations that offset is a
+// scroll-timeline animation, applied in the same frame as the scroll (a scroll
+// listener lands a frame late and the section jitters); elsewhere a scroll
+// listener sets it.
 
 const root = document.documentElement;
-const stack = document.querySelector<HTMLElement>('.contact-stack');
 const main = document.getElementById('main');
+const stack = document.querySelector<HTMLElement>('.contact-stack');
 
-const section = stack?.querySelector<HTMLElement>('.legacy-contact') ?? stack;
-
-if (stack && main && section) {
+if (main && stack) {
   root.classList.add('has-contact-cover');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   type ST = new (o: object) => AnimationTimeline;
   const ScrollTimelineCtor = (window as unknown as { ScrollTimeline?: ST }).ScrollTimeline;
-  let anim: Animation | null = null;
-
-  // Offset (px) of the stack at cover progress t, for a screen of vh px.
-  const offsetAt = (t: number, vh: number) =>
-    Math.round(vh * (1 - coverAt(t) - COVER_SCROLL * (1 - t)));
-
-  const range = () => {
-    const vh = window.innerHeight;
-    // offsetTop is the layout position: unaffected by <main> being stuck.
-    const start = stack.offsetTop - COVER_SCROLL * vh;
-    return { vh, start, length: COVER_SCROLL * vh };
-  };
 
   // The page's last section (on the home page the FAQ, last inside the
-  // Servicios/FAQ stack).
+  // Servicios/FAQ stack) and what comes right before it in its own parent.
   const lastSection = () => {
     let el = main.lastElementChild as HTMLElement | null;
     while (el && el.hasAttribute('data-svc-stack') && el.lastElementChild) el = el.lastElementChild as HTMLElement;
     return el;
   };
-  // Sticky top that holds <main> once its last section's top reaches the top
-  // of the screen, so everything above it (Servicios on the home page) has
-  // scrolled out of view; a last section taller than the screen is held at its
-  // end instead, so all of it can be read.
-  const stick = () => {
-    const vh = window.innerHeight;
-    const last = lastSection();
-    const shown = Math.min(last ? last.offsetHeight : vh, vh);
-    root.style.setProperty('--main-stick', `${Math.min(0, shown - main.offsetHeight)}px`);
-  };
+  const last = lastSection();
+  const above: HTMLElement[] = [];
+  for (let el = last?.previousElementSibling as HTMLElement | null; el; el = el.previousElementSibling as HTMLElement | null) {
+    if (!/^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) above.push(el);
+  }
 
-  const setStatic = () => {
-    anim?.cancel();
-    anim = null;
-    section.style.transform = '';
-    root.style.setProperty('--contact-gap', '0px');
-  };
+  let anims: Animation[] = [];
+  // Scroll position at which <main> sticks.
+  const stickAt = () => main.offsetTop + main.offsetHeight - window.innerHeight;
 
   const onScroll = () => {
-    if (reduce.matches || anim) return;
-    const { vh, start, length } = range();
-    const t = clamp((window.scrollY - start) / length, 0, 1);
-    section.style.transform = `translate3d(0, ${offsetAt(t, vh)}px, 0)`;
+    if (anims.length || !above.length) return;
+    const y = Math.min(0, Math.round(stickAt() - window.scrollY));
+    for (const el of above) el.style.translate = y ? `0 ${y}px` : '';
   };
 
   const build = () => {
-    stick();
-    if (reduce.matches) return setStatic();
     const vh = window.innerHeight;
-    root.style.setProperty('--contact-gap', `${Math.round((COVER_SCROLL - 1) * vh)}px`);
+    root.style.setProperty('--main-stick', `${Math.min(0, vh - main.offsetHeight)}px`);
+    anims.forEach((a) => a.cancel());
+    anims = [];
     const scroller = document.scrollingElement || document.documentElement;
     const max = scroller.scrollHeight - vh;
-    anim?.cancel();
-    anim = null;
-    if (!ScrollTimelineCtor || max <= 0) {
-      section.style.transform = '';
-      return onScroll();
-    }
-    const { start, length } = range();
-    const steps = 24;
-    const frames: Keyframe[] = [{ offset: 0, transform: `translate3d(0, ${offsetAt(0, vh)}px, 0)` }];
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      frames.push({
-        offset: clamp((start + t * length) / max, 0, 1),
-        transform: `translate3d(0, ${offsetAt(t, vh)}px, 0)`,
-      });
-    }
-    frames.push({ offset: 1, transform: 'translate3d(0, 0px, 0)' });
-    for (let i = 1; i < frames.length; i++) {
-      frames[i].offset = Math.max(frames[i].offset as number, frames[i - 1].offset as number);
-    }
-    section.style.transform = '';
-    anim = section.animate(frames, {
-      timeline: new ScrollTimelineCtor({ source: scroller, axis: 'block' }),
-      fill: 'both',
-      easing: 'linear',
-    });
+    const at = stickAt();
+    if (!above.length || !ScrollTimelineCtor || max <= 0 || at >= max) return onScroll();
+    const frames: Keyframe[] = [
+      { offset: 0, translate: '0 0px' },
+      { offset: Math.max(0, at / max), translate: '0 0px' },
+      { offset: 1, translate: `0 ${-Math.round(max - at)}px` },
+    ];
+    const timeline = new ScrollTimelineCtor({ source: scroller, axis: 'block' });
+    for (const el of above) el.style.translate = '';
+    anims = above.map((el) => el.animate(frames, { timeline, fill: 'both', easing: 'linear' }));
   };
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', build, { passive: true });
-  reduce.addEventListener('change', build);
   // Keyframes are fractions of the page's scroll length: place them again
   // whenever the page grows or shrinks (images, the hero pin, open questions).
   let lastHeight = 0;
@@ -125,9 +78,5 @@ if (stack && main && section) {
       build();
     }
   }).observe(document.body);
-  const stickWatch = new ResizeObserver(stick);
-  stickWatch.observe(main);
-  const last = lastSection();
-  if (last) stickWatch.observe(last);
   build();
 }

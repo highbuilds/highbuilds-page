@@ -120,7 +120,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       // The old site's cursor: a dot that takes the tone of what is under it,
       // and on the hero the "Mantén presionado" ring
       import '../scripts/site-cursor.js';
-      // Contáctanos slides up over the still page, like «¿Te suena?»
+      // Contáctanos covers the fixed last section (the FAQ on the home page)
       import '../scripts/contact-cover';
     </script>
   </body>
@@ -135,23 +135,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     /* Above whatever the still page stacks at its end (cards, links), below
        the nav (100). */
     z-index: 50;
-    /* Ink behind the footer and Contáctanos' bottom lip. Transparent at the
-       top: Contáctanos rises ahead of the stack (scripts/contact-cover.ts). */
-    background: linear-gradient(to bottom, transparent 32px, var(--ink) 32px);
+    /* Ink behind the footer and Contáctanos' rounded bottom lip. */
+    background: var(--ink);
   }
 
-  /* Contáctanos enters like «¿Te suena?» (scripts/contact-cover.ts): the page
-     holds still, stuck to the bottom of the screen, while the stack slides up
-     over it from a gap that the script sizes. */
+  /* Contáctanos covers the page's last section, which stays fixed
+     (scripts/contact-cover.ts); what is above it keeps scrolling away. */
   /* Sticky from the moment its bottom reaches the bottom of the screen
-     (--main-stick = screen height - its height, set by the script), so its
-     last screen stays put while Contáctanos covers it. */
+     (--main-stick = screen height - its height, set by the script). */
   :global(html.has-contact-cover) main {
     position: sticky;
     top: var(--main-stick, 0px);
-  }
-  :global(html.has-contact-cover) .contact-stack {
-    margin-top: var(--contact-gap, 0px);
   }
 
   .contact-stack > :global(.footer) {
