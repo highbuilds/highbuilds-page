@@ -389,15 +389,18 @@ const inServices = current === MENU || current.startsWith(`${MENU}/`);
   .nav.is-split .nav__bar:not(.nav__bar--ghost) {
     clip-path: inset(-48px -48px calc(100% - var(--split)) -48px);
   }
-  /* No colour fades on the line itself: both halves switch at once. */
+  /* No colour fades on the line itself: both halves switch at once.
+     :global(*) so it also reaches the logo, which belongs to another
+     component (Astro's scoped `*` skipped it and the wordmark kept fading
+     for 0.35s after the switch: the flicker). */
   .nav.is-retone .nav__bar,
-  .nav.is-retone .nav__bar *,
+  .nav.is-retone .nav__bar :global(*),
   .nav.is-retone .nav__bar::before,
   .nav.is-retone .nav__bar::after,
-  .nav.is-retone .nav__bar *::before,
-  .nav.is-retone .nav__bar *::after,
+  .nav.is-retone .nav__bar :global(*::before),
+  .nav.is-retone .nav__bar :global(*::after),
   .nav.is-split .nav__bar,
-  .nav.is-split .nav__bar *,
+  .nav.is-split .nav__bar :global(*),
   .nav.is-split .nav__bar::before,
   .nav.is-split .nav__bar::after {
     transition: none;
