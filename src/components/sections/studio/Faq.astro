@@ -35,6 +35,16 @@ const faqs = items;
 ---
 
 <section id="preguntas" class="section faq" aria-labelledby="preguntas-title" data-cover-dwell>
+  <!-- iOS-style banner at the top of the section: drops in once Servicios has
+       left the screen (cover:dwell, scripts/contact-cover.ts) and stays, as a
+       way into Kaleina's chat. -->
+  <a class="faq-banner" href="/chat" data-banner aria-hidden="true" tabindex="-1">
+    <img src="/images/kaleina-face.webp" alt="" width="40" height="40" />
+    <span class="faq-banner__body">
+      <span class="faq-banner__top"><strong>Kaleina</strong><time>ahora</time></span>
+      <span class="faq-banner__text">¿Tienes otra pregunta? Toca aquí y seguimos en el chat.</span>
+    </span>
+  </a>
   <Container>
     <div class="layout">
     <!-- The phone sunk into a cracked white floor, on the section's own white.
@@ -185,7 +195,14 @@ const faqs = items;
     );
     // As the last section of a page, the scroll before Contáctanos covers it
     // turns the phone on (scripts/contact-cover.ts).
-    section.addEventListener('cover:dwell', turnOn);
+    section.addEventListener('cover:dwell', () => {
+      turnOn();
+      const banner = section.querySelector<HTMLElement>('[data-banner]');
+      if (!banner) return;
+      banner.classList.add('is-shown');
+      banner.removeAttribute('aria-hidden');
+      banner.removeAttribute('tabindex');
+    });
     // Already chatted in this session: the phone is on from the start.
     if (loadItems().length) turnOn();
 
@@ -435,6 +452,77 @@ const faqs = items;
   /* "Kaleina te respondió": a banner like a phone's own. Hidden above the
      screen's top edge; drops in with a little overshoot when a reply lands
      (notify() in the script) and slides back up a few seconds later. */
+  /* Section banner (iOS notification): above everything in the section,
+     centred under the nav; drops in with a little overshoot and stays. */
+  .faq-banner {
+    position: absolute;
+    top: calc(var(--nav-height) + 1.25rem);
+    left: 50%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(calc(100% - 2 * var(--gutter)), 400px);
+    padding: 12px 16px 12px 12px;
+    border-radius: 22px;
+    background: rgb(246 245 242 / 0.82);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow:
+      0 0 0 0.5px rgb(31 31 30 / 0.08),
+      0 18px 40px -12px rgb(31 31 30 / 0.35);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 1.3;
+    opacity: 0;
+    transform: translate(-50%, -160%) scale(0.92);
+    pointer-events: none;
+  }
+  .faq-banner.is-shown {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    pointer-events: auto;
+    transition:
+      transform 0.7s cubic-bezier(0.18, 1.3, 0.4, 1),
+      opacity 0.2s ease;
+  }
+  .faq-banner.is-shown:hover {
+    transform: translate(-50%, 0) scale(1.02);
+    transition-duration: 0.25s;
+  }
+  .faq-banner img {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+  .faq-banner__body {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .faq-banner__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .faq-banner__top time {
+    color: rgb(31 31 30 / 0.5);
+    font-size: 12px;
+  }
+  .faq-banner__text {
+    color: rgb(31 31 30 / 0.8);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-banner,
+    .faq-banner.is-shown,
+    .faq-banner.is-shown:hover {
+      transform: translate(-50%, 0);
+      transition: opacity 0.2s ease;
+    }
+  }
+
   .notif {
     position: absolute;
     top: calc(12px * var(--u));
