@@ -9,9 +9,12 @@
 // Home page (start="tab"): it starts as the old site's tab, ink, hanging from
 // the hero's top frame with concave corners, and peels off into the pill over
 // the first 140px of scroll (--p, 0 = tab, 1 = pill); once detached it turns
-// into the glass pill. Glass over a dark background (the hero's frame,
-// Servicios) would read grey with ink letters: the nav samples what is behind
-// it and switches to dark glass with light letters there (.is-on-dark).
+// into the glass pill. Glass over a dark background would read grey with ink
+// letters: the nav reads what is behind it and takes dark glass with light
+// letters there (.is-dark on the bar); over the whole hero it stays dark (it
+// only turns light when «¿Te suena?» comes up). Straddling two sections of
+// different tone it is split exactly at their edge: a copy of the bar in the
+// other tone (aria-hidden, inert) shows below the line, the bar above it.
 // Layers: the nav is at z-index 100. «¿Te suena?» passes under it (90);
 // Contáctanos (contact-stack, 105) passes over it.
 import Logo from '../ui/Logo.astro';
@@ -122,20 +125,62 @@ const isCurrent = (href: string) => current === href;
       }
       return null;
     };
-    const sampleTone = () => {
-      if (!nav.classList.contains('is-glass')) return nav.classList.remove('is-on-dark');
-      const r = bar.getBoundingClientRect();
-      const y = r.top + r.height / 2;
-      let dark = 0;
-      let seen = 0;
-      for (const x of [r.left + 28, r.left + r.width / 2, r.right - 28]) {
-        const l = behind(x, y);
-        if (l === null) continue;
-        seen++;
-        if (l < 0.18) dark++;
+    // Tone at a point: dark (true) or light (false); the hero counts as dark
+    // all through, whatever shows behind (lavender panel, card, Kaleina).
+    const toneAt = (x: number, y: number): boolean | null => {
+      for (const el of document.elementsFromPoint(x, y)) {
+        if (nav.contains(el) || ghost.contains(el)) continue;
+        if (el.closest('[data-hero]')) return true;
+        if (SKIP.test(el.tagName)) continue;
+        const l = luminance(el);
+        return l === null ? null : l < 0.18;
       }
-      nav.classList.toggle('is-on-dark', seen > 0 && dark * 2 > seen);
+      return null;
     };
+    const setSplit = (topDark: boolean, split: number | null, bottomDark: boolean) => {
+      bar.classList.toggle('is-dark', topDark);
+      ghost.classList.toggle('is-dark', bottomDark);
+      if (split === null) {
+        nav.classList.remove('is-split');
+        nav.style.removeProperty('--split');
+      } else {
+        nav.classList.add('is-split');
+        nav.style.setProperty('--split', `${split}px`);
+      }
+    };
+    const sampleTone = () => {
+      if (!nav.classList.contains('is-glass')) return setSplit(false, null, false);
+      const r = bar.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const top = toneAt(x, r.top + 1) ?? toneAt(r.left + 28, r.top + 1) ?? false;
+      const bottom = toneAt(x, r.bottom - 1) ?? toneAt(r.left + 28, r.bottom - 1) ?? top;
+      // An open menu hangs from the bar: no split then (it would clip it).
+      if (top === bottom || nav.classList.contains('is-open')) return setSplit(top, null, top);
+      // Edge between the two tones: binary search down the bar, to the pixel.
+      let lo = r.top + 1;
+      let hi = r.bottom - 1;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) / 2;
+        const t = toneAt(x, mid);
+        if (t === top) lo = mid;
+        else hi = mid;
+      }
+      setSplit(top, Math.round(hi - r.top), bottom);
+    };
+
+    // The copy of the bar in the second tone, laid over it.
+    const ghost = bar.cloneNode(true) as HTMLElement;
+    ghost.classList.add('nav__bar--ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.setAttribute('inert', '');
+    ghost.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    ghost.querySelectorAll('[data-nav-toggle], [data-nav-panel], [data-nav-toggle-label]').forEach((el) => {
+      el.removeAttribute('data-nav-toggle');
+      el.removeAttribute('data-nav-panel');
+      el.removeAttribute('data-nav-toggle-label');
+    });
+    ghost.querySelector('.nav__panel')?.remove();
+    nav.append(ghost);
 
     const update = () => {
       queued = false;
@@ -225,7 +270,7 @@ const isCurrent = (href: string) => current === href;
     pointer-events: none;
   }
   /* Visual guide: light liquid glass */
-  .nav.is-glass {
+  .nav.is-glass .nav__bar {
     --nav-ink: var(--ink);
     --nav-ink-muted: var(--ink-muted);
     --nav-line: var(--line-light);
@@ -238,7 +283,7 @@ const isCurrent = (href: string) => current === href;
     --cta-on-fill: var(--paper);
   }
   /* Over a dark background: dark glass with light letters */
-  .nav.is-glass.is-on-dark {
+  .nav.is-glass .nav__bar.is-dark {
     --nav-ink: #f5f5f5;
     --nav-ink-muted: #b9b9b6;
     --nav-line: rgb(228 228 228 / 0.16);
@@ -270,6 +315,30 @@ const isCurrent = (href: string) => current === href;
   }
   .nav.is-glass .nav__bar {
     box-shadow: var(--shadow-glass);
+  }
+  /* Split between two tones: the bar keeps what is above --split, the copy
+     (same box, laid over it) what is below. Outside the split the copy is off. */
+  .nav__bar--ghost {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .nav.is-split .nav__bar--ghost {
+    visibility: visible;
+    clip-path: inset(var(--split) -48px -48px -48px);
+  }
+  .nav.is-split .nav__bar:not(.nav__bar--ghost) {
+    clip-path: inset(-48px -48px calc(100% - var(--split)) -48px);
+  }
+  /* No colour fades on the line itself: both halves switch at once. */
+  .nav.is-split .nav__bar,
+  .nav.is-split .nav__bar *,
+  .nav.is-split .nav__bar::before,
+  .nav.is-split .nav__bar::after {
+    transition: none;
   }
   /* The tab's ink and its concave corners where it meets the frame (they
      shrink to 0 as it peels off); the ink fades into the glass at the end. */
@@ -322,12 +391,12 @@ const isCurrent = (href: string) => current === href;
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
   }
-  .nav.is-on-dark .nav__bar::before {
+  .nav.is-glass .nav__bar.is-dark::before {
     background:
       radial-gradient(120% 80% at 18% -10%, rgb(255 255 255 / 0.1), transparent 55%),
       linear-gradient(135deg, rgb(31 31 30 / 0.72), rgb(31 31 30 / 0.55));
   }
-  .nav.is-on-dark .nav__bar::after {
+  .nav.is-glass .nav__bar.is-dark::after {
     opacity: 0.35;
   }
   /* The glass layers only show once the tab has peeled off. */
