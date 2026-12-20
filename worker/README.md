@@ -72,11 +72,11 @@ al visitante entre páginas (`sessionStorage`).
 
 ## Desarrollo local
 
-- `npm run dev`: `/api/*` corre el código real de `worker/` dentro de Node con un **mock** de
-  Workers AI (respuestas de ejemplo, sin gastar; el tope no aplica). Cambios en `worker/`
-  requieren reiniciar.
-- `npm run build && npx wrangler dev`: runtime real con Workers AI (pide `npx wrangler login`;
-  gasta del mismo cupo gratis).
+- `pnpm dev`: `/api/*` corre el código real de `worker/` dentro de Node con un **mock** de
+  Workers AI (respuestas de ejemplo, sin gastar; el tope no aplica). Lo conecta
+  `astro.config.mjs` con `scripts/dev-chat.mjs`. Cambios en `worker/` requieren reiniciar.
+- `pnpm worker` (= `astro build && wrangler dev`): runtime real con Workers AI (pide
+  `npx wrangler login`; gasta del mismo cupo gratis).
 
 ## Cómo responde el modelo
 
