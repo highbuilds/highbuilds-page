@@ -148,7 +148,7 @@ const teaser = ['/highbos', '/highpos', '/servicios'].includes(path);
       // The old site's cursor: a dot that takes the tone of what is under it,
       // and on the hero the "Mantén presionado" ring
       import '../scripts/site-cursor.js';
-      // Contáctanos covers the fixed last section (the FAQ on the home page)
+      // Contáctanos covers the fixed last section (only the home page's FAQ)
       import '../scripts/contact-cover';
     </script>
   </body>
@@ -160,9 +160,8 @@ const teaser = ['/highbos', '/highpos', '/servicios'].includes(path);
      wrapper bounds the sticky range to that section. */
   .contact-stack {
     position: relative;
-    /* Above whatever the still page stacks at its end (cards, links), below
-       the nav (100). */
-    z-index: 105; /* over the nav (100): Contáctanos covers it as it rises */
+    /* Over the nav (100): Contáctanos covers it as it rises. */
+    z-index: 105;
     /* Ink behind the footer and Contáctanos' rounded bottom lip. */
     background: var(--ink);
   }

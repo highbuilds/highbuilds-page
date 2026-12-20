@@ -6,9 +6,11 @@
      is the phone in Preguntas frecuentes), /faq (the chat itself) or
      /nosotros. Any [data-chat-open] opens the chat.
      With data-teaser on the mount (/highbos, /highpos, /servicios) Kaleina
-     says "¿Tienes dudas? Pregúntame" as soon as she shows, on every visit,
-     until the visitor scrolls past the first section or points at (or taps)
-     the message or the face.
+     says "¡Hola!" as soon as she shows, on every visit, until the visitor
+     scrolls past the first section or points at (or taps) the message or the
+     face. On reaching the page's last section, right before Contáctanos, she
+     says "¿Tienes dudas? Pregúntame", which stays until the pointer touches
+     the message or the face (or the chat opens).
      Replies come from the Worker at /api/chat as server-sent events:
        txt   → text for the current bubble (typed in as it arrives)
        corte → close the bubble, show "typing" a moment, start a new one
@@ -24,6 +26,7 @@
     const CHAT_COPY = {
       es: {
         open: 'Abrir el chat con Kaleina',
+        hello: '¡Hola!',
         teaser: '¿Tienes dudas? Pregúntame',
         teaserClose: 'Cerrar aviso',
         status: 'Asistente IA de HighBuilds',
@@ -59,6 +62,7 @@
       },
       en: {
         open: 'Open the chat with Kaleina',
+        hello: 'Hi!',
         teaser: 'Any questions? Ask me',
         teaserClose: 'Dismiss',
         status: 'HighBuilds AI assistant',
@@ -116,7 +120,7 @@
 
     const chatTeaser = document.createElement('div');
     chatTeaser.className = 'chat-teaser';
-    chatTeaser.innerHTML = `<button type="button" class="chat-teaser-text" data-chat-open>${esc(copy().teaser)}</button>`;
+    chatTeaser.innerHTML = `<button type="button" class="chat-teaser-text" data-chat-open>${esc(copy().hello)}</button>`;
 
     const chatPanel = document.createElement('section');
     chatPanel.className = 'chat';
@@ -770,26 +774,47 @@
     }
 
     /* ---------- teaser ---------- */
-    // Only where the mount asks for it, on every visit: shown as soon as the
-    // face is in, gone for good once the visitor scrolls past the first
-    // section, points at the message or the face, or taps either.
-    let teaserDone = !kaleinaMount.hasAttribute('data-teaser');
+    // Only where the mount asks for it, on every visit. Two messages:
+    // "¡Hola!" as soon as the face is in, gone once the visitor scrolls past
+    // the first section, points at the message or the face, or taps either;
+    // then "¿Tienes dudas? Pregúntame" once the page's last section (the one
+    // right before Contáctanos) comes up, kept until the pointer touches the
+    // message or the face, or the chat opens. Each shows once.
+    const teaserText = chatTeaser.querySelector('.chat-teaser-text');
+    let teaserPhase = kaleinaMount.hasAttribute('data-teaser') ? 'hello' : 'done';
     function hideTeaser(){
-      teaserDone = true;
       chatTeaser.classList.remove('is-shown');
-      window.removeEventListener('scroll', checkTeaserScroll);
+      if(teaserPhase === 'hello') teaserPhase = 'wait';
+      else if(teaserPhase === 'doubts') teaserPhase = 'done';
+      if(teaserPhase === 'done') window.removeEventListener('scroll', checkTeaserScroll);
+    }
+    function showTeaser(text){
+      teaserText.textContent = text;
+      chatTeaser.classList.add('is-shown');
     }
     const firstSection = document.querySelector('main section');
+    const lastSection = (() => {
+      const main = document.querySelector('main');
+      let el = main && main.lastElementChild;
+      while(el && /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName)) el = el.previousElementSibling;
+      return el;
+    })();
     function checkTeaserScroll(){
-      if(firstSection && firstSection.getBoundingClientRect().bottom < window.innerHeight * 0.5) hideTeaser();
+      if(teaserPhase === 'hello' && firstSection && firstSection.getBoundingClientRect().bottom < window.innerHeight * 0.5){
+        hideTeaser();
+      }
+      if(teaserPhase === 'wait' && !chatOpen && lastSection && lastSection.getBoundingClientRect().top < window.innerHeight * 0.6){
+        teaserPhase = 'doubts';
+        showTeaser(copy().teaser);
+      }
     }
-    if(!teaserDone){
-      chatLauncher.addEventListener('pointerenter', hideTeaser);
+    if(teaserPhase !== 'done'){
+      chatLauncher.addEventListener('pointerenter', () => { if(chatTeaser.classList.contains('is-shown')) hideTeaser(); });
       chatTeaser.addEventListener('pointerenter', (e) => { if(e.pointerType === 'mouse') hideTeaser(); });
       window.addEventListener('scroll', checkTeaserScroll, { passive: true });
       new MutationObserver(() => {
-        if(!teaserDone && !chatOpen && chatLauncher.classList.contains('is-visible')){
-          setTimeout(() => { if(!teaserDone && !chatOpen) chatTeaser.classList.add('is-shown'); }, 300);
+        if(teaserPhase === 'hello' && !chatOpen && chatLauncher.classList.contains('is-visible')){
+          setTimeout(() => { if(teaserPhase === 'hello' && !chatOpen) showTeaser(copy().hello); }, 300);
         }
       }).observe(chatLauncher, { attributes: true, attributeFilter: ['class'] });
     }

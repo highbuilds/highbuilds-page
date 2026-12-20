@@ -19,7 +19,10 @@ const root = document.documentElement;
 const main = document.getElementById('main');
 const stack = document.querySelector<HTMLElement>('.contact-stack');
 
-if (main && stack) {
+// Only where the last section is meant to stay fixed (the home page's FAQ,
+// marked data-cover-dwell). Elsewhere (/highbos, /highpos, /servicios,
+// /nosotros) nothing is fixed: Contáctanos simply follows the page.
+if (main && stack && main.querySelector('[data-cover-dwell]')) {
   root.classList.add('has-contact-cover');
 
   type ST = new (o: object) => AnimationTimeline;
