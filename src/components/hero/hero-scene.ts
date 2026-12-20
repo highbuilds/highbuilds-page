@@ -56,6 +56,16 @@ const SWIPE_LEAD = 1.8;
  * in, and speeds up once she is only reacting.
  */
 const coverAt = (t: number) => t * t;
+/**
+ * Swipe frame from which the dropped phone reaches the card's bottom edge
+ * (its lowest pixel left of the body passes row 1017 of 1076 at frame 80 and
+ * touches the edge at 84). From here the next section is always over that edge.
+ */
+const PHONE_NEAR = 78;
+/** Frames over which that guard eases in before PHONE_NEAR. */
+const PHONE_EASE = 6;
+/** Distance kept between the next section's top and the card's bottom edge, px. */
+const PHONE_MARGIN = 28;
 /** Timeline progress at which the sequence reaches its last frame. */
 const FRAMES_END = 0.86;
 /** Timeline progress up to which the first screen counts as up. */
@@ -486,6 +496,36 @@ function setupMotion(r: Refs) {
       : null;
   heightWatch?.observe(document.body);
 
+  // The phone never shows cut by the card's bottom edge: from the frame where
+  // it nears that edge on (PHONE_NEAR) the next section's top is kept at least
+  // PHONE_MARGIN above the edge, rising there over PHONE_EASE frames. It goes by
+  // the frame on screen (state.q), not the scroll: the frames follow the scroll
+  // with scrub smoothing, so scrolling back up the drop can still be on screen
+  // after the section has already gone lower. The extra pull is a `translate`,
+  // which adds to the lift's transform.
+  let pull = 0;
+  const guardPhone = () => {
+    const pains = followers[0];
+    const st = tl.scrollTrigger;
+    // Well past the hero the guard has nothing left to hide: skip the reads.
+    if (!pains || (st && pull === 0 && window.scrollY > st.end + window.innerHeight)) return;
+    const k = clamp((state.q - (PHONE_NEAR - PHONE_EASE)) / PHONE_EASE, 0, 1);
+    let next = 0;
+    if (k > 0 && Number.isFinite(cutY)) {
+      const vh = window.innerHeight;
+      const edge = r.frames.getBoundingClientRect().top + cutY - PHONE_MARGIN;
+      const top = pains.getBoundingClientRect().top - pull;
+      // k = 0: no pull (top may stay at the bottom of the screen); k = 1: top on the guard line.
+      const limit = vh + (edge - vh) * k;
+      next = Math.min(0, Math.round(limit - top));
+    }
+    if (next !== pull) {
+      pull = next;
+      for (const el of followers) el.style.translate = pull ? `0 ${pull}px` : '';
+    }
+  };
+  gsap.ticker.add(guardPhone);
+
   ScrollTrigger.addEventListener('refresh', relayout);
 
   // On the card, Kaleina herself is a link to her page: a white outline while
@@ -567,6 +607,8 @@ function setupMotion(r: Refs) {
     window.removeEventListener('scroll', lift);
     ScrollTrigger.removeEventListener('refresh', refreshLift);
     heightWatch?.disconnect();
+    gsap.ticker.remove(guardPhone);
+    for (const el of followers) el.style.translate = '';
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('scroll', onScrollHover);
     r.hero.removeEventListener('click', onClick);

@@ -135,8 +135,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     /* Above whatever the still page stacks at its end (cards, links), below
        the nav (100). */
     z-index: 50;
-    /* Ink behind the footer and Contáctanos' bottom lip; its rounded top
-       corners show the page it is covering. */
+    /* Ink behind the footer and Contáctanos' bottom lip. Transparent at the
+       top: Contáctanos rises ahead of the stack (scripts/contact-cover.ts). */
     background: linear-gradient(to bottom, transparent 32px, var(--ink) 32px);
   }
 

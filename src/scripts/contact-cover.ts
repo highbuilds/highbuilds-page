@@ -1,7 +1,6 @@
 // Contáctanos enters like «¿Te suena?» on the home page: the page above it
-// stays still and the section slides up over it, slowly at first (top edge at
-// 1 - t² of the screen) across COVER_SCROLL screens of scroll, then at the
-// page's pace.
+// stays still and the section slides up over it, its top edge at 1 - coverAt(t)
+// of the screen across COVER_SCROLL screens of scroll.
 //
 // How: <main> is sticky with top = screen height - its own height
 // (html.has-contact-cover, --main-stick), so once its bottom reaches the bottom
@@ -15,8 +14,11 @@
 // a scroll listener sets it. With reduced motion there is no offset or gap:
 // the section simply covers the still page at scroll speed.
 
-const COVER_SCROLL = 2.2;
-const coverAt = (t: number) => t * t;
+// One screen at the page's pace: Contáctanos starts covering the moment the
+// page above stops (no slow start, which left a screen of plain white).
+// Raise COVER_SCROLL and use an eased coverAt (t * t) for a slow entrance.
+const COVER_SCROLL = 1;
+const coverAt = (t: number) => t;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 const root = document.documentElement;
