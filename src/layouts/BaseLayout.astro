@@ -139,8 +139,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   /* Contáctanos covers the page's last section, which stays fixed
      (scripts/contact-cover.ts); what is above it keeps scrolling away. */
   /* Sticky once its last section is in place (--main-stick and
-     --contact-pull are set by the script). */
-  :global(html.has-contact-cover) main {
+     --contact-pull are set by the script). Only near the end of the page
+     (html.contact-armed): a sticky element is always its own stacking context,
+     so while <main> is sticky nothing inside it can rise above the nav, and
+     «¿Te suena?» has to cover the nav near the top. */
+  :global(html.has-contact-cover.contact-armed) main {
     position: sticky;
     top: var(--main-stick, 0px);
   }

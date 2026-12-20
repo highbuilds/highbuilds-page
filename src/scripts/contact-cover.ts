@@ -3,7 +3,7 @@
 // (Servicios on the home page) keeps scrolling up until it is off screen, and
 // Contáctanos slides up over the fixed section from the first pixel.
 //
-// How: <main> is sticky (html.has-contact-cover, --main-stick) from the moment
+// How: <main> is sticky (html.contact-armed, --main-stick) from the moment
 // its last section's top reaches the top of the screen (or, if that section is
 // shorter than the screen, its bottom reaches the bottom), and Contáctanos is
 // pulled up (--contact-pull) so it starts covering at that moment. The elements before the last section would stop
@@ -81,8 +81,15 @@ if (main && stack) {
   // Scroll position at which <main> sticks.
   const stickAt = () => mainTop() + main.offsetHeight - hold();
 
+  // <main> is made sticky (html.contact-armed) only from half a screen before
+  // it would stick: until it sticks, sticky and static look the same, so the
+  // switch is invisible, and before it <main> is no stacking context of its
+  // own and «¿Te suena?» (z-index 110) can cover the nav (100).
+  const arm = () => root.classList.toggle('contact-armed', window.scrollY >= stickAt() - window.innerHeight / 2);
+
   const onScroll = () => {
     checkDwell();
+    arm();
     if (anims.length || !above.length) return;
     const y = Math.min(0, Math.round(stickAt() - window.scrollY));
     for (const el of above) el.style.translate = y ? `0 ${y}px` : '';
@@ -102,6 +109,7 @@ if (main && stack) {
     const scroller = document.scrollingElement || document.documentElement;
     const max = scroller.scrollHeight - vh;
     const at = stickAt();
+    arm();
     if (!above.length || !ScrollTimelineCtor || max <= 0 || at >= max) return onScroll();
     const frames: Keyframe[] = [
       { offset: 0, translate: '0 0px' },
