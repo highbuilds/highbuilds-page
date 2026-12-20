@@ -6,8 +6,12 @@
 // to right on hover. A 1fr · auto · 1fr grid keeps the capsule centred.
 // Tablet: no wordmark and tighter links. Mobile: logo and menu button only;
 // the links open in a glass panel under the pill.
-// `start` is kept for the layouts that pass it; the pill is the same on every
-// page now (it no longer hangs from the hero as a tab).
+// Home page (start="tab"): it starts as the old site's tab, ink, hanging from
+// the hero's top frame with concave corners, and peels off into the pill over
+// the first 140px of scroll (--p, 0 = tab, 1 = pill); once detached it turns
+// into the glass pill. Glass over a dark background (the hero's frame,
+// Servicios) would read grey with ink letters: the nav samples what is behind
+// it and switches to dark glass with light letters there (.is-on-dark).
 // Layers: the nav is at z-index 100. «¿Te suena?» passes under it (90);
 // Contáctanos (contact-stack, 105) passes over it.
 import Logo from '../ui/Logo.astro';
@@ -17,12 +21,22 @@ interface Props {
   start?: 'tab' | 'pill';
 }
 
+const { start = 'pill' } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => current === href;
 ---
 
-<header class="nav" data-nav data-nav-state="pill">
+<header
+  class:list={['nav', { 'is-glass': start === 'pill' }]}
+  data-nav
+  data-start={start}
+  data-nav-state={start}
+  style={`--p: ${start === 'pill' ? 1 : 0}`}
+>
   <div class="nav__bar">
+    <span class="nav__tab" aria-hidden="true"></span>
+    <span class="nav__flare nav__flare--l" aria-hidden="true"></span>
+    <span class="nav__flare nav__flare--r" aria-hidden="true"></span>
     <a class="nav__logo" href="/" aria-label="HighBuilds, inicio">
       <Logo size={28} tone="light" />
     </a>
@@ -75,8 +89,84 @@ const isCurrent = (href: string) => current === href;
 </header>
 
 <script>
-  // Mobile menu.
   const nav = document.querySelector<HTMLElement>('[data-nav]');
+
+  if (nav) {
+    const bar = nav.querySelector<HTMLElement>('.nav__bar')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Scroll distance (px) over which the tab peels off into the pill.
+    const MORPH_DISTANCE = 140;
+    let lastP = '';
+
+    // What is behind the pill: the first painted background under three points
+    // of it, skipping the nav itself and imagery (the hero's canvas, photos).
+    const SKIP = /^(IMG|CANVAS|VIDEO|SVG|PICTURE|path|g|rect|circle)$/i;
+    const luminance = (el: Element | null): number | null => {
+      for (let e = el; e; e = e.parentElement) {
+        const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g);
+        if (!m) continue;
+        const [r, g, b, a = '1'] = m.map(Number) as unknown as string[];
+        if (Number(a) < 0.5) continue;
+        const lin = (c: number) => {
+          const v = c / 255;
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * lin(Number(r)) + 0.7152 * lin(Number(g)) + 0.0722 * lin(Number(b));
+      }
+      return null;
+    };
+    const behind = (x: number, y: number) => {
+      for (const el of document.elementsFromPoint(x, y)) {
+        if (nav.contains(el) || SKIP.test(el.tagName)) continue;
+        return luminance(el);
+      }
+      return null;
+    };
+    const sampleTone = () => {
+      if (!nav.classList.contains('is-glass')) return nav.classList.remove('is-on-dark');
+      const r = bar.getBoundingClientRect();
+      const y = r.top + r.height / 2;
+      let dark = 0;
+      let seen = 0;
+      for (const x of [r.left + 28, r.left + r.width / 2, r.right - 28]) {
+        const l = behind(x, y);
+        if (l === null) continue;
+        seen++;
+        if (l < 0.18) dark++;
+      }
+      nav.classList.toggle('is-on-dark', seen > 0 && dark * 2 > seen);
+    };
+
+    const update = () => {
+      queued = false;
+      if (nav.dataset.start === 'tab') {
+        const y = Math.max(0, window.scrollY);
+        const p = (reduce.matches ? (y > 4 ? 1 : 0) : Math.min(1, y / MORPH_DISTANCE)).toFixed(4);
+        if (p !== lastP) {
+          lastP = p;
+          nav.style.setProperty('--p', p);
+          nav.dataset.navState = Number(p) < 1 ? 'tab' : 'pill';
+          // Glass only once it has fully peeled off.
+          nav.classList.toggle('is-glass', p === '1.0000');
+        }
+      }
+      sampleTone();
+    };
+    let queued = false;
+    const request = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    window.addEventListener('load', request);
+    reduce.addEventListener('change', request);
+    update();
+  }
+
+  // Mobile menu.
   const toggle = nav?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const label = nav?.querySelector<HTMLElement>('[data-nav-toggle-label]');
   const panel = nav?.querySelector<HTMLElement>('[data-nav-panel]');
@@ -109,23 +199,55 @@ const isCurrent = (href: string) => current === href;
 
 <style>
   .nav {
-    /* Visual guide: light liquid glass, like the rest of the guide */
+    /* --p: 0 = tab hanging from the hero frame, 1 = floating pill */
+    --q: calc(1 - var(--p));
+    --bar-h: 56px;
+    --flare: calc(var(--q) * 20px);
+    --tab-w: min(1180px, calc(100% - 2 * (var(--frame) + 20px) - 8vw));
+    --pill-w: min(880px, calc(100% - 2 * var(--frame) - 16px));
+
+    /* The tab (ink, as on the old site) */
+    --nav-ink: var(--paper);
+    --nav-ink-muted: var(--paper-muted);
+    --nav-line: rgb(228 228 228 / 0.18);
+    --nav-link-active: rgb(228 228 228 / 0.08);
+    --cta-bg: var(--paper);
+    --cta-fg: var(--ink);
+    --cta-sunk: none;
+    --cta-fill: var(--ink);
+    --cta-on-fill: var(--paper);
+
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  /* Visual guide: light liquid glass */
+  .nav.is-glass {
     --nav-ink: var(--ink);
     --nav-ink-muted: var(--ink-muted);
     --nav-line: var(--line-light);
     --nav-link-active: var(--glass-rim-low);
-    --nav-sunken: inset 5px 5px 12px rgb(31 31 30 / 0.16), inset -5px -5px 12px rgb(255 255 255 / 0.85),
+    --cta-bg: linear-gradient(135deg, var(--glass-fill-bottom), var(--glass-fill-top));
+    --cta-fg: var(--ink);
+    --cta-sunk: inset 5px 5px 12px rgb(31 31 30 / 0.16), inset -5px -5px 12px rgb(255 255 255 / 0.85),
       inset 0 0 0 1px rgb(255 255 255 / 0.35);
-
-    position: fixed;
-    top: 16px;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    display: flex;
-    justify-content: center;
-    padding-inline: calc(var(--frame) + 8px);
-    pointer-events: none;
+    --cta-fill: var(--action, #1f1f1e);
+    --cta-on-fill: var(--paper);
+  }
+  /* Over a dark background: dark glass with light letters */
+  .nav.is-glass.is-on-dark {
+    --nav-ink: #f5f5f5;
+    --nav-ink-muted: #b9b9b6;
+    --nav-line: rgb(228 228 228 / 0.16);
+    --nav-link-active: rgb(228 228 228 / 0.1);
+    --cta-bg: linear-gradient(135deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+    --cta-fg: #f5f5f5;
+    --cta-sunk: inset 6px 6px 14px #121211, inset -6px -6px 14px #2c2c2a, inset 0 1px 0 rgb(255 255 255 / 0.12);
+    --cta-fill: var(--paper);
+    --cta-on-fill: var(--ink);
   }
 
   .nav__bar {
@@ -134,14 +256,52 @@ const isCurrent = (href: string) => current === href;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: clamp(0.75rem, 1.6vw, 1.5rem);
-    width: min(880px, 100%);
-    height: 56px;
-    padding: 0 6px 0 18px;
-    border-radius: var(--radius-pill);
+    width: calc(var(--q) * var(--tab-w) + var(--p) * var(--pill-w));
+    height: calc(var(--bar-h) + var(--q) * (var(--frame) + 8px));
+    margin-top: calc(var(--p) * 16px);
+    /* While it is a tab, its top --frame px merge with the hero frame. */
+    padding: calc(var(--q) * var(--frame)) 6px 0 calc(18px + var(--q) * 8px);
+    border-radius: calc(var(--p) * var(--bar-h) / 2) calc(var(--p) * var(--bar-h) / 2) calc(var(--bar-h) / 2)
+      calc(var(--bar-h) / 2);
     isolation: isolate;
     color: var(--nav-ink);
-    box-shadow: var(--shadow-glass);
+    transition: box-shadow 0.35s ease, color 0.35s ease;
     pointer-events: auto;
+  }
+  .nav.is-glass .nav__bar {
+    box-shadow: var(--shadow-glass);
+  }
+  /* The tab's ink and its concave corners where it meets the frame (they
+     shrink to 0 as it peels off); the ink fades into the glass at the end. */
+  .nav__tab {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--ink);
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  .nav.is-glass .nav__tab {
+    opacity: 0;
+  }
+  .nav__flare {
+    position: absolute;
+    top: calc(var(--q) * var(--frame));
+    width: var(--flare);
+    height: var(--flare);
+    pointer-events: none;
+  }
+  .nav__flare--l {
+    right: 100%;
+    background: radial-gradient(circle at 0 100%, transparent calc(var(--flare) - 0.5px), var(--ink) var(--flare));
+  }
+  .nav__flare--r {
+    left: 100%;
+    background: radial-gradient(circle at 100% 100%, transparent calc(var(--flare) - 0.5px), var(--ink) var(--flare));
+  }
+  .nav.is-glass .nav__flare {
+    display: none;
   }
   /* Same glass as .hb-glass (guide.css): fill, sheen and blur on ::before,
      light rim on ::after. Not .hb-glass itself: its overflow: hidden would
@@ -161,6 +321,23 @@ const isCurrent = (href: string) => current === href;
       linear-gradient(135deg, var(--glass-fill-top), var(--glass-fill-bottom));
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
+  }
+  .nav.is-on-dark .nav__bar::before {
+    background:
+      radial-gradient(120% 80% at 18% -10%, rgb(255 255 255 / 0.1), transparent 55%),
+      linear-gradient(135deg, rgb(31 31 30 / 0.72), rgb(31 31 30 / 0.55));
+  }
+  .nav.is-on-dark .nav__bar::after {
+    opacity: 0.35;
+  }
+  /* The glass layers only show once the tab has peeled off. */
+  .nav:not(.is-glass) .nav__bar::before,
+  .nav:not(.is-glass) .nav__bar::after {
+    opacity: 0;
+  }
+  .nav__bar::before,
+  .nav__bar::after {
+    transition: opacity 0.35s ease;
   }
   .nav__bar::after {
     padding: 1.5px;
@@ -189,6 +366,10 @@ const isCurrent = (href: string) => current === href;
     color: inherit;
     text-decoration: none;
     border-radius: var(--radius-s);
+  }
+  .nav__logo :global(.logo) {
+    color: var(--nav-ink);
+    transition: color 0.35s ease;
   }
   .nav__logo :global(.wordmark) {
     font-size: 18px;
@@ -242,7 +423,6 @@ const isCurrent = (href: string) => current === href;
      On hover ink fills it from the left; the sunk shadow is a layer over the
      ink and fades as it fills the hollow, so once full the button sits flush. */
   .nav__cta {
-    --cta-sunk: var(--nav-sunken);
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -252,8 +432,8 @@ const isCurrent = (href: string) => current === href;
     min-height: 44px;
     padding: 0 1.125rem;
     border-radius: var(--radius-pill);
-    background: linear-gradient(135deg, var(--glass-fill-bottom), var(--glass-fill-top));
-    color: var(--nav-ink);
+    background: var(--cta-bg);
+    color: var(--cta-fg);
     font-size: 15px;
     font-weight: 500;
     line-height: 1;
@@ -277,7 +457,7 @@ const isCurrent = (href: string) => current === href;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--action, #1f1f1e);
+    background: var(--cta-fill);
     clip-path: inset(0 100% 0 0 round 999px);
     transition: clip-path 0.55s var(--ease-out);
   }
@@ -291,7 +471,7 @@ const isCurrent = (href: string) => current === href;
   }
   .nav__cta:hover,
   .nav__cta:focus-visible {
-    color: var(--paper);
+    color: var(--cta-on-fill);
   }
 
   /* Menu button: three bars that fold into an X */
@@ -385,8 +565,19 @@ const isCurrent = (href: string) => current === href;
     color: var(--nav-ink);
     background: var(--nav-link-active);
   }
+  /* The panel is light glass whatever is behind the bar. */
+  .nav__panel {
+    --nav-ink: var(--ink);
+    --nav-ink-muted: var(--ink-muted);
+    --nav-link-active: var(--glass-rim-low);
+  }
   .nav__cta--panel {
     min-height: 48px;
+    --cta-bg: var(--ink);
+    --cta-fg: var(--paper);
+    --cta-sunk: none;
+    --cta-fill: var(--action-hover, #3a3a38);
+    --cta-on-fill: var(--paper);
   }
 
   /* Tablet: no wordmark, tighter links */
@@ -409,10 +600,13 @@ const isCurrent = (href: string) => current === href;
 
   /* Mobile: logo and menu button */
   @media (max-width: 720px) {
+    .nav {
+      --bar-h: 48px;
+      --tab-w: calc(100% - 2 * var(--frame) - 40px);
+    }
     .nav__bar {
       grid-template-columns: 1fr auto;
-      height: 48px;
-      padding-left: 16px;
+      padding-left: calc(16px + var(--q) * 4px);
     }
     .nav__links,
     .nav__end .nav__cta {
