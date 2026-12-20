@@ -27,15 +27,27 @@ if (main && stack) {
 
   // The page's last section (on the home page the FAQ, last inside the
   // Servicios/FAQ stack) and what comes right before it in its own parent.
+  const isContent = (el: Element) => !/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName);
+  // Last child that is page content: a component's <script> can come after its
+  // section (the FAQ's does), and must not count as the last section.
+  const lastContent = (parent: Element) => {
+    let el = parent.lastElementChild;
+    while (el && !isContent(el)) el = el.previousElementSibling;
+    return el as HTMLElement | null;
+  };
   const lastSection = () => {
-    let el = main.lastElementChild as HTMLElement | null;
-    while (el && el.hasAttribute('data-svc-stack') && el.lastElementChild) el = el.lastElementChild as HTMLElement;
+    let el = lastContent(main);
+    while (el && el.hasAttribute('data-svc-stack')) {
+      const inner = lastContent(el);
+      if (!inner) break;
+      el = inner;
+    }
     return el;
   };
   const last = lastSection();
   const above: HTMLElement[] = [];
   for (let el = last?.previousElementSibling as HTMLElement | null; el; el = el.previousElementSibling as HTMLElement | null) {
-    if (!/^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) above.push(el);
+    if (isContent(el)) above.push(el);
   }
 
   let anims: Animation[] = [];
