@@ -3,15 +3,17 @@
    app-like window and the "stage" of brand shapes that glass needs behind it
    (on a flat background glass reads as nothing). Tokens: tokens.css. */
 
-/* ---------- Liquid glass ---------- */
+/* ---------- Liquid glass ----------
+   The fill and the blur live on ::before, not on the element: an element with
+   backdrop-filter is a "backdrop root", and glass nested inside it (a window
+   in a glass card) would only blur that card, so it looked flat and see-
+   through. On a pseudo-element every glass blurs what is really behind it,
+   with the same filter everywhere (--glass-filter). ::after is the light rim. */
 .hb-glass {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, var(--glass-fill-top), var(--glass-fill-bottom));
-  -webkit-backdrop-filter: blur(var(--glass-blur-m)) saturate(1.9) brightness(1.06);
-  backdrop-filter: blur(var(--glass-blur-m)) saturate(1.9) brightness(1.06);
   box-shadow: var(--shadow-glass);
   color: var(--ink);
 }
@@ -24,25 +26,29 @@
   pointer-events: none;
   z-index: -1;
 }
-/* light rim: top left and bottom right */
+/* fill, specular sheen and blur */
 .hb-glass::before {
+  background:
+    radial-gradient(120% 80% at 18% -10%, var(--glass-shine), transparent 55%),
+    linear-gradient(135deg, var(--glass-fill-top), var(--glass-fill-bottom));
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+/* light rim: top left and bottom right */
+.hb-glass::after {
   padding: 1.5px;
   background: linear-gradient(135deg, var(--glass-rim), transparent 38%, transparent 62%, var(--glass-rim-low));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-/* specular sheen */
-.hb-glass::after {
-  background: radial-gradient(120% 80% at 18% -10%, var(--glass-shine), transparent 55%);
-}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .hb-glass {
+  .hb-glass::before {
     background: var(--glass-solid);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .hb-glass {
+  .hb-glass::before {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -126,8 +132,8 @@
   color: var(--ink);
   background: linear-gradient(135deg, var(--glass-fill-top), var(--glass-fill-bottom));
   box-shadow: var(--shadow-glass);
-  -webkit-backdrop-filter: blur(var(--glass-blur-s));
-  backdrop-filter: blur(var(--glass-blur-s));
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 /* ---------- Solid card ---------- */

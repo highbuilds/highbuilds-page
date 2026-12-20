@@ -2,7 +2,9 @@
 // The product's window (HighBOS board / HighPOS tablet) at the top of its page.
 // It is the same mockup as the "Dos productos" card on the home page and shares
 // its view-transition-name, so "Conocer …" zooms the card's window open, macOS
-// style, into this one (cross-document View Transitions; see global.css).
+// style, into this one (cross-document View Transitions; see global.css). The
+// name is set only while a transition runs (BaseLayout): a named element is a
+// backdrop root, and the window's glass would stop blurring the shapes behind.
 // The mockup keeps the proportions it has in the card: its sizes are in em of
 // --win-fs (13px in the card), so a bigger width and --win-fs scale it up
 // without reflowing. Not `zoom`: with zoom the glass's backdrop blur flickered.
@@ -16,7 +18,7 @@ interface Props {
 const { product } = Astro.props;
 ---
 
-<div class:list={['pw', `pw--${product}`]} style={`view-transition-name: win-${product}`}>
+<div class:list={['pw', `pw--${product}`]} data-pw={product}>
   {product === 'highbos' ? <HighbosMock controls /> : <HighposMock controls />}
 </div>
 

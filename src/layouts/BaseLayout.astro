@@ -81,6 +81,14 @@ const teaser = ['/highbos', '/highpos', '/servicios'].includes(path);
         document.querySelectorAll('[data-win]').forEach(function (w) {
           w.style.viewTransitionName = '';
         });
+        // Product page: its window takes the name only while it zooms open.
+        var pw = document.querySelector('[data-pw]');
+        if (pw && e.viewTransition) {
+          pw.style.viewTransitionName = 'win-' + pw.getAttribute('data-pw');
+          e.viewTransition.finished.finally(function () {
+            pw.style.viewTransitionName = '';
+          });
+        }
         if (!id || !e.viewTransition) return;
         var win = document.querySelector('[data-win="' + id + '"]');
         if (!win) return;
@@ -88,6 +96,17 @@ const teaser = ['/highbos', '/highpos', '/servicios'].includes(path);
         e.viewTransition.finished.finally(function () {
           win.style.viewTransitionName = '';
         });
+      });
+      // Leaving a product page by its window buttons: name the window so it
+      // shrinks back into the home card.
+      addEventListener('pageswap', function (e) {
+        var pw = document.querySelector('[data-pw]');
+        if (!pw || !e.viewTransition) return;
+        var back = null;
+        try {
+          back = sessionStorage.getItem('hb-win-back');
+        } catch (err) {}
+        if (back) pw.style.viewTransitionName = 'win-' + pw.getAttribute('data-pw');
       });
     </script>
 

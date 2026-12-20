@@ -35,6 +35,8 @@
   --glass-blur-s: 8px;
   --glass-blur-m: 14px;
   --glass-blur-l: 24px;
+  /* the one blur every glass surface uses (the soft, slightly blurred look) */
+  --glass-filter: blur(var(--glass-blur-m)) saturate(1.9) brightness(1.06);
   --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(255 255 255 / 0.35),
     inset 0 0 0 1px rgb(255 255 255 / 0.28), inset 0 -14px 24px -18px rgb(31 31 30 / 0.18),
     0 0 0 0.5px rgb(31 31 30 / 0.1), 0 22px 44px -14px rgb(31 31 30 / 0.32);
