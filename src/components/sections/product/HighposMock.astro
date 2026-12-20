@@ -47,8 +47,8 @@ const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 
 
 <style>
   .win {
-    border-radius: var(--radius-l);
-    font-size: 13px;
+    border-radius: 1.6923em;
+    font-size: var(--win-fs, 13px);
     color: var(--ink);
     text-align: left;
   }
@@ -56,16 +56,16 @@ const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 
     position: relative;
     display: flex;
     align-items: center;
-    height: 40px;
-    padding: 0 14px;
+    height: 3.0769em;
+    padding: 0 1.0769em;
   }
   .dots {
     display: flex;
-    gap: 6px;
+    gap: 0.4615em;
   }
   .dots i {
-    width: 10px;
-    height: 10px;
+    width: 0.7692em;
+    height: 0.7692em;
     border-radius: 50%;
     background: var(--ink);
     opacity: 0.28;
@@ -80,26 +80,26 @@ const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 
   .body {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
-    gap: 10px;
-    padding: 0 10px 10px;
+    gap: 0.7692em;
+    padding: 0 0.7692em 0.7692em;
   }
   /* Tiles sit on the glass like the HighBOS module list; the selected one
      takes the list's active treatment. */
   .tiles {
     list-style: none;
     margin: 0;
-    padding: 6px;
+    padding: 0.4615em;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
+    gap: 0.4615em;
     align-content: start;
   }
   .tiles li {
     display: grid;
     place-items: center;
-    min-height: 3.2rem;
-    padding: 6px;
-    border-radius: 10px;
+    min-height: 3.9385em;
+    padding: 0.4615em;
+    border-radius: 0.7692em;
     background: rgb(255 255 255 / 0.35);
     text-align: center;
     font-weight: 500;
@@ -111,14 +111,14 @@ const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 
   .ticket {
     display: grid;
     align-content: start;
-    gap: 8px;
-    padding: 12px;
-    border-radius: var(--radius-m);
+    gap: 0.6154em;
+    padding: 0.9231em;
+    border-radius: 1.0769em;
     background: var(--surface-raised);
   }
   .t-title {
     margin: 0;
-    font: 600 16px/1.2 var(--font-display);
+    font: 600 1.2308em/1.2 var(--font-display);
   }
   .t-list {
     list-style: none;
@@ -128,16 +128,16 @@ const tiles = ['Café', 'Bebidas frías', 'Postres', 'Panadería', 'Almuerzos', 
   .t-list li {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 0;
+    gap: 0.6154em;
+    padding: 0.6154em 0;
     border-top: 1px solid var(--line-light);
   }
   .q {
     color: var(--ink-muted);
-    font-size: 12px;
+    font-size: 0.9231em;
   }
   .pay {
-    padding: 8px;
+    padding: 0.6154em;
     border-radius: var(--radius-pill);
     background: var(--ink);
     color: var(--paper);

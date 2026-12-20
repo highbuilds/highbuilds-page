@@ -3,8 +3,9 @@
 // It is the same mockup as the "Dos productos" card on the home page and shares
 // its view-transition-name, so "Conocer …" zooms the card's window open, macOS
 // style, into this one (cross-document View Transitions; see global.css).
-// The mockup keeps the internal width it has in the card and is scaled up with
-// `zoom`, so it opens with the same proportions instead of reflowing.
+// The mockup keeps the proportions it has in the card: its sizes are in em of
+// --win-fs (13px in the card), so a bigger width and --win-fs scale it up
+// without reflowing. Not `zoom`: with zoom the glass's backdrop blur flickered.
 import HighbosMock from './HighbosMock.astro';
 import HighposMock from './HighposMock.astro';
 
@@ -25,22 +26,24 @@ const { product } = Astro.props;
     margin-bottom: var(--space-xl);
   }
 
-  /* Internal width = the window's width in the home card at desktop. */
+  /* The card's window width (620 / 400px at 13px) times the scale. */
   .pw--highbos {
-    width: 620px;
-    zoom: 1.7;
+    width: 1054px;
+    --win-fs: 22.1px;
   }
   .pw--highpos {
-    width: 400px;
-    zoom: 2.1;
+    width: 840px;
+    --win-fs: 27.3px;
   }
 
   @media (max-width: 1240px) {
     .pw--highbos {
-      zoom: 1.35;
+      width: 837px;
+      --win-fs: 17.55px;
     }
     .pw--highpos {
-      zoom: 1.6;
+      width: 640px;
+      --win-fs: 20.8px;
     }
   }
 
@@ -49,7 +52,7 @@ const { product } = Astro.props;
     .pw--highpos {
       width: 100%;
       max-width: 620px;
-      zoom: 1;
+      --win-fs: 13px;
     }
   }
 </style>

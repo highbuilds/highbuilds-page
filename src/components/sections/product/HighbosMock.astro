@@ -51,26 +51,27 @@ const label = 'Maqueta de HighBOS: tablero de órdenes de trabajo con estados';
 
 <style>
   .win {
-    border-radius: var(--radius-l);
-    font-size: 13px;
+    border-radius: 1.6923em;
+    font-size: var(--win-fs, 13px);
     color: var(--ink);
     text-align: left;
   }
-  /* guide: bar 40px, dots 10px ink at .28, title centred */
+  /* guide: bar 40px, dots 10px ink at .28, title centred (sizes in em of the
+     13px base, so the window scales with --win-fs) */
   .bar {
     position: relative;
     display: flex;
     align-items: center;
-    height: 40px;
-    padding: 0 14px;
+    height: 3.0769em;
+    padding: 0 1.0769em;
   }
   .dots {
     display: flex;
-    gap: 6px;
+    gap: 0.4615em;
   }
   .dots i {
-    width: 10px;
-    height: 10px;
+    width: 0.7692em;
+    height: 0.7692em;
     border-radius: 50%;
     background: var(--ink);
     opacity: 0.28;
@@ -84,21 +85,21 @@ const label = 'Maqueta de HighBOS: tablero de órdenes de trabajo con estados';
   }
   .body {
     display: grid;
-    grid-template-columns: 116px 1fr;
-    gap: 10px;
-    padding: 0 10px 10px;
+    grid-template-columns: 8.9231em 1fr;
+    gap: 0.7692em;
+    padding: 0 0.7692em 0.7692em;
   }
   .side {
     list-style: none;
     margin: 0;
-    padding: 6px;
+    padding: 0.4615em;
     display: grid;
-    gap: 2px;
+    gap: 0.1538em;
     align-content: start;
   }
   .side li {
-    padding: 7px 10px;
-    border-radius: 10px;
+    padding: 0.5385em 0.7692em;
+    border-radius: 0.7692em;
   }
   .side .on {
     background: var(--glass-rim-low);
@@ -106,13 +107,13 @@ const label = 'Maqueta de HighBOS: tablero de órdenes de trabajo con estados';
   }
   .main {
     min-width: 0;
-    padding: 12px;
-    border-radius: var(--radius-m);
+    padding: 0.9231em;
+    border-radius: 1.0769em;
     background: var(--surface-raised);
   }
   .title {
-    margin: 0 0 8px;
-    font: 600 16px/1.2 var(--font-display);
+    margin: 0 0 0.5em;
+    font: 600 1.2308em/1.2 var(--font-display);
   }
   .rows {
     list-style: none;
@@ -121,15 +122,15 @@ const label = 'Maqueta de HighBOS: tablero de órdenes de trabajo con estados';
   }
   .row {
     display: grid;
-    grid-template-columns: 62px 1fr auto;
-    gap: 8px;
+    grid-template-columns: 4.7692em 1fr auto;
+    gap: 0.6154em;
     align-items: center;
-    padding: 8px 0;
+    padding: 0.6154em 0;
     border-top: 1px solid var(--line-light);
   }
   .id {
     color: var(--ink-muted);
-    font-size: 12px;
+    font-size: 0.9231em;
     font-variant-numeric: tabular-nums;
   }
   .what {
@@ -144,9 +145,12 @@ const label = 'Maqueta de HighBOS: tablero de órdenes de trabajo con estados';
   }
   .what small {
     color: var(--ink-muted);
-    font-size: 12px;
+    font-size: 0.9231em;
   }
   .row :global(.hb-chip) {
+    height: 1.8462em;
+    padding: 0 0.7692em;
+    font-size: 1em;
     white-space: nowrap;
   }
   @media (max-width: 720px) {
