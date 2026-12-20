@@ -1,0 +1,263 @@
+---
+// Alianzas (/servicios): the discounts HighBuilds gives through its partners,
+// laid out as a mosaic (the reference Ángel sent, mirrored): a wide card and
+// two small ones on the left, a tall card on the right. Every "ask" opens
+// WhatsApp with the programme named; the code card sends the code typed in.
+// Pages for each programme (and HighSkul's address) are still to come.
+import Container from '../../ui/Container.astro';
+import SectionHeading from '../../ui/SectionHeading.astro';
+import { contact } from '../../../data/site';
+
+const ask = (what: string) =>
+  `${contact.whatsapp}?text=${encodeURIComponent(`Hola, quiero el descuento de ${what}`)}`;
+---
+
+<section id="alianzas" class="section alliances" aria-labelledby="alianzas-title">
+  <Container>
+    <SectionHeading
+      id="alianzas-title"
+      title="Alianzas"
+      lede="Descuentos para quienes llegan de la mano de nuestros aliados."
+    />
+
+    <div class="mosaic">
+      <article class="card card--wide">
+        <p class="eyebrow">Empresas aliadas</p>
+        <h3>Descuentos para trabajadores de nuestros clientes</h3>
+        <p class="desc">Si tu empresa ya trabaja con HighBuilds, tú también tienes precio especial.</p>
+        <a class="go" href={ask('trabajadores de empresas clientes')} target="_blank" rel="noopener">
+          Pedir mi descuento <span aria-hidden="true">→</span>
+        </a>
+      </article>
+
+      <article class="card card--small card--violet">
+        <p class="eyebrow">HighSkul</p>
+        <h3>Programa de emprendedores</h3>
+        <p class="desc">Los estudiantes del programa en la plataforma de cursos HighSkul tienen descuento.</p>
+        <a class="go" href={ask('emprendedores de HighSkul')} target="_blank" rel="noopener">
+          Conocer el programa <span aria-hidden="true">→</span>
+        </a>
+      </article>
+
+      <article class="card card--small card--code">
+        <p class="eyebrow">¿Tienes un código?</p>
+        <h3>Redime tu código</h3>
+        <form class="code" data-code-form>
+          <label class="visually-hidden" for="alliance-code">Código de descuento</label>
+          <input
+            id="alliance-code"
+            name="code"
+            type="text"
+            placeholder="Escribe tu código"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+          <button type="submit">Redimir <span aria-hidden="true">→</span></button>
+        </form>
+      </article>
+
+      <article class="card card--tall">
+        <p class="eyebrow">Universidad Católica de Colombia</p>
+        <h3>Descuentos para estudiantes</h3>
+        <p class="desc">
+          Si estudias en la Universidad Católica de Colombia, tu página, tu app o tu proyecto con
+          nosotros tiene precio de estudiante.
+        </p>
+        <a class="go" href={ask('estudiantes de la Universidad Católica de Colombia')} target="_blank" rel="noopener">
+          Pedir mi descuento <span aria-hidden="true">→</span>
+        </a>
+      </article>
+    </div>
+  </Container>
+</section>
+
+<script>
+  // The code goes out on WhatsApp, where the team checks and applies it.
+  import { contact } from '../../../data/site';
+  document.querySelectorAll<HTMLFormElement>('[data-code-form]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const code = (new FormData(form).get('code') ?? '').toString().trim();
+      if (!code) return;
+      const text = encodeURIComponent(`Hola, quiero redimir este código: ${code}`);
+      window.open(`${contact.whatsapp}?text=${text}`, '_blank', 'noopener');
+    });
+  });
+</script>
+
+<style>
+  .alliances {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  /* Wide card and two small ones on the left, the tall card on the right. */
+  .mosaic {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: minmax(16rem, auto) minmax(16rem, auto);
+    grid-template-areas:
+      'wide wide tall'
+      'a    b    tall';
+    gap: var(--space-m);
+    margin-top: var(--space-xl);
+  }
+  .card--wide {
+    grid-area: wide;
+  }
+  .card--small:nth-of-type(2) {
+    grid-area: a;
+  }
+  .card--small:nth-of-type(3) {
+    grid-area: b;
+  }
+  .card--tall {
+    grid-area: tall;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--space-l) var(--space-m);
+    border-radius: var(--radius-xl);
+    text-align: center;
+  }
+  .card--wide {
+    background: var(--lavender);
+  }
+  .card--violet {
+    background: var(--surface-paper);
+  }
+  .card--code {
+    background: var(--surface);
+  }
+  .card--tall {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  h3 {
+    max-width: 16ch;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .card--small h3 {
+    font-size: var(--step-2);
+  }
+  .card--tall h3 {
+    font-size: var(--step-4);
+  }
+  .desc {
+    max-width: 34ch;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    opacity: 0.82;
+    text-wrap: pretty;
+  }
+  .go {
+    margin-top: var(--space-xs);
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid currentColor;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .go span {
+    display: inline-block;
+    transition: transform 0.25s var(--ease-out);
+  }
+  .go:hover span {
+    transform: translateX(4px);
+  }
+  .card--tall .go:focus-visible {
+    outline-color: var(--lavender);
+  }
+
+  /* Code: the guide's input with the main action beside it. */
+  .code {
+    display: flex;
+    gap: 6px;
+    width: min(100%, 20rem);
+    margin-top: var(--space-xs);
+    padding: 5px;
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius-pill);
+    background: var(--surface-raised);
+  }
+  .code:focus-within {
+    outline: 2px solid var(--violet-strong);
+    outline-offset: 2px;
+  }
+  .code input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 500 15px/1 var(--font-body);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .code input::placeholder {
+    color: var(--ink-muted);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .code input:focus {
+    outline: none;
+  }
+  .code button {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--action, #1f1f1e);
+    color: var(--paper);
+    font: 600 14px/1 var(--font-body);
+    cursor: pointer;
+  }
+  .code button:hover {
+    background: var(--action-hover, #3a3a38);
+  }
+
+  @media (max-width: 900px) {
+    .mosaic {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+      grid-template-areas:
+        'tall tall'
+        'wide wide'
+        'a    b';
+    }
+  }
+  @media (max-width: 600px) {
+    .mosaic {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'tall'
+        'wide'
+        'a'
+        'b';
+    }
+    .card {
+      min-height: 14rem;
+    }
+  }
+</style>
