@@ -50,6 +50,21 @@ if (main && stack) {
     if (isContent(el)) above.push(el);
   }
 
+  // A last section marked data-cover-dwell (the FAQ) gets DWELL screens of
+  // scroll, once what is above it has gone, before Contáctanos comes up; their
+  // start sends it 'cover:dwell' (the FAQ turns its phone on).
+  const DWELL = 0.8;
+  const dwell = () => (last?.hasAttribute('data-cover-dwell') ? Math.round(DWELL * window.innerHeight) : 0);
+  let dwelt = false;
+  const checkDwell = () => {
+    if (dwelt || !last || !dwell()) return;
+    // Contáctanos' top reaches the bottom of the screen at stack.offsetTop - vh.
+    if (window.scrollY >= stack.offsetTop - window.innerHeight - dwell()) {
+      dwelt = true;
+      last.dispatchEvent(new CustomEvent('cover:dwell'));
+    }
+  };
+
   let anims: Animation[] = [];
   // How much of <main>'s end stays on screen while it is stuck: the last
   // section from its top (it never moves up, even if taller than the screen),
@@ -65,6 +80,7 @@ if (main && stack) {
   const stickAt = () => mainTop() + main.offsetHeight - hold();
 
   const onScroll = () => {
+    checkDwell();
     if (anims.length || !above.length) return;
     const y = Math.min(0, Math.round(stickAt() - window.scrollY));
     for (const el of above) el.style.translate = y ? `0 ${y}px` : '';
@@ -78,7 +94,7 @@ if (main && stack) {
     // left the screen: pulled up when that section is taller than the screen
     // (held from its top, nothing above it is left), pushed down by what is
     // still showing above it when it is shorter.
-    root.style.setProperty('--contact-pull', `${Math.round(vh - (last ? last.offsetHeight : vh))}px`);
+    root.style.setProperty('--contact-pull', `${Math.round(vh - (last ? last.offsetHeight : vh)) + dwell()}px`);
     anims.forEach((a) => a.cancel());
     anims = [];
     const scroller = document.scrollingElement || document.documentElement;
@@ -108,4 +124,5 @@ if (main && stack) {
     }
   }).observe(document.body);
   build();
+  checkDwell();
 }

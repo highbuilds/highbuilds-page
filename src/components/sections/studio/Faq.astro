@@ -34,7 +34,7 @@ const { items = homeFaqs, title = 'Lo que suelen preguntarnos' } = Astro.props;
 const faqs = items;
 ---
 
-<section id="preguntas" class="section faq" aria-labelledby="preguntas-title">
+<section id="preguntas" class="section faq" aria-labelledby="preguntas-title" data-cover-dwell>
   <Container>
     <div class="layout">
     <!-- The phone sunk into a cracked white floor, on the section's own white.
@@ -183,6 +183,9 @@ const faqs = items;
         if (d.open) turnOn();
       }),
     );
+    // As the last section of a page, the scroll before Contáctanos covers it
+    // turns the phone on (scripts/contact-cover.ts).
+    section.addEventListener('cover:dwell', turnOn);
     // Already chatted in this session: the phone is on from the start.
     if (loadItems().length) turnOn();
 
