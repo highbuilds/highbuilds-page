@@ -5,6 +5,12 @@ import Button from '../../ui/Button.astro';
 import { advisory } from '../../../data/pricing';
 import { cta } from '../../../data/site';
 import { formatPrice } from '../../../lib/format';
+
+interface Props {
+  /** The link to the advisory page (off on that page itself). */
+  more?: boolean;
+}
+const { more = true } = Astro.props;
 ---
 
 <section id="asesoria-franja" class="section advisory" aria-labelledby="asesoria-franja-title">
@@ -27,7 +33,7 @@ import { formatPrice } from '../../../lib/format';
     </ul>
     <div class="actions">
       <Button href={cta.call.href} size="lg">{cta.call.label}</Button>
-      <a class="more" href="/asesoria">Conocer la asesoría →</a>
+      {more && <a class="more" href="/servicios/asesoria">Conocer la asesoría →</a>}
     </div>
   </Container>
 </section>

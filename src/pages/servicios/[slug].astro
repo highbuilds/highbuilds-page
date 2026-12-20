@@ -1,0 +1,208 @@
+---
+// /servicios/<slug>: one page per service (Asesoría, Software, Páginas web,
+// Marketing, Agentes IA, Automatizaciones), the ones the nav's "Servicios" menu
+// opens. Visual guide: white hero with the glass pill, what it includes on a
+// glass panel over the brand shapes, how we work, and the other services as
+// solid white cards. Asesoría also shows its three ways of working.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Container from '../../components/ui/Container.astro';
+import Button from '../../components/ui/Button.astro';
+import SectionHeading from '../../components/ui/SectionHeading.astro';
+import Process from '../../components/sections/studio/Process.astro';
+import Advisory from '../../components/sections/studio/Advisory.astro';
+import { servicePages, type ServicePage } from '../../data/service-pages';
+import { contact, cta } from '../../data/site';
+
+export function getStaticPaths() {
+  return servicePages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props as { page: ServicePage };
+const others = servicePages.filter((p) => p.slug !== page.slug);
+const ask = `${contact.whatsapp}?text=${encodeURIComponent(`Hola, me interesa: ${page.ask}`)}`;
+---
+
+<BaseLayout title={`${page.title} · HighBuilds`} description={page.lede}>
+  <section class="hero" aria-labelledby="sp-title">
+    <Container class="sp-copy">
+      <p class="pill"><span class="pill__dot" aria-hidden="true"></span>Servicios · {page.label}</p>
+      <h1 id="sp-title">{page.title}</h1>
+      <p class="lede">{page.lede}</p>
+      <div class="actions">
+        <Button href={ask} size="lg">Cotizar por WhatsApp</Button>
+        <Button href={cta.call.href} variant="secondary" size="lg">{cta.call.label}</Button>
+      </div>
+    </Container>
+    <Container class="sp-stage hb-stage">
+      <div class="hb-stage__shapes" aria-hidden="true"><i></i><i></i></div>
+      <div class="includes hb-glass">
+        <p class="includes__title">Qué incluye</p>
+        <ul role="list">
+          {page.includes.map((it) => <li>{it}</li>)}
+        </ul>
+      </div>
+    </Container>
+  </section>
+
+  {page.slug === 'asesoria' && <Advisory more={false} />}
+  <Process />
+
+  <section class="section others" aria-labelledby="others-title">
+    <Container>
+      <SectionHeading id="others-title" title="Otros servicios" />
+      <ul class="others__grid" role="list">
+        {
+          others.map((o) => (
+            <li>
+              <a class="other hb-card--solid" href={`/servicios/${o.slug}`}>
+                <span class="other__name">{o.label}</span>
+                <span class="other__hint">{o.hint}</span>
+                <span class="other__go" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Container>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-top: calc(var(--section-pad-y) + var(--nav-height));
+    padding-bottom: var(--space-2xl);
+    background: var(--surface);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .hero :global(.sp-copy) {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.4rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, var(--glass-fill-top), var(--glass-fill-bottom));
+    box-shadow: var(--shadow-glass);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .pill__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--violet);
+    box-shadow: 0 0 0 4px rgb(177 156 248 / 0.25);
+  }
+  h1 {
+    max-width: 16ch;
+    margin-top: var(--space-m);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+  .lede {
+    max-width: 44rem;
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+  .hero :global(.sp-stage) {
+    position: relative;
+    margin-top: var(--space-2xl);
+    padding-block: var(--space-l);
+  }
+  .includes {
+    position: relative;
+    max-width: 760px;
+    margin-inline: auto;
+    padding: var(--space-l);
+  }
+  .includes__title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .includes ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .includes li {
+    position: relative;
+    padding-left: 1.4rem;
+    font-weight: 500;
+  }
+  .includes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--violet);
+  }
+
+  .others {
+    background: var(--surface-paper);
+    color: var(--ink);
+  }
+  .others__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .other {
+    position: relative;
+    display: grid;
+    gap: var(--space-2xs);
+    height: 100%;
+    padding: var(--space-l) var(--space-l) var(--space-xl);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.25s var(--ease-out);
+  }
+  .other:hover {
+    transform: translateY(-3px);
+  }
+  .other__name {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+  }
+  .other__hint {
+    color: var(--ink-muted);
+  }
+  .other__go {
+    position: absolute;
+    right: var(--space-l);
+    bottom: var(--space-m);
+    font-size: var(--step-1);
+    color: var(--violet-strong);
+    transition: transform 0.25s var(--ease-out);
+  }
+  .other:hover .other__go {
+    transform: translateX(4px);
+  }
+</style>

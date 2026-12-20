@@ -43,6 +43,9 @@
 /proyectos /nosotros/ 301
 /tyc/ /terminos/ 301
 /tyc /terminos/ 301
+# The advisory page moved under /servicios
+/asesoria/ /servicios/asesoria/ 301
+/asesoria /servicios/asesoria/ 301
 # Kaleina's chat page became the FAQ
 /chat/ /faq/ 301
 /chat /faq/ 301

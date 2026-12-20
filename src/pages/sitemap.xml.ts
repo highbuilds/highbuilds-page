@@ -3,6 +3,7 @@
 // pages kept out of search (404, /send) are left out.
 import type { APIRoute } from 'astro';
 import { blogPosts } from '../data/legacy-pages';
+import { servicePages } from '../data/service-pages';
 
 const EXCLUDE = new Set(['/404/', '/send/']);
 
@@ -14,7 +15,8 @@ export const GET: APIRoute = ({ site }) => {
       return path === '' ? '/' : `${path}/`;
     });
   const posts = blogPosts.map((p) => `/blog/${p.slug}/`);
-  const urls = [...new Set([...pages, ...posts])].filter((u) => !EXCLUDE.has(u)).sort();
+  const services = servicePages.map((p) => `/servicios/${p.slug}/`);
+  const urls = [...new Set([...pages, ...posts, ...services])].filter((u) => !EXCLUDE.has(u)).sort();
 
   const body =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +

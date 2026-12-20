@@ -19,6 +19,7 @@
 // Contáctanos (contact-stack, 105) passes over it.
 import Logo from '../ui/Logo.astro';
 import { navLinks, cta } from '../../data/site';
+import { servicePages } from '../../data/service-pages';
 
 interface Props {
   start?: 'tab' | 'pill';
@@ -27,6 +28,9 @@ interface Props {
 const { start = 'pill' } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => current === href;
+// "Servicios" opens a menu with one page per service (hover or focus).
+const MENU = '/servicios';
+const inServices = current === MENU || current.startsWith(`${MENU}/`);
 ---
 
 <header
@@ -47,13 +51,36 @@ const isCurrent = (href: string) => current === href;
     <nav class="nav__links" aria-label="Principal">
       <ul role="list">
         {
-          navLinks.map((link) => (
-            <li>
-              <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
-                {link.label}
-              </a>
-            </li>
-          ))
+          navLinks.map((link) =>
+            link.href === MENU ? (
+              <li class="nav__item--menu" data-nav-menu>
+                <a href={link.href} aria-current={inServices ? 'page' : undefined} aria-haspopup="true">
+                  {link.label}
+                </a>
+                <div class="nav__drop">
+                  <ul role="list">
+                    {servicePages.map((p) => (
+                      <li>
+                        <a
+                          href={`${MENU}/${p.slug}`}
+                          aria-current={isCurrent(`${MENU}/${p.slug}`) ? 'page' : undefined}
+                        >
+                          <b>{p.label}</b>
+                          <small>{p.hint}</small>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+                  {link.label}
+                </a>
+              </li>
+            ),
+          )
         }
       </ul>
     </nav>
@@ -81,6 +108,20 @@ const isCurrent = (href: string) => current === href;
                 <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
                   {link.label}
                 </a>
+                {link.href === MENU && (
+                  <ul class="nav__sub" role="list">
+                    {servicePages.map((p) => (
+                      <li>
+                        <a
+                          href={`${MENU}/${p.slug}`}
+                          aria-current={isCurrent(`${MENU}/${p.slug}`) ? 'page' : undefined}
+                        >
+                          {p.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))
           }
@@ -163,7 +204,8 @@ const isCurrent = (href: string) => current === href;
       const top = toneAt(x, r.top + 1) ?? toneAt(r.left + 28, r.top + 1) ?? false;
       const bottom = toneAt(x, r.bottom - 1) ?? toneAt(r.left + 28, r.bottom - 1) ?? top;
       // An open menu hangs from the bar: no split then (it would clip it).
-      if (top === bottom || nav.classList.contains('is-open')) return setSplit(top, null, top);
+      const menuOpen = !!bar.querySelector('[data-nav-menu]:hover, [data-nav-menu]:focus-within');
+      if (top === bottom || nav.classList.contains('is-open') || menuOpen) return setSplit(top, null, top);
       // Edge between the two tones: binary search down the bar, to the pixel.
       let lo = r.top + 1;
       let hi = r.bottom - 1;
@@ -188,7 +230,13 @@ const isCurrent = (href: string) => current === href;
       el.removeAttribute('data-nav-toggle-label');
     });
     ghost.querySelector('.nav__panel')?.remove();
+    ghost.querySelector('.nav__drop')?.remove();
     nav.append(ghost);
+    // The services menu opening or closing changes whether the bar may split.
+    const menuItem = bar.querySelector('[data-nav-menu]');
+    for (const ev of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+      menuItem?.addEventListener(ev, () => requestAnimationFrame(sampleTone));
+    }
 
     const update = () => {
       queued = false;
@@ -486,6 +534,89 @@ const isCurrent = (href: string) => current === href;
   .nav__links a[aria-current='page'] {
     color: var(--nav-ink);
     background: var(--nav-link-active);
+  }
+
+  /* "Servicios" menu: a light glass panel under the link, on hover or focus.
+     A transparent strip above it keeps the pointer inside on the way down. */
+  .nav__item--menu {
+    position: relative;
+  }
+  .nav__drop {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 2;
+    width: 340px;
+    padding-top: 14px;
+    translate: -50% 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s var(--ease-out),
+      visibility 0s linear 0.25s;
+    --nav-ink: var(--ink);
+    --nav-ink-muted: var(--ink-muted);
+  }
+  .nav__item--menu:hover .nav__drop,
+  .nav__item--menu:focus-within .nav__drop {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s var(--ease-out),
+      visibility 0s;
+  }
+  .nav__drop ul {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    border: 0;
+    border-radius: var(--radius-l);
+    background:
+      radial-gradient(120% 80% at 18% -10%, var(--glass-shine), transparent 55%),
+      var(--glass-solid);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--shadow-glass);
+  }
+  .nav__links .nav__drop a {
+    display: grid;
+    gap: 2px;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-m);
+    color: var(--ink);
+    white-space: normal;
+  }
+  .nav__drop b {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .nav__drop small {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+  .nav__links .nav__drop a:hover,
+  .nav__links .nav__drop a[aria-current='page'] {
+    color: var(--ink);
+    background: var(--glass-rim-low);
+  }
+  /* Mobile panel: the services under "Servicios", indented */
+  .nav__sub {
+    display: grid;
+    margin: 0 0 var(--space-2xs) var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .nav__panel .nav__sub a {
+    min-height: 40px;
+    font-family: var(--font-body);
+    font-size: var(--step-0);
   }
 
   .nav__links a:focus-visible,
