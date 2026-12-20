@@ -1,3 +1,12 @@
+:root{
+  /* Old highbuilds.com tokens that the cookie card and the sections ported from
+     there use outside .lg, mapped to this site's. */
+  --violet-2: var(--violet);
+  --r-lg: var(--radius-l);
+  --font: var(--font-body);
+  --display: var(--font-display);
+}
+
 /* Cookie card, ported from the old highbuilds.com (src/css/cookie-banner.css). */
   /* ============================================
      Cookie banner (src/js/cookie-banner.js)

@@ -6,7 +6,6 @@ import Footer from '../components/footer/Footer.astro';
 import Contact from '../components/legacy/Contact.astro';
 import Reveal from '../components/legacy/Reveal.astro';
 import '../styles/legacy.css';
-import '../styles/kaleina-widget.css';
 import '../styles/cookie-banner.css';
 import '../styles/site-cursor.css';
 
@@ -15,7 +14,7 @@ interface Props {
   description?: string;
   /** 'tab' only on the home page (nav hangs from the hero frame); 'pill' elsewhere. */
   navStart?: 'tab' | 'pill';
-  /** Close with Contáctanos over the footer, as on highbuilds.com (every page but /chat). */
+  /** Close with Contáctanos over the footer, as on highbuilds.com (every page but /faq, Kaleina's chat). */
   contact?: boolean;
   /** Kept out of search results (thank-you and 404 pages). */
   noindex?: boolean;
@@ -113,10 +112,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     }
     <Reveal />
     <script>
-      // From the old highbuilds.com: the cookie card and Kaleina's floating
-      // chat (the face bottom right). Each builds its own DOM.
+      // From the old highbuilds.com: the cookie card (builds its own DOM).
       import '../scripts/cookie-banner.js';
-      import '../scripts/kaleina-widget.js';
       // The old site's cursor: a dot that takes the tone of what is under it,
       // and on the hero the "Mantén presionado" ring
       import '../scripts/site-cursor.js';

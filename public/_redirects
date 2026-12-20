@@ -43,5 +43,8 @@
 /proyectos /nosotros/ 301
 /tyc/ /terminos/ 301
 /tyc /terminos/ 301
+# Kaleina's chat page became the FAQ
+/chat/ /faq/ 301
+/chat /faq/ 301
 # Anything else that was in English
 /en/* / 301

@@ -1,4 +1,4 @@
-// Kaleina's chat, shared by the phone in Preguntas frecuentes and /chat.
+// Kaleina's chat, shared by the phone in Preguntas frecuentes and /faq.
 // Same API as highbuilds.com (worker/ in that repo): POST /api/chat with the
 // conversation, answered as server-sent events:
 //   txt   → text for the current bubble
@@ -7,7 +7,7 @@
 //   sug   → suggested replies (ignored here)
 //   error → friendly error text
 //   fin   → end of the reply
-// The conversation lives in sessionStorage, so the phone and /chat show the
+// The conversation lives in sessionStorage, so the phone and /faq show the
 // same one.
 
 export type ChatItem =
