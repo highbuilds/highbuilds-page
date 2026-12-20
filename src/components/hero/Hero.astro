@@ -15,7 +15,20 @@ const FRAMES = '/images/hero/frames';
   <div class="hero__stage" data-hero-stage>
     <section id="inicio" class="hero__intro panel" aria-labelledby="hero-title">
       <div class="intro__head">
-        <h1 id="hero-title" data-hero-title>Impulsa tu empresa con IA</h1>
+        <!-- As on the old highbuilds.com: the big line is a kicker, and the h1 is
+             the sentence below it, which names what we sell. The h1 is read by
+             crawlers and screen readers with the full list; its visual twin
+             (aria-hidden) rotates one word at a time. Keep both lists in sync. -->
+        <div class="intro__title" data-hero-title>
+          <p class="kicker">Impulsa tu empresa con&nbsp;<span class="glow">IA</span></p>
+          <h1 id="hero-title" class="visually-hidden">
+            Diseñamos tu página web, aplicación, marketing, agente IA, automatización y software a
+            medida, sin plantillas.
+          </h1>
+          <p class="lede" aria-hidden="true">
+            Diseñamos tu <span class="rot" data-rot><b>Página web</b></span> a medida, sin plantillas.
+          </p>
+        </div>
       </div>
       <!-- First frame of the sequence. With motion the canvas ([data-frames]) draws it
            in the same place and takes over. -->
@@ -77,6 +90,46 @@ const FRAMES = '/images/hero/frames';
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   if (hero) initHeroScene(hero);
+
+  // Rotating word under the kicker (the old site's hero-rotate.js). The slot's
+  // width is pinned in px so it can animate to the next word's width instead
+  // of jumping; it is measured while the word is invisible.
+  const slot = document.querySelector<HTMLElement>('[data-rot]');
+  const word = slot?.querySelector('b');
+  if (slot && word) {
+    const WORDS = ['Página web', 'Aplicación', 'Marketing', 'Agente IA', 'Automatización', 'Software'];
+    const HOLD = 2200;
+    const FADE = 240; // matches the opacity transition below
+    let i = 0;
+    let timer = 0;
+    const fit = () => {
+      slot.style.width = 'auto';
+      slot.style.width = `${word.offsetWidth}px`;
+    };
+    const swap = () => {
+      i = (i + 1) % WORDS.length;
+      slot.classList.add('is-out');
+      setTimeout(() => {
+        word.textContent = WORDS[i];
+        fit();
+        slot.classList.remove('is-out');
+      }, FADE);
+    };
+    const start = () => {
+      if (!timer) timer = window.setInterval(swap, HOLD);
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      start();
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    }
+  }
 </script>
 
 <style>
@@ -133,11 +186,82 @@ const FRAMES = '/images/hero/frames';
     padding-inline: var(--gutter);
   }
 
-  h1 {
+  .intro__title {
+    text-align: center;
+  }
+
+  /* The visually dominant line. Not the h1: the h1 is the sentence below. */
+  .kicker {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: min(var(--step-5), 11cqh);
     line-height: var(--leading-tight);
     letter-spacing: -0.02em;
-    text-align: center;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  /* "IA": neon tube, near-white letters with a deep violet halo (on the
+     lavender panel the halo is what gives them contrast). */
+  .glow {
+    color: #f7f2ff;
+    text-shadow:
+      0 0 1px #fff,
+      0 0 6px rgb(124 72 255 / 0.95),
+      0 0 16px rgb(98 40 240 / 0.85),
+      0 0 34px rgb(76 22 210 / 0.7);
+    animation: hero-glow 2.6s ease-in-out infinite;
+  }
+  @keyframes hero-glow {
+    0%,
+    100% {
+      text-shadow: 0 0 1px #fff, 0 0 6px rgb(124 72 255 / 0.95), 0 0 16px rgb(98 40 240 / 0.8), 0 0 28px rgb(76 22 210 / 0.55);
+    }
+    50% {
+      text-shadow: 0 0 2px #fff, 0 0 8px rgb(124 72 255 / 1), 0 0 22px rgb(98 40 240 / 0.95), 0 0 48px rgb(76 22 210 / 0.85);
+    }
+  }
+
+  /* The h1's visual twin */
+  .lede {
+    margin: clamp(10px, 2cqh, 22px) 0 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(15px, min(1.5vw, 2.6cqh), 21px);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: rgb(23 19 31 / 0.78);
+  }
+
+  .rot {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    transition: width 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .rot b {
+    display: inline-block;
+    white-space: nowrap;
+    font-weight: 700;
+    color: #fff;
+    transition:
+      opacity 0.22s ease,
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .rot:global(.is-out) b {
+    opacity: 0;
+    transform: translateY(-0.55em);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glow {
+      animation: none;
+    }
+    .rot,
+    .rot b {
+      transition: none;
+    }
   }
 
   /* Phone centered (column 935), cut bottom (row 1076) on the panel bottom. */
