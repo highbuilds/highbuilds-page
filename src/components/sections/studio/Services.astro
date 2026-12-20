@@ -1,7 +1,9 @@
 ---
 // "Conoce nuestros servicios", ported from highbuilds.com (#servicios):
-// a dock on the left (tabs + a line that types itself for the card in view)
-// and the cards on the right: 00 is the way we work, 01-05 the services.
+// it opens on a chat with Kaleina, centred, that tells the way we work (what
+// card 00 used to say). Scrolling, the chat travels down to the left and
+// becomes the dock (tabs + a line that types itself for the card in view)
+// beside the services' cards.
 import { brandIcons } from '../../../data/brand-icons';
 import { advisory } from '../../../data/pricing';
 import { contact } from '../../../data/site';
@@ -35,10 +37,53 @@ const appLabel = {
 } as const;
 ---
 
-<section id="servicios" class="svc-section" aria-labelledby="svc-intro-title">
+<section id="servicios" class="svc-section" aria-labelledby="svc-chat-title">
   <div class="wrap">
+    <!-- The chat keeps its place in the page (the slot); what moves is the chat
+         itself, laid over the slot, towards the dock. -->
+    <div class="svc-chat-slot" data-svc-slot>
+      <div class="svc-chat" data-svc-chat>
+        <span class="svc-chat-bg" aria-hidden="true"></span>
+        <div class="svc-chat-body" data-svc-chat-body>
+          <div class="svc-chat-head">
+            <img src="/images/kaleina-bubble.webp" alt="" width="36" height="36" />
+            <span><strong>Kaleina</strong><small>Asistente IA de HighBuilds</small></span>
+          </div>
+          <div class="svc-chat-log">
+            <p class="svc-chat-me">¿Cómo trabajan en HighBuilds?</p>
+            <div class="svc-chat-bot">
+              <h2 id="svc-chat-title">Conoce nuestros servicios</h2>
+              <p>
+                Cada negocio es distinto, así que no vendemos paquetes a ciegas. Antes de cualquier
+                implementación seguimos un proceso claro para construir lo que de verdad necesitas:
+              </p>
+              <ol class="svc-steps" role="list">
+                {
+                  steps.map((st, i) => (
+                    <li>
+                      <span class="svc-step-n">{String(i + 1).padStart(2, '0')}</span>
+                      <span>
+                        <b>{st.name}.</b> {st.text}
+                      </span>
+                    </li>
+                  ))
+                }
+              </ol>
+            </div>
+          </div>
+          <div class="svc-chat-sugs" aria-label="Servicios">
+            {services.map((sv) => <a href={`#${sv.id}`}>{sv.short}</a>)}
+          </div>
+          <div class="svc-chat-field" aria-hidden="true">
+            <span>Pregúntale a Kaleina por un servicio…</span>
+            <i></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="svc-layout" data-svc>
-      <div class="svc-dock is-intro" data-svc-dock>
+      <div class="svc-dock" data-svc-dock>
         <div class="svc-dock-tabs" role="list" aria-label="Servicios" data-svc-tabs>
           <span class="svc-dock-ind" aria-hidden="true" data-svc-ind></span>
           {
@@ -72,30 +117,6 @@ const appLabel = {
       </div>
 
       <div class="svc-cards">
-        <article class="svc-card svc-intro" id="svc-intro" data-svc-card>
-          <div class="svc-intro-head">
-            <span class="svc-num">00</span>
-            <div>
-              <h2 id="svc-intro-title" class="svc-intro-title">Conoce nuestros servicios</h2>
-              <p>
-                Cada negocio es distinto, así que no vendemos paquetes a ciegas. Antes de cualquier
-                implementación seguimos un proceso claro para construir lo que de verdad necesitas.
-              </p>
-            </div>
-          </div>
-          <ol class="svc-steps" role="list">
-            {
-              steps.map((s, i) => (
-                <li>
-                  <span class="svc-step-n">{String(i + 1).padStart(2, '0')}</span>
-                  <h3>{s.name}</h3>
-                  <p>{s.text}</p>
-                </li>
-              ))
-            }
-          </ol>
-        </article>
-
         {
           services.map((s, i) => (
             <article
@@ -261,7 +282,6 @@ const appLabel = {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const WA = go.href;
 
-    // -1 = the 00 card: tabs only, no line.
     let active: number | null = null;
     let timer = 0;
 
@@ -298,7 +318,6 @@ const appLabel = {
     const setActive = (i: number) => {
       if (i === active) return;
       active = i;
-      dock.classList.toggle('is-intro', i < 0);
       tabs.forEach((a, k) => {
         a.classList.toggle('is-active', k === i);
         if (k === i) a.setAttribute('aria-current', 'true');
@@ -308,7 +327,7 @@ const appLabel = {
       if (i >= 0 && strip.scrollWidth > strip.clientWidth) {
         strip.scrollTo({ left: tabs[i].offsetLeft - 8, behavior: reduce.matches ? 'auto' : 'smooth' });
       }
-      const card = i >= 0 ? cards[i + 1] : null;
+      const card = cards[i] ?? null;
       // Every line ends by pointing at the send arrow beside it (WhatsApp).
       const text = card?.dataset.desc ? `${card.dataset.desc} Dale enviar para ver más.` : '';
       sr.textContent = text;
@@ -316,7 +335,6 @@ const appLabel = {
       typeLine(text);
     };
 
-    setActive(-1);
     window.addEventListener('resize', placeIndicator);
     document.fonts?.ready.then(placeIndicator);
 
@@ -341,7 +359,7 @@ const appLabel = {
           best = k;
         }
       });
-      setActive(best - 1);
+      setActive(best);
     };
     const request = () => {
       if (!queued) {
@@ -352,6 +370,60 @@ const appLabel = {
     window.addEventListener('scroll', request, { passive: true });
     window.addEventListener('resize', request);
     pick();
+
+    // The chat with Kaleina becomes the dock. Its slot keeps the place; the
+    // chat is moved and scaled from the slot onto the dock (read live, so it
+    // follows the dock while it is still in the flow and once it is sticky):
+    // its box stretches to the dock's shape while its words fade out, and at
+    // the end the dock takes its place and types the line of the card in view.
+    const slot = layout.parentElement?.querySelector<HTMLElement>('[data-svc-slot]');
+    const chat = slot?.querySelector<HTMLElement>('[data-svc-chat]');
+    const body = chat?.querySelector<HTMLElement>('[data-svc-chat-body]');
+    if (slot && chat && body && !reduce.matches) {
+      layout.parentElement!.classList.add('has-chat-morph');
+      let docked: boolean | null = null;
+      let mq = false;
+      const ease = (t: number) => 1 - (1 - t) * (1 - t) * (1 - t);
+      const morph = () => {
+        mq = false;
+        const sr = slot.getBoundingClientRect();
+        const dr = dock.getBoundingClientRect();
+        const vh = window.innerHeight;
+        // From the chat's top at 18 % of the screen, over the chat's own height.
+        const t = Math.min(1, Math.max(0, (vh * 0.18 - sr.top) / Math.max(sr.height, 1)));
+        const e = ease(t);
+        const sw = sr.width;
+        const sh = sr.height;
+        const tx = (dr.left + dr.width / 2 - (sr.left + sw / 2)) * e;
+        const ty = (dr.top + dr.height / 2 - (sr.top + sh / 2)) * e;
+        const sx = 1 + (dr.width / sw - 1) * e;
+        const sy = 1 + (dr.height / sh - 1) * e;
+        chat.style.transform = `translate(${tx}px, ${ty}px)`;
+        chat.style.setProperty('--sx', String(sx));
+        chat.style.setProperty('--sy', String(sy));
+        body.style.opacity = String(Math.max(0, 1 - t * 2.2));
+        const isDocked = t >= 1;
+        if (isDocked !== docked) {
+          docked = isDocked;
+          chat.classList.toggle('is-gone', isDocked);
+          dock.classList.toggle('is-docked', isDocked);
+          if (isDocked) {
+            // Type the line again now that it shows.
+            active = null;
+            pick();
+          }
+        }
+      };
+      const ask = () => {
+        if (!mq) {
+          mq = true;
+          requestAnimationFrame(morph);
+        }
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      morph();
+    }
 
     // The ad plays only while its card is on screen.
     const video = layout.querySelector<HTMLVideoElement>('[data-svc-video]');
@@ -539,13 +611,6 @@ const appLabel = {
     stroke-linejoin: round;
   }
 
-  /* On the 00 card the dock shows only the tabs. */
-  .svc-dock.is-intro .svc-dock-go,
-  .svc-dock.is-intro .svc-dock-ind,
-  .svc-dock.is-intro .svc-dock-text {
-    opacity: 0;
-    pointer-events: none;
-  }
 
   /* ---- Cards ---- */
   .svc-cards {
@@ -667,67 +732,163 @@ const appLabel = {
     color: var(--lavender);
   }
 
-  /* 00: the way we work */
-  .svc-intro {
-    padding: var(--svc-pad);
+  /* ---- Chat with Kaleina (opens the section, becomes the dock) ---- */
+  .svc-chat-slot {
+    position: relative;
+    width: min(100%, 720px);
+    margin: 0 auto clamp(48px, 7vw, 96px);
   }
-
-  .svc-intro-head {
+  .svc-chat {
+    position: relative;
+    z-index: 6;
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
+  .svc-chat.is-gone {
+    visibility: hidden;
+  }
+  /* The box: the dock's own look, stretched to the dock's shape on the way. */
+  .svc-chat-bg {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(185 185 185 / 0.28);
+    border-radius: 18px;
+    background: #202020;
+    box-shadow: 0 24px 80px rgb(0 0 0 / 0.4);
+    transform: scale(var(--sx, 1), var(--sy, 1));
+  }
+  .svc-chat-body {
+    position: relative;
     display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 18px;
+    gap: 18px;
+    padding: 18px;
+    color: #fff;
   }
-
-  .svc-intro-title {
-    font-size: clamp(1.625rem, 2.6vw, 2.5rem);
+  .svc-chat-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .svc-chat-head img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--lavender);
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9);
+    object-fit: cover;
+  }
+  .svc-chat-head span {
+    display: grid;
+    line-height: 1.2;
+  }
+  .svc-chat-head strong {
+    font-weight: 600;
+  }
+  .svc-chat-head small {
+    font-size: 0.8125rem;
+    color: #9a9a9a;
+  }
+  .svc-chat-log {
+    display: grid;
+    gap: 14px;
+  }
+  .svc-chat-me {
+    justify-self: end;
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--violet);
+    color: var(--ink);
+    font-size: 0.9375rem;
+  }
+  .svc-chat-bot {
+    justify-self: start;
+    max-width: 92%;
+    padding: 16px 18px;
+    border-radius: 16px 16px 16px 4px;
+    background: #2a2a28;
+  }
+  .svc-chat-bot h2 {
+    font-size: clamp(1.5rem, 2.4vw, 2.125rem);
     font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-    text-wrap: balance;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
-
-  .svc-intro-head p {
-    margin-top: 14px;
-    max-width: 54ch;
-    color: var(--mute);
+  .svc-chat-bot > p {
+    margin-top: 10px;
+    color: rgb(255 255 255 / 0.78);
     line-height: 1.55;
   }
-
   .svc-steps {
     list-style: none;
-    margin-top: 32px;
+    margin-top: 14px;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-
   .svc-steps li {
-    padding: 18px 20px 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: rgb(228 228 228 / 0.025);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    color: rgb(255 255 255 / 0.78);
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
-
+  .svc-steps b {
+    color: #fff;
+    font-weight: 600;
+  }
   .svc-step-n {
+    padding-top: 3px;
     font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     color: var(--lavender);
   }
-
-  .svc-steps h3 {
-    margin: 8px 0 6px;
-    font-family: var(--font-body);
-    font-size: 1.0625rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+  .svc-chat-sugs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
-
-  .svc-steps p {
-    color: var(--mute);
-    font-size: 0.875rem;
-    line-height: 1.5;
+  .svc-chat-sugs a {
+    padding: 7px 12px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: var(--radius-pill);
+    color: #fff;
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .svc-chat-sugs a:hover {
+    border-color: var(--violet);
+    background: rgb(177 156 248 / 0.16);
+  }
+  .svc-chat-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 16px;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: var(--radius-pill);
+    background: #2a2a28;
+    color: #8c8c84;
+    font-size: 0.9375rem;
+  }
+  .svc-chat-field span {
+    flex: 1;
+  }
+  .svc-chat-field i {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--violet);
+  }
+  /* The dock shows once the chat has become it. */
+  .has-chat-morph .svc-dock:not(.is-docked) {
+    opacity: 0;
+    pointer-events: none;
   }
 
   /* ---- Visual 01: browser + store ---- */
@@ -1231,12 +1392,6 @@ const appLabel = {
     .svc-body {
       grid-template-columns: 1fr;
       padding: 22px var(--svc-pad) var(--svc-pad);
-    }
-    .svc-intro-head {
-      grid-template-columns: 1fr;
-    }
-    .svc-steps {
-      grid-template-columns: 1fr;
     }
     .sv-app {
       width: 42px;
