@@ -1,11 +1,11 @@
 ---
 // Site navigation, as the visual guide draws it (guia-visual.html,
-// 2026-12-20): a black pill floating at the top, logo and wordmark on the
-// left, the page links in a bordered capsule in the middle, and the CTA on the
-// right as sunken glass that fills with WhatsApp green from left to right on
-// hover. A 1fr · auto · 1fr grid keeps the capsule centred. Tablet: no
-// wordmark and tighter links. Mobile: logo and menu button only; the links
-// open in a black panel under the pill.
+// 2026-12-20): a light liquid-glass pill floating at the top, logo and
+// wordmark on the left, the page links in a bordered capsule in the middle,
+// and «Ingresar» on the right as sunken glass that fills with ink from left
+// to right on hover. A 1fr · auto · 1fr grid keeps the capsule centred.
+// Tablet: no wordmark and tighter links. Mobile: logo and menu button only;
+// the links open in a glass panel under the pill.
 // `start` is kept for the layouts that pass it; the pill is the same on every
 // page now (it no longer hangs from the hero as a tab).
 // Layers: the nav is at z-index 100. «¿Te suena?» passes under it (90);
@@ -24,7 +24,7 @@ const isCurrent = (href: string) => current === href;
 <header class="nav" data-nav data-nav-state="pill">
   <div class="nav__bar">
     <a class="nav__logo" href="/" aria-label="HighBuilds, inicio">
-      <Logo size={28} tone="dark" />
+      <Logo size={28} tone="light" />
     </a>
 
     <nav class="nav__links" aria-label="Principal">
@@ -109,18 +109,13 @@ const isCurrent = (href: string) => current === href;
 
 <style>
   .nav {
-    /* guide tokens for the pill (dark in both themes) */
-    --nav-pill: #1f1f1e;
-    --nav-ink: #f5f5f5;
-    --nav-ink-muted: #b9b9b6;
-    --nav-line: rgb(228 228 228 / 0.14);
-    --nav-link-active: rgb(228 228 228 / 0.08);
-    --nav-cta: rgb(255 255 255 / 0.08);
-    --nav-cta-low: rgb(255 255 255 / 0.02);
-    --whatsapp: #25d366;
-    --on-whatsapp: #0b2614;
-    --shadow-sunken-dark: inset 6px 6px 14px #121211, inset -6px -6px 14px #2c2c2a,
-      inset 0 1px 0 rgb(255 255 255 / 0.12);
+    /* Visual guide: light liquid glass, like the rest of the guide */
+    --nav-ink: var(--ink);
+    --nav-ink-muted: var(--ink-muted);
+    --nav-line: var(--line-light);
+    --nav-link-active: var(--glass-rim-low);
+    --nav-sunken: inset 5px 5px 12px rgb(31 31 30 / 0.16), inset -5px -5px 12px rgb(255 255 255 / 0.85),
+      inset 0 0 0 1px rgb(255 255 255 / 0.35);
 
     position: fixed;
     top: 16px;
@@ -143,10 +138,48 @@ const isCurrent = (href: string) => current === href;
     height: 56px;
     padding: 0 6px 0 18px;
     border-radius: var(--radius-pill);
-    background: var(--nav-pill);
+    isolation: isolate;
     color: var(--nav-ink);
-    box-shadow: 0 12px 32px rgb(31 31 30 / 0.22);
+    box-shadow: var(--shadow-glass);
     pointer-events: auto;
+  }
+  /* Same glass as .hb-glass (guide.css): fill, sheen and blur on ::before,
+     light rim on ::after. Not .hb-glass itself: its overflow: hidden would
+     clip the mobile panel hanging under the bar. */
+  .nav__bar::before,
+  .nav__bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .nav__bar::before {
+    background:
+      radial-gradient(120% 80% at 18% -10%, var(--glass-shine), transparent 55%),
+      linear-gradient(135deg, var(--glass-fill-top), var(--glass-fill-bottom));
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+  .nav__bar::after {
+    padding: 1.5px;
+    background: linear-gradient(135deg, var(--glass-rim), transparent 38%, transparent 62%, var(--glass-rim-low));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .nav__bar::before {
+      background: var(--glass-solid);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .nav__bar::before {
+      background: var(--glass-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
   .nav__logo {
@@ -156,9 +189,6 @@ const isCurrent = (href: string) => current === href;
     color: inherit;
     text-decoration: none;
     border-radius: var(--radius-s);
-  }
-  .nav__logo :global(.logo--dark) {
-    color: var(--nav-ink);
   }
   .nav__logo :global(.wordmark) {
     font-size: 18px;
@@ -198,7 +228,7 @@ const isCurrent = (href: string) => current === href;
   .nav__cta:focus-visible,
   .nav__logo:focus-visible,
   .nav__toggle:focus-visible {
-    outline: 2px solid var(--violet);
+    outline: 2px solid var(--violet-strong);
     outline-offset: 2px;
   }
 
@@ -209,10 +239,10 @@ const isCurrent = (href: string) => current === href;
   }
 
   /* CTA: sunken glass (liquid glass + the sunken look of Servicios' card 00).
-     The sunk shadow is a layer over the green and fades as the green fills the
-     hollow, so once full the button sits flush. */
+     On hover ink fills it from the left; the sunk shadow is a layer over the
+     ink and fades as it fills the hollow, so once full the button sits flush. */
   .nav__cta {
-    --cta-sunk: var(--shadow-sunken-dark);
+    --cta-sunk: var(--nav-sunken);
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -222,9 +252,7 @@ const isCurrent = (href: string) => current === href;
     min-height: 44px;
     padding: 0 1.125rem;
     border-radius: var(--radius-pill);
-    background: linear-gradient(135deg, var(--nav-cta), var(--nav-cta-low));
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
+    background: linear-gradient(135deg, var(--glass-fill-bottom), var(--glass-fill-top));
     color: var(--nav-ink);
     font-size: 15px;
     font-weight: 500;
@@ -249,7 +277,7 @@ const isCurrent = (href: string) => current === href;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--whatsapp);
+    background: var(--action, #1f1f1e);
     clip-path: inset(0 100% 0 0 round 999px);
     transition: clip-path 0.55s var(--ease-out);
   }
@@ -263,7 +291,7 @@ const isCurrent = (href: string) => current === href;
   }
   .nav__cta:hover,
   .nav__cta:focus-visible {
-    color: var(--on-whatsapp);
+    color: var(--paper);
   }
 
   /* Menu button: three bars that fold into an X */
@@ -326,10 +354,10 @@ const isCurrent = (href: string) => current === href;
     gap: var(--space-s);
     padding: var(--space-xs) var(--space-xs) var(--space-s);
     border-radius: var(--radius-l);
-    background: var(--nav-pill);
-    box-shadow:
-      0 0 0 1px var(--nav-line),
-      var(--shadow-m);
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--shadow-glass);
   }
   .nav__panel[hidden] {
     display: none;
