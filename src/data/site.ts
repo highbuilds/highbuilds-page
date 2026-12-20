@@ -24,8 +24,9 @@ export const contact = {
   availability: 'Disponibles 2026',
   social: [
     { label: 'Instagram', href: 'https://www.instagram.com/highbuilds.co/' },
-    { label: 'TikTok', href: 'https://www.tiktok.com/@highbuilds_jugo' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@highbuilds.co' },
     { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61595006721189' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/highbuilds' },
   ],
 } as const;
 

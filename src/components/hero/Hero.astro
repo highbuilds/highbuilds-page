@@ -13,8 +13,10 @@ const FRAMES = '/images/hero/frames';
 // The mail card in the phone's chat lists the company's networks, as app
 // icons (brand colour and mark) like the attachments of a mail.
 const networks = [
-  ...contact.social.map((n) => ({ ...n, key: n.label.toLowerCase() as 'instagram' | 'tiktok' | 'facebook' })),
-  { label: 'LinkedIn', href: '#', key: 'linkedin' as const }, // address still to be given
+  ...contact.social.map((n) => ({
+    ...n,
+    key: n.label.toLowerCase() as 'instagram' | 'tiktok' | 'facebook' | 'linkedin',
+  })),
 ];
 ---
 
