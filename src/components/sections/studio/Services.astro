@@ -561,15 +561,13 @@ const appLabel = {
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    border: 1px solid var(--line);
     border-radius: var(--radius-l);
-    background: linear-gradient(180deg, rgb(228 228 228 / 0.04), rgb(228 228 228 / 0.015));
+    /* Sunken, like card 00: every card is a hollow pressed into the section */
+    background: #1f1f1e;
+    box-shadow:
+      inset 20px 20px 60px #121211,
+      inset -20px -20px 60px #2c2c2a;
     scroll-margin-top: 96px;
-    transition: border-color 0.4s ease;
-  }
-
-  .svc-card:hover {
-    border-color: var(--line-strong);
   }
 
   .svc-ads {
@@ -670,15 +668,6 @@ const appLabel = {
   /* 00: the way we work */
   .svc-intro {
     padding: clamp(26px, 3vw, 40px);
-    border-color: transparent;
-    background: #1f1f1e;
-    box-shadow:
-      inset 20px 20px 60px #121211,
-      inset -20px -20px 60px #2c2c2a;
-  }
-
-  .svc-intro:hover {
-    border-color: transparent;
   }
 
   .svc-intro-head {
