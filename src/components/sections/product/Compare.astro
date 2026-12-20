@@ -13,7 +13,9 @@ import Sectors from './Sectors.astro';
 
 type Mark = 'yes' | 'no' | 'part' | { note: string };
 
-const columns = ['HighBOS', 'HighPOS', 'Otros ERP', 'Otros CRM', 'Otros POS'] as const;
+// «HighBOS a la medida» first (black band), then HighBOS (lavender) and
+// HighPOS (grey): our three columns, highlighted.
+const columns = ['HighBOS a la medida', 'HighBOS', 'HighPOS', 'Otros ERP', 'Otros CRM', 'Otros POS'] as const;
 
 const viaBos: Mark = { note: 'Con HighBOS' };
 const apart: Mark = { note: 'Aparte' };
@@ -23,35 +25,51 @@ const rows: { label: string; hint?: string; marks: Mark[]; sub?: { cols: number[
   {
     label: 'Todo centralizado',
     hint: 'Una cuenta y los mismos datos para todo el negocio',
-    marks: ['yes', viaBos, 'part', 'no', 'no'],
+    marks: ['yes', 'yes', viaBos, 'part', 'no', 'no'],
   },
-  { label: 'Clientes y seguimiento (CRM)', marks: ['yes', viaBos, 'part', 'yes', 'no'] },
+  { label: 'Clientes y seguimiento (CRM)', marks: ['yes', 'yes', viaBos, 'part', 'yes', 'no'] },
   {
     label: 'Cotizaciones que pasan a trabajo',
     hint: 'Sin volver a digitar',
-    marks: ['yes', viaBos, 'part', 'part', 'no'],
+    marks: ['yes', 'yes', viaBos, 'part', 'part', 'no'],
   },
-  { label: 'Órdenes de trabajo con estados', marks: ['yes', viaBos, 'part', 'no', 'no'] },
-  { label: 'Inventario por bodega', marks: ['yes', 'yes', 'yes', 'no', 'part'] },
+  { label: 'Órdenes de trabajo con estados', marks: ['yes', 'yes', viaBos, 'part', 'no', 'no'] },
+  { label: 'Inventario por bodega', marks: ['yes', 'yes', 'yes', 'yes', 'no', 'part'] },
   {
     label: 'Facturación electrónica DIAN',
-    marks: ['yes', 'yes', 'yes', 'no', 'part'],
-    sub: { cols: [0, 1], text: '*Tercerizado' },
+    marks: ['yes', 'yes', 'yes', 'yes', 'no', 'part'],
+    sub: { cols: [0, 1, 2], text: '*Tercerizado' },
   },
-  { label: 'Cartera, gastos y caja', marks: ['yes', viaBos, 'yes', 'no', 'part'] },
-  { label: 'Punto de venta en caja', marks: ['yes', 'yes', apart, 'no', 'yes'] },
+  { label: 'Cartera, gastos y caja', marks: ['yes', 'yes', viaBos, 'yes', 'no', 'part'] },
+  { label: 'Punto de venta en caja', marks: ['yes', 'yes', 'yes', apart, 'no', 'yes'] },
   {
     label: 'Pantalla de cocina y venta sin internet',
-    marks: ['yes', 'yes', 'no', 'no', 'part'],
+    marks: ['yes', 'yes', 'yes', 'no', 'no', 'part'],
   },
   {
     label: 'Plantilla lista para tu sector',
     hint: 'Campos, estados y documentos de tu tipo de negocio',
-    marks: ['yes', 'yes', 'part', 'no', 'no'],
+    marks: ['yes', 'yes', 'yes', 'part', 'no', 'no'],
   },
   {
     label: 'Soporte 24/7',
-    marks: ['yes', 'yes', 'part', 'part', 'part'],
+    marks: ['yes', 'yes', 'yes', 'part', 'part', 'part'],
+  },
+  // Only the made-to-measure system
+  {
+    label: 'Módulos diseñados para tu operación',
+    hint: 'Pantallas, reportes y flujos hechos a partir de cómo trabajas',
+    marks: ['yes', 'no', 'no', 'no', 'no', 'no'],
+  },
+  {
+    label: 'Integración con tus sistemas y apps',
+    hint: 'Conectamos lo que ya usas, aunque no tenga conector listo',
+    marks: ['yes', 'no', 'no', 'no', 'no', 'no'],
+  },
+  {
+    label: 'Equipo dedicado de HighBuilds',
+    hint: 'Las mismas personas lo construyen, lo ajustan y lo mantienen',
+    marks: ['yes', 'no', 'no', 'no', 'no', 'no'],
   },
 ];
 
@@ -78,16 +96,16 @@ const markText = (m: Mark) =>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="comparativa-title">
       <table class="table">
         <caption class="visually-hidden">
-          Comparación de HighBOS y HighPOS con otros ERP, CRM y POS
+          Comparación de HighBOS a la medida, HighBOS y HighPOS con otros ERP, CRM y POS
         </caption>
         <thead>
           <tr>
             <th scope="col" class="corner"><span class="visually-hidden">Función</span></th>
             {
               columns.map((c, i) => (
-                <th scope="col" class:list={['col', { 'col--bos': i === 0, 'col--ours': i < 2 }]}>
+                <th scope="col" class:list={['col', { 'col--custom': i === 0, 'col--bos': i === 1, 'col--pos': i === 2, 'col--ours': i < 3 }]}>
                   {c}
-                  {i === 0 && <span class="col__tag">Con HighPOS</span>}
+                  {i === 1 && <span class="col__tag">Con HighPOS</span>}
                 </th>
               ))
             }
@@ -102,7 +120,7 @@ const markText = (m: Mark) =>
                   {row.hint && <span class="feature__hint">{row.hint}</span>}
                 </th>
                 {row.marks.map((m, i) => (
-                  <td class:list={{ 'col--bos': i === 0 }}>
+                  <td class:list={{ 'col--custom': i === 0, 'col--bos': i === 1, 'col--pos': i === 2 }}>
                     {m === 'yes' ? (
                       <span class="mark mark--yes">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -153,7 +171,7 @@ const markText = (m: Mark) =>
 
   .table {
     width: 100%;
-    min-width: 760px;
+    min-width: 900px;
     border-collapse: separate;
     border-spacing: 0;
     font-size: var(--step--1);
@@ -213,8 +231,40 @@ const markText = (m: Mark) =>
     background: var(--lavender);
   }
 
+  /* HighPOS column: the same band in grey. */
+  .col--pos {
+    background: rgb(31 31 30 / 0.05);
+  }
+  thead .col--pos {
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    background: var(--surface-paper);
+  }
+
+  /* HighBOS a la medida: a black band, white text, lavender checks. */
+  .col--custom {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  thead .col--custom {
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    color: var(--paper);
+    white-space: normal;
+    min-width: 8.5rem;
+  }
+  .col--custom .mark--yes {
+    background: var(--violet);
+    color: var(--ink);
+  }
+  .col--custom .mark--no,
+  .col--custom .mark__sub {
+    color: var(--paper-muted);
+  }
+  td.col--custom {
+    border-bottom-color: var(--line-dark);
+  }
+
   .feature {
-    width: 34%;
+    width: 30%;
     min-width: 15rem;
     font-size: var(--step-0);
     font-weight: 600;
