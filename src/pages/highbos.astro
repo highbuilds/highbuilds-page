@@ -1,11 +1,17 @@
 ---
-// /highbos: the management system. The window at the top is the one the home
-// card zooms open; then how a record travels through the modules, the sector
-// templates, the plans and the usual questions.
+// /highbos: the management system, laid out like traffic.doctor (structure
+// only): centred hero over the window the home card zooms open, a trust
+// strip, one row per capability with its own small window, "Y además",
+// three steps, plans, questions and two articles; Contact closes the page.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductHero from '../components/sections/product/ProductHero.astro';
-import Connected from '../components/sections/product/Connected.astro';
-import Compare from '../components/sections/product/Compare.astro';
+import TrustStrip from '../components/sections/product/TrustStrip.astro';
+import FeatureRows from '../components/sections/product/features/FeatureRows.astro';
+import FeatureRow from '../components/sections/product/features/FeatureRow.astro';
+import BosMock from '../components/sections/product/features/BosMock.astro';
+import FeatureGrid from '../components/sections/product/features/FeatureGrid.astro';
+import Steps from '../components/sections/product/features/Steps.astro';
+import BlogPreview from '../components/sections/product/features/BlogPreview.astro';
 import Plans from '../components/sections/product/Plans.astro';
 import Faq from '../components/sections/studio/Faq.astro';
 import { highbosOverageNote } from '../data/pricing';
@@ -44,13 +50,144 @@ const faqs = [
 >
   <ProductHero
     product="highbos"
-    title="HighBOS"
+    pill="Facturación electrónica DIAN en todos los planes"
+    kicker="HighBOS · el sistema de gestión de HighBuilds"
+    title="Cotiza, trabaja, factura y cobra en un solo lugar"
     summary="Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto de venta HighPOS viene adentro desde el plan Empresa."
-    price={formatPrice(highbosFromPrice())}
+    trust={[`Desde ${formatPrice(highbosFromPrice())}`, 'Prueba gratis 14 días', 'Sin permanencia']}
     secondary={{ label: 'Ver planes', href: '#planes' }}
   />
-  <Connected />
-  <Compare table={false} />
+  <TrustStrip
+    items={[
+      { label: 'Facturación electrónica DIAN' },
+      { label: 'WhatsApp', icon: 'whatsapp' },
+      { label: 'Google Drive', icon: 'drive' },
+    ]}
+    note="Tus datos son tuyos: los descargas cuando quieras"
+  />
+
+  <FeatureRows label="Lo que hace HighBOS">
+    <FeatureRow
+      kicker="Clientes y cotizaciones"
+      title="De la cotización al trabajo sin volver a digitar"
+      text="Cada cliente con su historial, sus contactos y lo que te ha comprado. Arma la cotización, envíala y, cuando la aprueban, pasa a trabajo con todo lo que ya escribiste."
+      bullets={[
+        'Historial y contactos de cada cliente',
+        'Cotizaciones que puedes enviar y seguir',
+        'Al aprobarla, se vuelve orden de trabajo',
+      ]}
+    >
+      <BosMock slot="mock" kind="quote" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Órdenes de trabajo"
+      title="Sabes quién hace qué y en qué va"
+      text="Cada trabajo con su responsable y su estado, para ver de un vistazo qué falta para entregar."
+      bullets={['Un responsable por orden', 'Estados de por aprobar a listo', 'Lo pendiente para entregar, a la vista']}
+    >
+      <BosMock slot="mock" kind="orders" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Facturación electrónica"
+      title="Factura desde la orden, validada ante la DIAN"
+      text="Cuando entregas, facturas desde la misma orden o la venta. La factura se valida ante la DIAN a través de un proveedor tercerizado."
+      bullets={[
+        'Incluida en todos los planes',
+        'Desde la orden de trabajo o la venta',
+        'Si llegas al tope de facturas, no te bloqueamos',
+      ]}
+    >
+      <BosMock slot="mock" kind="invoice" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Inventario"
+      title="Tus existencias, bodega por bodega"
+      text="Entradas y salidas registradas, existencias por bodega y un aviso cuando algo se está acabando. Desde el plan Startup."
+      bullets={['Existencias por bodega', 'Entradas y salidas', 'Aviso cuando algo se acaba']}
+    >
+      <BosMock slot="mock" kind="inventory" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Finanzas"
+      title="Cartera, gastos y caja al día"
+      text="Lo que facturas aparece en cartera sin digitarlo de nuevo, junto a tus gastos y tu caja. Tu contador recibe los datos listos. Desde el plan Startup."
+      bullets={[
+        'Lo facturado llega solo a cartera',
+        'Gastos y caja en el mismo lugar',
+        'Datos listos para tu contador',
+      ]}
+    >
+      <BosMock slot="mock" kind="finance" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Por sector"
+      title="Configurado para tu tipo de negocio desde el primer día"
+      text="Cada plantilla deja configurados los campos, estados y documentos de tu sector, para que no empieces de cero."
+      bullets={[
+        'Empresas de servicios: cotiza, reparte el trabajo y factura al entregar',
+        'Comercio: inventario por bodega y factura en cada venta',
+        'Restaurantes: caja, cocina y cierre de turno con HighPOS',
+      ]}
+      link={{ label: 'Busca tu tipo de negocio', href: '/buscador' }}
+    >
+      <BosMock slot="mock" kind="sectors" />
+    </FeatureRow>
+  </FeatureRows>
+
+  <FeatureGrid
+    title="Y además"
+    items={[
+      {
+        icon: 'team',
+        title: 'Equipo y asistencia',
+        text: 'Ficha de cada empleado, registro de entrada y salida, y novedades.',
+      },
+      {
+        icon: 'plug',
+        title: 'Integraciones',
+        text: 'WhatsApp, respaldo en Google Drive y exportación para tu contador.',
+      },
+      {
+        icon: 'spark',
+        title: 'Asistente',
+        text: 'Ayuda para redactar cotizaciones y mensajes, y un resumen de tu día.',
+      },
+      {
+        icon: 'register',
+        title: 'HighPOS adentro',
+        text: 'Desde el plan Empresa, el punto de venta viene incluido y lo que cobras queda en el mismo sistema.',
+      },
+      {
+        icon: 'building',
+        title: 'Sedes y empresas',
+        text: 'Varias sedes, y varias razones sociales con una sola suscripción, según tu plan.',
+      },
+      {
+        icon: 'globe',
+        title: 'Página web incluida',
+        text: 'Todos los planes traen una página web en un subdominio de HighBuilds.',
+      },
+    ]}
+  />
+
+  <Steps
+    title="Así empiezas"
+    steps={[
+      {
+        title: 'Cuéntanos de tu negocio',
+        text: 'En una demo, o en el buscador, ves qué plan te sirve.',
+      },
+      {
+        title: 'Lo dejamos listo para tu sector',
+        text: 'Con la plantilla de tu tipo de negocio. Desde Startup, con sesión de arranque e importación de datos.',
+      },
+      {
+        title: 'Empiezas a trabajar',
+        text: 'Pruébalo gratis 14 días. Pagas por mes y sin permanencia.',
+      },
+    ]}
+  />
+
   <Plans
     id="planes"
     title="Elige el tamaño que necesitas hoy"
@@ -61,4 +198,25 @@ const faqs = [
     notes={[highbosOverageNote, 'Puedes probarlo gratis durante 14 días.']}
   />
   <Faq items={faqs} title="Lo que suelen preguntarnos de HighBOS" />
+  <BlogPreview
+    title="Para leer antes de decidir"
+    posts={[
+      {
+        href: '/blog/software-a-medida-o-suscripcion/',
+        date: '4 oct 2026',
+        read: '7 min de lectura',
+        title: '¿Software a medida o una suscripción más? Cuándo conviene construir tu propio sistema',
+        excerpt:
+          'Suscripción, herramientas sin código o desarrollo a medida: cinco señales de que toca construir, el costo total a tres años y qué exigir en el contrato.',
+      },
+      {
+        href: '/blog/procesos-automatizar-ia-pymes/',
+        date: '27 may 2026',
+        read: '7 min de lectura',
+        title: '7 procesos que tu pyme puede automatizar con IA (y cómo empezar sin romper nada)',
+        excerpt:
+          'Qué procesos automatizar primero en una pyme con IA y herramientas como Make, Zapier o n8n, cómo calcular si vale la pena y cómo implementarlo sin riesgos.',
+      },
+    ]}
+  />
 </BaseLayout>

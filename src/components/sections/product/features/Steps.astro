@@ -1,0 +1,88 @@
+---
+// "Así empiezas": three numbered steps side by side, as on the reference.
+import Container from '../../../ui/Container.astro';
+import SectionHeading from '../../../ui/SectionHeading.astro';
+
+interface Props {
+  title: string;
+  steps: { title: string; text: string }[];
+}
+const { title, steps } = Astro.props;
+---
+
+<section class="section steps" aria-labelledby="pasos-title">
+  <Container>
+    <SectionHeading id="pasos-title" title={title} align="center" />
+    <ol class="list">
+      {
+        steps.map((s, i) => (
+          <li class="step">
+            <span class="n" aria-hidden="true">{i + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Container>
+</section>
+
+<style>
+  .steps {
+    background: var(--white);
+    color: var(--ink);
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+  .step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: var(--space-2xs);
+    text-align: center;
+  }
+  /* Line joining the numbers */
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.4rem;
+    left: calc(50% + 2.2rem);
+    right: calc(-50% + 2.2rem - var(--space-l));
+    height: 2px;
+    background: var(--lavender);
+  }
+  .n {
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    margin-bottom: var(--space-2xs);
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-1);
+  }
+  h3 {
+    font-size: var(--step-1);
+  }
+  p {
+    color: var(--ink-muted);
+    max-width: 22rem;
+  }
+  @media (max-width: 760px) {
+    .list {
+      grid-template-columns: 1fr;
+    }
+    .step:not(:last-child)::after {
+      display: none;
+    }
+  }
+</style>

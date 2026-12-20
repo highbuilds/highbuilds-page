@@ -1,0 +1,93 @@
+---
+// Thin strip under a product hero: what the product works with and one line
+// that reassures, like the "official APIs, read-only" bar on the reference.
+import Container from '../../ui/Container.astro';
+import { brandIcons } from '../../../data/brand-icons';
+
+interface Item {
+  label: string;
+  /** A key of brandIcons; without it the item shows a lavender dot. */
+  icon?: keyof typeof brandIcons;
+}
+
+interface Props {
+  items: Item[];
+  note: string;
+}
+
+const { items, note } = Astro.props;
+---
+
+<div class="trust-strip">
+  <Container>
+    <ul class="row">
+      {
+        items.map((it) => (
+          <li class="item">
+            {it.icon ? (
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={brandIcons[it.icon]} />
+              </svg>
+            ) : (
+              <span class="dot" aria-hidden="true" />
+            )}
+            {it.label}
+          </li>
+        ))
+      }
+      <li class="item item--note">
+        <svg class="lock" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+          <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+        </svg>
+        {note}
+      </li>
+    </ul>
+  </Container>
+</div>
+
+<style>
+  .trust-strip {
+    background: var(--white);
+    padding-bottom: var(--space-2xl);
+  }
+  .row {
+    list-style: none;
+    padding: var(--space-s) var(--space-m);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-s) var(--space-xl);
+    border-block: 1px solid var(--line-light);
+  }
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ico {
+    width: 1.15em;
+    height: 1.15em;
+    fill: currentColor;
+  }
+  .dot {
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: var(--violet);
+  }
+  .item--note {
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+  .lock {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+</style>

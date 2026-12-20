@@ -1,0 +1,41 @@
+---
+// The long middle of a product page, as on the reference: one row per
+// capability, text with checks on one side and a small window on the other,
+// switching sides row after row (FeatureRow).
+import Container from '../../../ui/Container.astro';
+
+interface Props {
+  id?: string;
+  label: string;
+}
+const { id = 'funciones', label } = Astro.props;
+---
+
+<section id={id} class="frows" aria-label={label}>
+  <Container>
+    <div class="list">
+      <slot />
+    </div>
+  </Container>
+</section>
+
+<style>
+  .frows {
+    background: var(--white);
+    color: var(--ink);
+    padding-bottom: var(--section-pad-y);
+  }
+  .list {
+    display: grid;
+    gap: clamp(4rem, 2.5rem + 6vw, 8rem);
+  }
+  /* Even rows put the window first. */
+  .list > :global(.frow:nth-child(even) .frow__copy) {
+    order: 2;
+  }
+  @media (max-width: 900px) {
+    .list > :global(.frow:nth-child(even) .frow__copy) {
+      order: 0;
+    }
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+// Two related articles from the blog and a link to all of them, closing the
+// product page before Contact (the reference's "Latest from the blog").
+import Container from '../../../ui/Container.astro';
+
+interface Post {
+  href: string;
+  date: string;
+  read: string;
+  title: string;
+  excerpt: string;
+}
+interface Props {
+  title: string;
+  posts: Post[];
+}
+const { title, posts } = Astro.props;
+---
+
+<section class="section section--cream" aria-labelledby="blog-title">
+  <Container>
+    <div class="head">
+      <h2 id="blog-title">{title}</h2>
+      <a class="all" href="/blog/">Todos los artículos →</a>
+    </div>
+    <ul class="grid" role="list">
+      {
+        posts.map((p) => (
+          <li>
+            <a class="card" href={p.href}>
+              <p class="meta">
+                {p.date} · {p.read}
+              </p>
+              <h3>{p.title}</h3>
+              <p class="excerpt">{p.excerpt}</p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Container>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-s);
+    margin-bottom: var(--space-l);
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+  .all {
+    font-weight: 700;
+    color: var(--violet-strong);
+    text-decoration: none;
+  }
+  .grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .card {
+    display: grid;
+    gap: var(--space-2xs);
+    height: 100%;
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background: var(--white);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-m);
+  }
+  .meta {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  h3 {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+  .excerpt {
+    color: var(--ink-muted);
+  }
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      transition: none;
+    }
+  }
+</style>

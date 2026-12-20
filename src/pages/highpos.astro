@@ -1,10 +1,18 @@
 ---
-// /highpos: the point of sale. The window at the top is the one the home card
-// zooms open; then what it does, its plans, the two ways to have it and the
-// usual questions.
+// /highpos: the point of sale, laid out like traffic.doctor (structure only):
+// centred hero over the window the home card zooms open, a trust strip, one
+// row per capability with its own small window, "Y además", three steps,
+// plans, the two ways to have it, questions and two articles; Contact closes
+// the page.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductHero from '../components/sections/product/ProductHero.astro';
-import PosFeatures from '../components/sections/product/PosFeatures.astro';
+import TrustStrip from '../components/sections/product/TrustStrip.astro';
+import FeatureRows from '../components/sections/product/features/FeatureRows.astro';
+import FeatureRow from '../components/sections/product/features/FeatureRow.astro';
+import PosMock from '../components/sections/product/features/PosMock.astro';
+import FeatureGrid from '../components/sections/product/features/FeatureGrid.astro';
+import Steps from '../components/sections/product/features/Steps.astro';
+import BlogPreview from '../components/sections/product/features/BlogPreview.astro';
 import PosOptions from '../components/sections/product/PosOptions.astro';
 import Plans from '../components/sections/product/Plans.astro';
 import { highposCards, highposGroups, highposNotes } from '../data/plan-tables';
@@ -42,12 +50,119 @@ const faqs = [
 >
   <ProductHero
     product="highpos"
-    title="HighPOS"
-    summary="El punto de venta para restaurantes y cafeterías: cobra en caja, manda pedidos a cocina y cierra el turno. Es parte de HighBOS, con la misma cuenta y los mismos datos, e incluye app de fidelización."
-    price={formatPrice(highpos.price)}
+    pill="Sigue vendiendo aunque se caiga el internet"
+    kicker="HighPOS · el punto de venta para restaurantes y cafeterías"
+    title="Cobra, manda a cocina y cierra el turno desde una tablet"
+    summary="Es parte de HighBOS, con la misma cuenta y los mismos datos. Factura cada venta ante la DIAN e incluye app de fidelización."
+    trust={[`Desde ${formatPrice(highpos.price)}`, 'Primera caja incluida', 'Sin permanencia']}
     secondary={{ label: 'Ver planes', href: '#planes' }}
   />
-  <PosFeatures />
+  <TrustStrip
+    items={[
+      { label: 'Documento electrónico DIAN' },
+      { label: 'Parte de HighBOS' },
+      { label: 'Soporte 24/7' },
+    ]}
+    note="Cada cajero entra con su PIN"
+  />
+
+  <FeatureRows label="Lo que hace HighPOS">
+    <FeatureRow
+      kicker="Venta"
+      title="Cobra rápido, en mostrador o a la mesa"
+      text="Los productos de tu carta a la mano, con sus opciones, y el cobro como lo pida el cliente."
+      bullets={[
+        'Opciones por producto: tipo de leche, adiciones, término',
+        'Para comer aquí o para llevar',
+        'Efectivo, transferencia o tarjeta, también dividido',
+      ]}
+    >
+      <PosMock slot="mock" kind="sale" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Cocina y salón"
+      title="El pedido llega a cocina en cuanto lo cobras"
+      text="Sin comandas en papel: cada estación ve lo suyo en su pantalla."
+      bullets={[
+        'Pantalla de cocina',
+        'Comandas por estación: cocina, bar, postres',
+        'Mesas, zonas y división de cuenta en el plan Restaurante',
+      ]}
+    >
+      <PosMock slot="mock" kind="kitchen" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Sin internet"
+      title="Si se cae la conexión, sigues vendiendo"
+      text="HighPOS sigue cobrando sin internet y sincroniza lo vendido cuando vuelve."
+      bullets={[
+        'Venta sin conexión',
+        'Se sincroniza sola al volver',
+        'Soporte 24/7 si algo falla en pleno servicio',
+      ]}
+    >
+      <PosMock slot="mock" kind="offline" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Caja y turnos"
+      title="Sabes quién vendió qué y cuánto hay en caja"
+      text="Cada persona entra con su PIN, y al cerrar el turno ves lo vendido y el efectivo que debe haber."
+      bullets={[
+        'Cajeros con PIN',
+        'Apertura y cierre de turno con entradas y salidas de efectivo',
+        'Impresora térmica y cajón monedero',
+      ]}
+    >
+      <PosMock slot="mock" kind="shift" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Facturación"
+      title="Cada venta, con su documento electrónico"
+      text="HighPOS emite el documento equivalente electrónico de la DIAN a través de un proveedor tercerizado, y el cliente puede recibir su tiquete con un enlace."
+      bullets={['Documento equivalente electrónico DIAN', 'Tiquete digital con enlace', 'Devoluciones y anulaciones']}
+    >
+      <PosMock slot="mock" kind="einvoice" />
+    </FeatureRow>
+    <FeatureRow
+      kicker="Dentro de HighBOS"
+      title="Lo que vendes descuenta del inventario"
+      text="Con HighBOS, cada venta descuenta los insumos de su receta y te muestra el costo por porción. Lo que cobras queda en el mismo sistema que tus clientes, tu facturación y tus finanzas."
+      bullets={[
+        'Inventario y recetas, con HighBOS',
+        'Costo por porción',
+        'Incluido en HighBOS desde el plan Empresa',
+      ]}
+      link={{ label: 'Conoce HighBOS', href: '/highbos' }}
+    >
+      <PosMock slot="mock" kind="recipe" />
+    </FeatureRow>
+  </FeatureRows>
+
+  <FeatureGrid
+    title="Y además"
+    items={[
+      { icon: 'heart', title: 'App de fidelización', text: 'Incluida en todos los planes, para que tus clientes vuelvan.' },
+      { icon: 'pause', title: 'Ventas en espera', text: 'Deja una cuenta abierta y sigue atendiendo.' },
+      { icon: 'tip', title: 'Propina sugerida', text: 'Y su reparto, en el plan Restaurante.' },
+      {
+        icon: 'plus',
+        title: 'Más cajas',
+        text: `La primera caja del local va incluida; cada caja adicional cuesta ${formatPrice(highposExtraRegister).replace(' por caja', '')}.`,
+      },
+      { icon: 'chart', title: 'Varias sedes', text: 'Reportes por sede y puesta en marcha en el plan Varias sedes.' },
+      { icon: 'card', title: 'Datáfono integrado', text: 'Pronto, en todos los planes.' },
+    ]}
+  />
+
+  <Steps
+    title="Así empiezas"
+    steps={[
+      { title: 'Cuéntanos de tu local', text: 'En una demo vemos cómo vendes hoy y qué necesitas.' },
+      { title: 'Elige tu plan', text: 'Mostrador para vender en barra; Restaurante si tienes mesas y meseros.' },
+      { title: 'Vende desde una tablet', text: 'Con la primera caja incluida. Sumas cajas cuando tu local crezca.' },
+    ]}
+  />
+
   <Plans
     id="planes"
     title="Elige la caja que necesitas"
@@ -59,4 +174,25 @@ const faqs = [
   />
   <PosOptions />
   <Faq items={faqs} title="Lo que suelen preguntarnos de HighPOS" />
+  <BlogPreview
+    title="Para leer antes de decidir"
+    posts={[
+      {
+        href: '/blog/aparecer-en-google-maps/',
+        date: '8 jul 2026',
+        read: '6 min de lectura',
+        title: 'Cómo aparecer en Google Maps: guía del Perfil de Empresa para negocios locales',
+        excerpt:
+          'Cómo ordena Google los resultados locales, cómo configurar tu Perfil de Empresa paso a paso, conseguir reseñas sin romper las reglas y medir resultados.',
+      },
+      {
+        href: '/blog/automatizar-whatsapp-business/',
+        date: '29 jul 2026',
+        read: '6 min de lectura',
+        title: 'Cómo automatizar WhatsApp Business sin que tus clientes sientan que hablan con un robot',
+        excerpt:
+          'App o API de WhatsApp Business, las reglas de Meta que debes conocer, qué automatizar y qué dejar a una persona, y 5 reglas para que tu bot no suene a robot.',
+      },
+    ]}
+  />
 </BaseLayout>

@@ -1,7 +1,8 @@
 ---
-// Top of a product page: its window (the same one the home card zooms open,
-// see ProductWindow) and, under it, the name, what it does, the price and the
-// two ways forward.
+// Top of a product page, laid out like traffic.doctor's hero: a small pill,
+// a kicker line, the headline, what it does, the two ways forward and a
+// trust line, all centred; under them the product's window (the same one the
+// home card zooms open, see ProductWindow) on a soft lavender glow.
 import Container from '../../ui/Container.astro';
 import Button from '../../ui/Button.astro';
 import ProductWindow from './ProductWindow.astro';
@@ -9,67 +10,128 @@ import { cta } from '../../../data/site';
 
 interface Props {
   product: 'highbos' | 'highpos';
+  /** Short claim in the pill above everything. */
+  pill: string;
+  /** One line above the headline, naming the product. */
+  kicker: string;
   title: string;
   summary: string;
-  price: string;
-  priceNote?: string;
+  /** Facts under the buttons, joined with dots. */
+  trust: string[];
   secondary: { label: string; href: string };
 }
 
-const { product, title, summary, price, priceNote, secondary } = Astro.props;
+const { product, pill, kicker, title, summary, trust, secondary } = Astro.props;
 ---
 
-<section class="section section--paper product-hero" aria-labelledby="product-title">
-  <Container>
-    <ProductWindow product={product} />
-  </Container>
-  <Container width="narrow">
+<section class="product-hero" aria-labelledby="product-title">
+  <Container width="narrow" class="ph-copy">
+    <p class="pill">
+      <span class="pill__dot" aria-hidden="true"></span>
+      {pill}
+    </p>
+    <p class="kicker">{kicker}</p>
     <h1 id="product-title">{title}</h1>
     <p class="summary">{summary}</p>
-    <p class="price"><span>Desde</span> <strong>{price}</strong>{priceNote && <span class="note">{priceNote}</span>}</p>
     <div class="actions">
-      <Button href={cta.demo.href} size="lg">Solicitar demo</Button>
+      <Button href={cta.demo.href} size="lg">Solicitar demo →</Button>
       <Button href={secondary.href} variant="secondary" size="lg">{secondary.label}</Button>
     </div>
+    <p class="trust">{trust.join(' · ')}</p>
+  </Container>
+  <Container class="ph-window">
+    <div class="glow" aria-hidden="true"></div>
+    <ProductWindow product={product} />
+    <p class="sample">Datos de ejemplo.</p>
   </Container>
 </section>
 
 <style>
   .product-hero {
+    position: relative;
     padding-top: calc(var(--section-pad-y) + var(--nav-height));
+    padding-bottom: var(--space-2xl);
+    background: var(--white);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .product-hero :global(.ph-copy) {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.4rem 0.95rem;
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    box-shadow: var(--shadow-s);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .pill__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--violet);
+    box-shadow: 0 0 0 4px rgb(177 156 248 / 0.25);
+  }
+  .kicker {
+    margin-top: var(--space-m);
+    font-weight: 700;
+    color: var(--violet-strong);
   }
   h1 {
-    margin-top: var(--space-xl);
+    margin-top: var(--space-xs);
     font-size: var(--step-5);
     line-height: var(--leading-tight);
+    max-width: 15ch;
+    text-wrap: balance;
   }
   .summary {
     margin-top: var(--space-m);
     font-size: var(--step-1);
     color: var(--ink-muted);
     max-width: 40rem;
-  }
-  .price {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.4em;
-    margin-top: var(--space-m);
-    color: var(--ink-muted);
-  }
-  .price strong {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    color: var(--ink);
-  }
-  .note {
-    flex-basis: 100%;
-    font-size: var(--step--1);
+    text-wrap: pretty;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-s);
     margin-top: var(--space-l);
+  }
+  .trust {
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  .product-hero :global(.ph-window) {
+    position: relative;
+    margin-top: var(--space-2xl);
+  }
+  /* Lavender light behind the window, like the halo under the reference's dashboard. */
+  .glow {
+    position: absolute;
+    inset: 8% 6% -6%;
+    background: radial-gradient(closest-side, rgb(177 156 248 / 0.45), transparent);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+  .product-hero :global(.pw) {
+    position: relative;
+    margin-bottom: 0;
+  }
+  .sample {
+    position: relative;
+    margin-top: var(--space-s);
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
   }
 </style>
