@@ -307,6 +307,24 @@ export function sequenceClip(x1: number, top: number, y1: number, r: number): st
 }
 
 /**
+ * Clip for the sequence while it may reach over the ink frame (desktop motion):
+ * everything above the card's bottom edge y1, except the card's bottom-right
+ * corner, which keeps the card's rounded shape so Kaleina never pokes out of it.
+ */
+export function bottomCutClip(s: Shape): string {
+  // same corner as shapePath() draws
+  const { x0, y0, x1, y1 } = s;
+  const h = Math.max(0, y1 - y0);
+  const yL = y1 - clamp(s.depth, 0, h);
+  const limit = Math.max(0, Math.min(Math.max(0, x1 - x0) / 2, h / 2, (yL - y0) / 2));
+  const br = smoothCorner(x1, y1, 0, 1, -1, 0, clamp(s.r, 0, limit), limit, 1);
+  return (
+    `path('M -4000 -4000 L 8000 -4000 L 8000 ${n(br.start[1])} ${lineTo(br)} ${br.d} ` +
+    `L -4000 ${n(y1)} Z')`
+  );
+}
+
+/**
  * Final layout of the card, its text, the client slots and the character.
  * `measure(width)` returns the natural height of the card text at that width.
  * `navBottom` is the bottom of the pill nav in stage coordinates; `textPad` is the

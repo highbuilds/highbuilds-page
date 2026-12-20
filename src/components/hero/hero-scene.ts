@@ -19,6 +19,7 @@ import {
   morphShape,
   panelShape,
   shapePath,
+  bottomCutClip,
   type Box,
   type Layout,
   type Shape,
@@ -339,10 +340,10 @@ function setupMotion(r: Refs) {
       r.frames.style.clipPath = `path('${shapePath(shape)}')`;
     } else {
       // Over the ink frame from the start, up to the screen's top and right
-      // edges: only the card's bottom edge cuts her (where the body is cut).
+      // edges: only the card's bottom edge and its bottom-right corner cut her.
       box = coverBox(box, f, panel.x1 - panel.x0, edge);
-      const y1 = Math.round(shape.y1 * 100) / 100;
-      r.frames.style.clipPath = `path('M -4000 -4000 L 8000 -4000 L 8000 ${y1} L -4000 ${y1} Z')`;
+      // the bottom-right corner follows the card's round corner
+      r.frames.style.clipPath = bottomCutClip(shape);
     }
     draw(box, state.q > 0 ? swipeBase + Math.round(state.q) : index);
     // "intro" while the first screen is up (the "Mantén presionado" ring lives
