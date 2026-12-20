@@ -17,6 +17,30 @@
   --danger: #b3261e; /* form errors */
   --violet-strong: #6940f2; /* the same lavender, dark enough for small text and links on white and cream (>= 4.5:1) */
 
+  /* Visual guide (guia-visual.html, 2026-12-20): surfaces, liquid glass and
+     the sunken look of Servicios' cards. Used by the product sections. */
+  --surface: #eef0f3; /* page background (fog grey) */
+  --surface-paper: #e6e8ec; /* alternate sections, the stage behind glass */
+  --surface-raised: #ffffff; /* solid cards, inputs, content inside windows */
+  --action: #1f1f1e;
+  --action-hover: #3a3a38;
+  --on-action: #e4e4e4;
+  --glass-fill-top: rgb(255 255 255 / 0.42);
+  --glass-fill-bottom: rgb(255 255 255 / 0.16);
+  --glass-rim: rgb(255 255 255 / 0.95);
+  --glass-rim-low: rgb(255 255 255 / 0.7);
+  --glass-shine: rgb(255 255 255 / 0.55);
+  --glass-solid: rgb(246 245 242 / 0.96);
+  --glass-dark: rgb(31 31 30 / 0.75);
+  --glass-blur-s: 8px;
+  --glass-blur-m: 14px;
+  --glass-blur-l: 24px;
+  --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(255 255 255 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.28), inset 0 -14px 24px -18px rgb(31 31 30 / 0.18),
+    0 0 0 0.5px rgb(31 31 30 / 0.1), 0 22px 44px -14px rgb(31 31 30 / 0.32);
+  --shadow-sunken: inset 5px 5px 12px rgb(31 31 30 / 0.16), inset -5px -5px 12px rgb(255 255 255 / 0.85),
+    inset 0 0 0 1px rgb(255 255 255 / 0.35);
+
   /* Typography */
   --font-display: 'Chillax', 'Satoshi', system-ui, sans-serif;
   --font-body: 'Satoshi', system-ui, -apple-system, 'Segoe UI', sans-serif;

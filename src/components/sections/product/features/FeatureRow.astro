@@ -34,7 +34,8 @@ const headingId = `fr-${title
     </ul>
     {link && <a class="more" href={link.href}>{link.label} →</a>}
   </div>
-  <div class="frow__mock">
+  <div class="frow__mock hb-stage">
+    <div class="hb-stage__shapes" aria-hidden="true"><i></i><i></i></div>
     <slot name="mock" />
   </div>
 </article>

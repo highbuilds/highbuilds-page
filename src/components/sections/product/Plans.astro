@@ -22,7 +22,7 @@ const { id, title, lede, plans, groups, caption, notes = [] } = Astro.props;
 const rec = plans.findIndex((p) => p.recommended);
 ---
 
-<section id={id} class="section section--cream" aria-labelledby={`${id}-title`}>
+<section id={id} class="section plans" aria-labelledby={`${id}-title`}>
   <Container>
     <SectionHeading id={`${id}-title`} title={title} lede={lede} tone="light" />
 
@@ -119,6 +119,11 @@ const rec = plans.findIndex((p) => p.recommended);
     gap: var(--space-s);
     align-items: stretch;
   }
+  /* visual guide: alternate section on surface-paper, raised white cards */
+  .plans {
+    background: var(--surface-paper);
+    color: var(--ink);
+  }
   .plan {
     position: relative;
     display: grid;
@@ -126,9 +131,10 @@ const rec = plans.findIndex((p) => p.recommended);
     grid-template-rows: auto auto 1fr auto auto;
     gap: var(--space-s);
     padding: var(--space-m);
-    background: var(--white);
+    background: var(--surface-raised);
     border: 2px solid transparent;
-    border-radius: var(--radius-l);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-s);
     min-width: 0;
   }
   .plan--rec {
@@ -142,10 +148,11 @@ const rec = plans.findIndex((p) => p.recommended);
     transform: translateY(-50%);
     padding: 0.2rem 0.8rem;
     border-radius: var(--radius-pill);
-    background: var(--ink);
-    color: var(--paper);
-    font-size: var(--step--1);
-    font-weight: 700;
+    /* guide chip: violet with ink text */
+    background: var(--violet);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
   }
   .plan__name {
     font-size: var(--step-1);

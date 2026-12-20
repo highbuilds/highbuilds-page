@@ -2,7 +2,8 @@
 // Top of a product page, laid out like traffic.doctor's hero: a small pill,
 // a kicker line, the headline, what it does, the two ways forward and a
 // trust line, all centred; under them the product's window (the same one the
-// home card zooms open, see ProductWindow) on a soft lavender glow.
+// home card zooms open, see ProductWindow) in a liquid-glass frame over the
+// brand shapes (visual guide).
 import Container from '../../ui/Container.astro';
 import Button from '../../ui/Button.astro';
 import ProductWindow from './ProductWindow.astro';
@@ -39,9 +40,9 @@ const { product, pill, kicker, title, summary, trust, secondary } = Astro.props;
     </div>
     <p class="trust">{trust.join(' · ')}</p>
   </Container>
-  <Container class="ph-window">
-    <div class="glow" aria-hidden="true"></div>
-    <ProductWindow product={product} />
+  <Container class="ph-window hb-stage">
+    <div class="hb-stage__shapes" aria-hidden="true"><i></i><i></i></div>
+    <div class="frame hb-glass"><ProductWindow product={product} /></div>
     <p class="sample">Datos de ejemplo.</p>
   </Container>
 </section>
@@ -51,7 +52,7 @@ const { product, pill, kicker, title, summary, trust, secondary } = Astro.props;
     position: relative;
     padding-top: calc(var(--section-pad-y) + var(--nav-height));
     padding-bottom: var(--space-2xl);
-    background: var(--white);
+    background: var(--surface);
     color: var(--ink);
     overflow: hidden;
   }
@@ -65,10 +66,10 @@ const { product, pill, kicker, title, summary, trust, secondary } = Astro.props;
     align-items: center;
     gap: 0.55em;
     padding: 0.4rem 0.95rem;
-    border: 1px solid var(--line-light);
     border-radius: var(--radius-pill);
-    background: var(--white);
-    box-shadow: var(--shadow-s);
+    /* glass chip (visual guide) */
+    background: linear-gradient(135deg, var(--glass-fill-top), var(--glass-fill-bottom));
+    box-shadow: var(--shadow-glass);
     font-size: var(--step--1);
     color: var(--ink-muted);
   }
@@ -115,13 +116,10 @@ const { product, pill, kicker, title, summary, trust, secondary } = Astro.props;
     position: relative;
     margin-top: var(--space-2xl);
   }
-  /* Lavender light behind the window, like the halo under the reference's dashboard. */
-  .glow {
-    position: absolute;
-    inset: 8% 6% -6%;
-    background: radial-gradient(closest-side, rgb(177 156 248 / 0.45), transparent);
-    filter: blur(40px);
-    pointer-events: none;
+  /* Glass frame around the window, over the stage's brand shapes. */
+  .frame {
+    padding: 12px;
+    border-radius: calc(var(--radius-xl) + 4px);
   }
   .product-hero :global(.pw) {
     position: relative;
