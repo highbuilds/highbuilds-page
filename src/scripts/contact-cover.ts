@@ -2,9 +2,8 @@
 // stays still and the section slides up over it, its top edge at 1 - coverAt(t)
 // of the screen across COVER_SCROLL screens of scroll.
 //
-// How: <main> is sticky with top = screen height - its own height
-// (html.has-contact-cover, --main-stick), so once its bottom reaches the bottom
-// of the screen it stays put while Contáctanos covers it; the stack gets a gap of
+// How: <main> is sticky (html.has-contact-cover, --main-stick), so once its
+// last section is on screen it stays put while Contáctanos covers it; the stack gets a gap of
 // (COVER_SCROLL - 1) screens above it so <main> already holds when the section
 // first shows; and an offset pulls the stack up into that gap at the eased
 // pace. Same maths as the hero hold in hero-scene.ts (liftAt).
@@ -46,9 +45,22 @@ if (stack && main && section) {
     return { vh, start, length: COVER_SCROLL * vh };
   };
 
-  // Sticky top that holds <main> once its bottom meets the bottom of the screen.
+  // The page's last section (on the home page the FAQ, last inside the
+  // Servicios/FAQ stack).
+  const lastSection = () => {
+    let el = main.lastElementChild as HTMLElement | null;
+    while (el && el.hasAttribute('data-svc-stack') && el.lastElementChild) el = el.lastElementChild as HTMLElement;
+    return el;
+  };
+  // Sticky top that holds <main> once its last section's top reaches the top
+  // of the screen, so everything above it (Servicios on the home page) has
+  // scrolled out of view; a last section taller than the screen is held at its
+  // end instead, so all of it can be read.
   const stick = () => {
-    root.style.setProperty('--main-stick', `${Math.min(0, window.innerHeight - main.offsetHeight)}px`);
+    const vh = window.innerHeight;
+    const last = lastSection();
+    const shown = Math.min(last ? last.offsetHeight : vh, vh);
+    root.style.setProperty('--main-stick', `${Math.min(0, shown - main.offsetHeight)}px`);
   };
 
   const setStatic = () => {
@@ -113,6 +125,9 @@ if (stack && main && section) {
       build();
     }
   }).observe(document.body);
-  new ResizeObserver(stick).observe(main);
+  const stickWatch = new ResizeObserver(stick);
+  stickWatch.observe(main);
+  const last = lastSection();
+  if (last) stickWatch.observe(last);
   build();
 }
