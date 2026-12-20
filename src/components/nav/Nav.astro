@@ -330,10 +330,9 @@ const isCurrent = (href: string) => current === href;
     align-items: center;
   }
 
-  /* CTA «Ingresar» (clients' platform): the brand violet sweeps in on hover.
-     It was WhatsApp green while it led to WhatsApp. */
+  /* CTA «Ingresar»: WhatsApp green sweeps in on hover (visual guide). */
   .nav__cta {
-    --wa: var(--violet);
+    --wa: #25d366;
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -378,7 +377,7 @@ const isCurrent = (href: string) => current === href;
 
   .nav__cta:hover span,
   .nav__cta:focus-visible span {
-    color: var(--ink);
+    color: #0b2614;
     transition-delay: 0s;
   }
 

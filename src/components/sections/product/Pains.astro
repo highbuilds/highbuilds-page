@@ -55,8 +55,9 @@ const pains = [
        it slides up over the nav and covers it until it has scrolled past. */
     z-index: 110;
     padding-block: clamp(80px, 14vh, 160px);
-    /* longer below the cards: Dos productos comes in after some white */
-    padding-bottom: clamp(160px, 30vh, 340px);
+    /* below «Todo eso cabe en un solo lugar»: the same space Dos productos
+       has above its title (the section padding) */
+    padding-bottom: var(--section-pad-y);
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     border-top: 1px solid var(--line-light);
     /* White: the nav pill turns dark over it and its letters show the page through. */

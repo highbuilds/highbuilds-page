@@ -81,6 +81,11 @@ const posFrom = formatPrice(highpos.price);
     background: var(--white);
     color: var(--ink);
   }
+  /* the title sits above the stage's violet disc */
+  .products :global(.heading) {
+    position: relative;
+    z-index: 1;
+  }
   .grid {
     display: grid;
     grid-template-columns: 1.55fr 1fr;
