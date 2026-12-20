@@ -19,9 +19,30 @@ const root = document.documentElement;
 const main = document.getElementById('main');
 const stack = document.querySelector<HTMLElement>('.contact-stack');
 
-// Only where the last section is meant to stay fixed (the home page's FAQ,
-// marked data-cover-dwell). Elsewhere (/highbos, /highpos, /servicios,
-// /nosotros) nothing is fixed: Contáctanos simply follows the page.
+// Every other page (/highbos, /highpos, /servicios, /nosotros...): nothing is
+// held for long and nothing else moves differently. The page scrolls as usual
+// until its end reaches the bottom of the screen; from there <main> stays put
+// (sticky, its bottom on the screen's bottom) and Contáctanos slides up over
+// the last section.
+if (main && stack && !main.querySelector('[data-cover-dwell]')) {
+  root.classList.add('has-contact-cover');
+  const mainTop = () =>
+    stack.offsetTop - (parseFloat(getComputedStyle(stack).marginTop) || 0) - main.offsetHeight;
+  const stickAt = () => mainTop() + main.offsetHeight - window.innerHeight;
+  const arm = () => root.classList.toggle('contact-armed', window.scrollY >= stickAt() - window.innerHeight / 2);
+  const build = () => {
+    root.style.setProperty('--main-stick', `${Math.min(0, window.innerHeight - main.offsetHeight)}px`);
+    root.style.setProperty('--contact-pull', '0px');
+    arm();
+  };
+  window.addEventListener('scroll', arm, { passive: true });
+  window.addEventListener('resize', build, { passive: true });
+  new ResizeObserver(build).observe(main);
+  build();
+}
+
+// The home page: its last section (the FAQ, marked data-cover-dwell) stays
+// fixed while what is above it scrolls away, then Contáctanos covers it.
 if (main && stack && main.querySelector('[data-cover-dwell]')) {
   root.classList.add('has-contact-cover');
 
