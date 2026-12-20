@@ -143,9 +143,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   /* Contáctanos enters like «¿Te suena?» (scripts/contact-cover.ts): the page
      holds still, stuck to the bottom of the screen, while the stack slides up
      over it from a gap that the script sizes. */
+  /* Sticky from the moment its bottom reaches the bottom of the screen
+     (--main-stick = screen height - its height, set by the script), so its
+     last screen stays put while Contáctanos covers it. */
   :global(html.has-contact-cover) main {
     position: sticky;
-    bottom: 0;
+    top: var(--main-stick, 0px);
   }
   :global(html.has-contact-cover) .contact-stack {
     margin-top: var(--contact-gap, 0px);

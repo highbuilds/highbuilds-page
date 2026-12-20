@@ -3,8 +3,9 @@
 // 1 - t² of the screen) across COVER_SCROLL screens of scroll, then at the
 // page's pace.
 //
-// How: <main> is sticky to the bottom (html.has-contact-cover), so its last
-// screen holds while Contáctanos covers it; the stack gets a gap of
+// How: <main> is sticky with top = screen height - its own height
+// (html.has-contact-cover, --main-stick), so once its bottom reaches the bottom
+// of the screen it stays put while Contáctanos covers it; the stack gets a gap of
 // (COVER_SCROLL - 1) screens above it so <main> already holds when the section
 // first shows; and an offset pulls the stack up into that gap at the eased
 // pace. Same maths as the hero hold in hero-scene.ts (liftAt).
@@ -41,6 +42,11 @@ if (stack && main) {
     return { vh, start, length: COVER_SCROLL * vh };
   };
 
+  // Sticky top that holds <main> once its bottom meets the bottom of the screen.
+  const stick = () => {
+    root.style.setProperty('--main-stick', `${Math.min(0, window.innerHeight - main.offsetHeight)}px`);
+  };
+
   const setStatic = () => {
     anim?.cancel();
     anim = null;
@@ -56,6 +62,7 @@ if (stack && main) {
   };
 
   const build = () => {
+    stick();
     if (reduce.matches) return setStatic();
     const vh = window.innerHeight;
     root.style.setProperty('--contact-gap', `${Math.round((COVER_SCROLL - 1) * vh)}px`);
@@ -102,5 +109,6 @@ if (stack && main) {
       build();
     }
   }).observe(document.body);
+  new ResizeObserver(stick).observe(main);
   build();
 }
