@@ -16,7 +16,7 @@ import numpy as np
 import cv2
 from PIL import Image
 
-RADIUS = 4.0
+RADIUS = 1.5
 QUALITY = 84
 
 
