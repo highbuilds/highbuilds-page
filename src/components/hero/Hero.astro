@@ -87,11 +87,13 @@ const networks = [
                 ))
               }
             </ul>
-            <div class="hchat__actions">
-              <button type="button" class="hchat__allow" data-allow>Permitir</button>
-              <button type="button" class="hchat__deny" data-deny>Ahora no</button>
+            <div class="hchat__foot">
+              <div class="hchat__actions">
+                <button type="button" class="hchat__allow" data-allow>Permitir</button>
+                <button type="button" class="hchat__deny" data-deny>Ahora no</button>
+              </div>
+              <p class="hchat__done" data-done hidden>Correo enviado a Ángel ✓</p>
             </div>
-            <p class="hchat__done" data-done hidden>Correo enviado a Ángel ✓</p>
           </div>
         </div>
         <div class="hchat__field" aria-hidden="true">
@@ -602,9 +604,26 @@ const networks = [
     display: flex;
     gap: calc(var(--u) * 6);
   }
+  /* The buttons and the "sent" line share one slot, so the card keeps its
+     size when one replaces the other. */
+  .hchat__foot {
+    display: grid;
+  }
+  .hchat__foot > * {
+    grid-area: 1 / 1;
+  }
+  .hchat__done {
+    align-self: center;
+  }
   .hchat__actions[hidden],
   .hchat__done[hidden] {
-    display: none;
+    visibility: hidden;
+  }
+  .hchat__actions[hidden] {
+    display: flex;
+  }
+  .hchat__done[hidden] {
+    display: block;
   }
   .hchat__actions button {
     flex: 1;
