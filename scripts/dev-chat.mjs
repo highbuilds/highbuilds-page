@@ -9,9 +9,11 @@
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export async function createChatHandler(root) {
-  const worker = (await import(join(root, 'worker', 'index.js'))).default;
+  // As a file:// URL: import() rejects Windows drive paths (C:\...).
+  const worker = (await import(pathToFileURL(join(root, 'worker', 'index.js')).href)).default;
   // same default as wrangler.jsonc: free Workers AI (mocked here)
   const env = { CHAT_PROVIDER: 'workers-ai', ...(await readDevVars(root)), AI: mockAI };
   for (const key of ['ANTHROPIC_API_KEY', 'CHAT_PROVIDER', 'CLAUDE_MODEL', 'CLAUDE_EFFORT']) {
