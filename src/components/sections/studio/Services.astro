@@ -46,7 +46,7 @@ const appLabel = {
         <span class="svc-chat-bg" aria-hidden="true"></span>
         <div class="svc-chat-body" data-svc-chat-body>
           <div class="svc-chat-head">
-            <img src="/images/kaleina-bubble.webp" alt="" width="36" height="36" />
+            <img src="/images/kaleina-bubble.webp" alt="" width="36" height="36" data-svc-chat-icon />
             <span><strong>Kaleina</strong><small>Asistente IA de HighBuilds</small></span>
           </div>
           <div class="svc-chat-log">
@@ -371,37 +371,61 @@ const appLabel = {
     window.addEventListener('resize', request);
     pick();
 
-    // The chat with Kaleina becomes the dock. Its slot keeps the place; the
-    // chat is moved and scaled from the slot onto the dock (read live, so it
-    // follows the dock while it is still in the flow and once it is sticky):
-    // its box stretches to the dock's shape while its words fade out, and at
-    // the end the dock takes its place and types the line of the card in view.
+    // The chat with Kaleina becomes the dock: the window itself shrinks, down
+    // to the left, to the dock's size and place (read live, so it follows the
+    // dock while it is still in the flow and once it is sticky). Its content
+    // stays put and the window's edges close over it, as a window being
+    // resized; the words fade out on the way, Kaleina's picture in the top bar
+    // stays and slides to where the dock's own sits. At the end the window
+    // fades into the dock, which then types the line of the card in view.
     const slot = layout.parentElement?.querySelector<HTMLElement>('[data-svc-slot]');
     const chat = slot?.querySelector<HTMLElement>('[data-svc-chat]');
     const body = chat?.querySelector<HTMLElement>('[data-svc-chat-body]');
-    if (slot && chat && body && !reduce.matches) {
+    const icon = chat?.querySelector<HTMLElement>('[data-svc-chat-icon]');
+    const dockIcon = dock.querySelector<HTMLElement>('.svc-dock-avatar');
+    if (slot && chat && body && icon && dockIcon && !reduce.matches) {
       layout.parentElement!.classList.add('has-chat-morph');
       let docked: boolean | null = null;
       let mq = false;
+      let natW = 0;
+      let natH = 0;
+      let iconX = 0;
+      let iconY = 0;
+      let iconW = 1;
       const ease = (t: number) => 1 - (1 - t) * (1 - t) * (1 - t);
+      const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+      // The window's size at rest: the slot's width, the content's height.
+      const measure = () => {
+        natW = slot.clientWidth;
+        body.style.width = `${natW}px`;
+        natH = body.offsetHeight;
+        slot.style.height = `${natH}px`;
+        iconX = icon.offsetLeft;
+        iconY = icon.offsetTop;
+        iconW = icon.offsetWidth || 1;
+      };
       const morph = () => {
         mq = false;
         const sr = slot.getBoundingClientRect();
         const dr = dock.getBoundingClientRect();
+        const ar = dockIcon.getBoundingClientRect();
         const vh = window.innerHeight;
         // From the chat's top at 18 % of the screen, over the chat's own height.
-        const t = Math.min(1, Math.max(0, (vh * 0.18 - sr.top) / Math.max(sr.height, 1)));
+        const t = clamp01((vh * 0.18 - sr.top) / Math.max(natH, 1));
         const e = ease(t);
-        const sw = sr.width;
-        const sh = sr.height;
-        const tx = (dr.left + dr.width / 2 - (sr.left + sw / 2)) * e;
-        const ty = (dr.top + dr.height / 2 - (sr.top + sh / 2)) * e;
-        const sx = 1 + (dr.width / sw - 1) * e;
-        const sy = 1 + (dr.height / sh - 1) * e;
-        chat.style.transform = `translate(${tx}px, ${ty}px)`;
-        chat.style.setProperty('--sx', String(sx));
-        chat.style.setProperty('--sy', String(sy));
-        body.style.opacity = String(Math.max(0, 1 - t * 2.2));
+        const w = natW + (dr.width - natW) * e;
+        const h = natH + (dr.height - natH) * e;
+        chat.style.transform = `translate(${(dr.left - sr.left) * e}px, ${(dr.top - sr.top) * e}px)`;
+        chat.style.width = `${w}px`;
+        chat.style.height = `${h}px`;
+        body.style.setProperty('--fade', String(Math.max(0, 1 - t * 2.2)));
+        const ix = (ar.left - dr.left - iconX) * e;
+        const iy = (ar.top - dr.top - iconY) * e;
+        const is = 1 + (ar.width / iconW - 1) * e;
+        icon.style.transform = `translate(${ix}px, ${iy}px) scale(${is})`;
+        // Hand-over: the dock shows under the window, which fades into it.
+        const hand = clamp01((t - 0.86) / 0.14);
+        chat.style.opacity = String(1 - hand);
         const isDocked = t >= 1;
         if (isDocked !== docked) {
           docked = isDocked;
@@ -413,6 +437,7 @@ const appLabel = {
             pick();
           }
         }
+        dock.style.opacity = isDocked ? '' : hand > 0 ? '1' : '0';
       };
       const ask = () => {
         if (!mq) {
@@ -421,7 +446,16 @@ const appLabel = {
         }
       };
       window.addEventListener('scroll', ask, { passive: true });
-      window.addEventListener('resize', ask);
+      window.addEventListener('resize', () => {
+        measure();
+        ask();
+      });
+      // The content's height can change once the fonts are in.
+      document.fonts?.ready.then(() => {
+        measure();
+        ask();
+      });
+      measure();
       morph();
     }
 
@@ -741,37 +775,56 @@ const appLabel = {
   .svc-chat {
     position: relative;
     z-index: 6;
-    transform-origin: 50% 50%;
-    will-change: transform;
+    border-radius: 18px;
+    box-shadow: 0 24px 80px rgb(0 0 0 / 0.4);
   }
   .svc-chat.is-gone {
     visibility: hidden;
   }
-  /* The box: the dock's own look, stretched to the dock's shape on the way. */
+  /* While it morphs the window is laid over its slot (which keeps the place)
+     and sized by the script; its content keeps the size it has at rest and
+     the window's edges close over it. */
+  .has-chat-morph .svc-chat {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    transform-origin: 0 0;
+    will-change: transform, width, height, opacity;
+  }
   .svc-chat-bg {
     position: absolute;
     inset: 0;
     border: 1px solid rgb(185 185 185 / 0.28);
-    border-radius: 18px;
+    border-radius: inherit;
     background: #202020;
-    box-shadow: 0 24px 80px rgb(0 0 0 / 0.4);
-    transform: scale(var(--sx, 1), var(--sy, 1));
   }
   .svc-chat-body {
+    --fade: 1;
     position: relative;
     display: grid;
     gap: 18px;
     padding: 18px;
     color: #fff;
   }
+  /* What fades on the way; Kaleina's picture stays. */
+  .svc-chat-head span,
+  .svc-chat-log,
+  .svc-chat-sugs,
+  .svc-chat-field {
+    opacity: var(--fade);
+  }
   .svc-chat-head {
     display: flex;
     align-items: center;
     gap: 10px;
     padding-bottom: 14px;
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    border-bottom: 1px solid rgb(255 255 255 / calc(0.08 * var(--fade)));
   }
   .svc-chat-head img {
+    position: relative;
+    z-index: 1;
+    transform-origin: 0 0;
     width: 36px;
     height: 36px;
     border-radius: 50%;
