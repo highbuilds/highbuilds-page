@@ -161,6 +161,8 @@ const markText = (m: Mark) =>
 
 <style>
   .table-wrap {
+    /* positioned, so the screen-reader-only labels inside stay in its scroll box */
+    position: relative;
     overflow-x: auto;
     border-radius: var(--radius-xl);
     background: var(--white);
@@ -334,6 +336,33 @@ const markText = (m: Mark) =>
     background: var(--paper);
     color: var(--ink-muted);
     font-weight: 500;
+  }
+
+  /* Phones: a slim sticky column of functions, two products in view beside it
+     and the edge of a third, so it reads as something that scrolls. */
+  @media (max-width: 720px) {
+    .table {
+      min-width: 672px;
+    }
+    .col {
+      width: 88px;
+    }
+    .feature {
+      width: auto;
+      min-width: 0;
+      font-size: var(--step--1);
+    }
+    th,
+    td {
+      padding: 0.8rem 0.375rem;
+    }
+    .corner,
+    .feature {
+      padding-left: 0.875rem;
+    }
+    .mark--text:not(.mark--part) {
+      white-space: normal;
+    }
   }
 
   .note {
