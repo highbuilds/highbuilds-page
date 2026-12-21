@@ -29,12 +29,23 @@ def clean_edges(a):
     return a
 
 
+SS = 4  # supersampling for the band's edge
+
+
 def outline(path):
     im = np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
     rgb, a = im[..., :3], clean_edges(im[..., 3]) / 255
-    # distance (px) from each transparent pixel to the figure
-    d = cv2.distanceTransform(((a < 0.5) * 255).astype(np.uint8), cv2.DIST_L2, 5)
-    o = np.clip(RADIUS + 0.5 - d, 0, 1)
+    # The band is the figure's own alpha grown by RADIUS px (a grey dilation
+    # with a disc, done at SS times the size), so its outer edge keeps the
+    # render's anti-aliasing. The first version thresholded the alpha at 0.5
+    # and took a coarse distance transform: a stair-stepped edge that read as
+    # pixelated around the figure.
+    h, w = a.shape
+    big = cv2.resize(a, (w * SS, h * SS), interpolation=cv2.INTER_LINEAR)
+    r = int(round(RADIUS * SS))
+    disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    o = cv2.resize(cv2.dilate(big, disc), (w, h), interpolation=cv2.INTER_AREA)
+    o = np.clip(o, 0, 1)
     # figure over the black band
     out_a = a + o * (1 - a)
     out_rgb = np.where(out_a[..., None] > 1e-4, rgb * a[..., None] / np.maximum(out_a[..., None], 1e-4), 0)
