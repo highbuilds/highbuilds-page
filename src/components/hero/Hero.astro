@@ -748,6 +748,14 @@ const networks = [
     gap: var(--space-xs);
     margin-top: var(--space-xs);
   }
+  /* «Agenda una llamada»: where the cursor melts into it, the only hover is
+     its white fill. The secondary button's own hover (ink background, paper
+     letters) ran under it: it went black first and its letters read grey on
+     the white. Letters stay ink. */
+  :global(html.cur-on) .card__actions :global(.btn[data-cur-fill]:hover) {
+    background: transparent;
+    color: var(--ink);
+  }
 
   .hero__clients :global(.clients) {
     height: 100%;
