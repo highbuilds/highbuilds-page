@@ -392,7 +392,8 @@ const appLabel = {
       let iconX = 0;
       let iconY = 0;
       let iconW = 1;
-      const ease = (t: number) => 1 - (1 - t) * (1 - t) * (1 - t);
+      // Eased in and out: the window lands on the dock at rest, not still moving.
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
       const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
       // The window's size at rest: the slot's width, the content's height.
       const measure = () => {
@@ -410,21 +411,21 @@ const appLabel = {
         const dr = dock.getBoundingClientRect();
         const ar = dockIcon.getBoundingClientRect();
         const vh = window.innerHeight;
-        // From the chat's top at 18 % of the screen, over the chat's own height.
-        const t = clamp01((vh * 0.18 - sr.top) / Math.max(natH, 1));
+        // From the chat's top at 18 % of the screen, over 70 % of its height.
+        const t = clamp01((vh * 0.18 - sr.top) / Math.max(natH * 0.7, 1));
         const e = ease(t);
         const w = natW + (dr.width - natW) * e;
         const h = natH + (dr.height - natH) * e;
         chat.style.transform = `translate(${(dr.left - sr.left) * e}px, ${(dr.top - sr.top) * e}px)`;
         chat.style.width = `${w}px`;
         chat.style.height = `${h}px`;
-        body.style.setProperty('--fade', String(Math.max(0, 1 - t * 2.2)));
+        body.style.setProperty('--fade', String(1 - clamp01((e - 0.3) / 0.5)));
         const ix = (ar.left - dr.left - iconX) * e;
         const iy = (ar.top - dr.top - iconY) * e;
         const is = 1 + (ar.width / iconW - 1) * e;
         icon.style.transform = `translate(${ix}px, ${iy}px) scale(${is})`;
         // Hand-over: the dock shows under the window, which fades into it.
-        const hand = clamp01((t - 0.86) / 0.14);
+        const hand = clamp01((t - 0.85) / 0.15);
         chat.style.opacity = String(1 - hand);
         const isDocked = t >= 1;
         if (isDocked !== docked) {
