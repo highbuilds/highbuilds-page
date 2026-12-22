@@ -343,7 +343,9 @@ const chats = [...stacked, ...extras].map((m) => ({
       if (wide.matches && target !== place) {
         // Bring that poster up; the scroll then settles the phone.
         const pad = parseFloat(getComputedStyle(stack).paddingTop) || 0;
-        const top = stack.getBoundingClientRect().top + window.scrollY + target * posters[0].offsetHeight;
+        // Each place takes a poster's height plus the stretch it stays for.
+        const step = posters[0].offsetHeight + (parseFloat(getComputedStyle(posters[0]).marginBottom) || 0);
+        const top = stack.getBoundingClientRect().top + window.scrollY + target * step;
         window.scrollTo({ top: Math.round(top + pad - parseFloat(getComputedStyle(posters[0]).top || '0')), behavior: 'instant' });
         lastRising = -2;
         sync();
@@ -597,11 +599,12 @@ const chats = [...stacked, ...extras].map((m) => ({
     scrollbar-width: none;
   }
 
+  /* Suggested questions: one per line, against the right edge. */
   .chips {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 6px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
     margin-top: auto;
     padding-top: 14px;
   }

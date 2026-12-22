@@ -103,6 +103,13 @@ const link = m.portfolio
       top: calc(var(--top) - 12px);
       padding: 12px 0 12px 12px;
       background: var(--paper);
+      /* A stretch of scroll where the poster just stays, before the next
+         one starts to come up: easier to stop on it. */
+      margin-bottom: 34svh;
+    }
+    /* The last place (the stand-in, or whoever takes it) has nothing after it. */
+    .member[data-slot] {
+      margin-bottom: 0;
     }
     .member .frame {
       height: calc(var(--inner) + 24px);
@@ -246,7 +253,7 @@ const link = m.portfolio
   .visit {
     position: absolute;
     left: 50%;
-    bottom: clamp(56px, 13%, 110px);
+    bottom: clamp(84px, 21%, 170px);
     z-index: 4;
     display: inline-flex;
     align-items: center;

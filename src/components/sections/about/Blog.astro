@@ -3,9 +3,14 @@
 // same markup, CSS and script, with the asset paths moved to /public/media.
 // Style rules are global on purpose (they are the original files, scoped by
 // their own class names) and lean on the tokens in src/styles/legacy.css.
-// The cards are the three newest posts, copied from src/content/legacy/blog-index.html.
+// The cards are the six newest posts, copied from src/content/legacy/blog-index.html.
+// They are a gallery, as the team's cards used to be: on wide screens the
+// stage sticks and scrolling down slides the track to the right until the
+// last card is in; elsewhere it is a plain swipe carousel with arrows.
 ---
 <section class="section theme-cream" id="blog">
+ <div class="blog-pin" id="blogPin">
+  <div class="blog-stage">
   <div class="wrap">
     <div class="section-head" data-reveal>
       <div>
@@ -15,7 +20,11 @@
       <p class="lead">Guías sobre sitios web, IA y automatización para negocios: qué funciona, cómo construirlo y por qué importa.</p>
     </div>
 
-    <div class="blog-grid">
+    <div class="blog-carousel">
+      <button type="button" class="bl-arrow bl-prev" aria-label="Artículos anteriores">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+    <div class="blog-grid" id="blogTrack">
       <article class="bl-card bl-13" data-reveal>
       <div class="bl-cover" aria-hidden="true">
         <span class="bl-read"><span>Leer artículo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
@@ -67,6 +76,61 @@
       </div>
         </article>
 
+        <article class="bl-card bl-11" data-reveal>
+          <div class="bl-cover" aria-hidden="true">
+            <span class="bl-read"><span>Leer artículo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          </div>
+          <div class="bl-body">
+            <h3 class="bl-title"><a href="/blog/chatbot-con-datos-de-tu-empresa/">Cómo conectar un chatbot a la información de tu empresa sin que invente respuestas</a></h3>
+            <p class="bl-excerpt">Por qué los chatbots con IA inventan, qué es RAG, cómo preparar tus documentos, precios e inventario y cómo probar el asistente antes de lanzarlo.</p>
+            <div class="bl-meta">
+              <img src="/media/team/angel.webp" alt="" width="30" height="30" loading="lazy" decoding="async">
+              <span class="bl-who">
+                <span class="bl-author">Ángel Ortiz</span>
+                <span class="bl-when">3 oct 2026 <span class="bl-dot">·</span> 7 min de lectura</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bl-card bl-1" data-reveal>
+          <div class="bl-cover" aria-hidden="true">
+            <span class="bl-read"><span>Leer artículo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          </div>
+          <div class="bl-body">
+            <h3 class="bl-title"><a href="/blog/sitio-lento-ventas/">Tu sitio carga en 5 segundos: cuánto te está costando en ventas</a></h3>
+            <p class="bl-excerpt">Cada segundo de carga espanta clientes. Qué dicen los datos de Google, cómo medir tu sitio hoy y los 5 culpables más comunes de un sitio lento.</p>
+            <div class="bl-meta">
+              <img src="/media/team/kevin.webp" alt="" width="30" height="30" loading="lazy" decoding="async">
+              <span class="bl-who">
+                <span class="bl-author">Kevin Rodríguez</span>
+                <span class="bl-when">10 sep 2026 <span class="bl-dot">·</span> 4 min de lectura</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bl-card bl-10" data-reveal>
+          <div class="bl-cover" aria-hidden="true">
+            <span class="bl-read"><span>Leer artículo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          </div>
+          <div class="bl-body">
+            <h3 class="bl-title"><a href="/blog/medir-retorno-anuncios/">¿Tus anuncios venden o solo dan likes? Cómo medir el retorno real de tu publicidad</a></h3>
+            <p class="bl-excerpt">UTM, píxel de Meta y API de Conversiones, ventas que cierran por WhatsApp y cómo calcular el ROAS y el costo por cliente para saber qué anuncio vende.</p>
+            <div class="bl-meta">
+              <img src="/media/team/angel.webp" alt="" width="30" height="30" loading="lazy" decoding="async">
+              <span class="bl-who">
+                <span class="bl-author">Ángel Ortiz</span>
+                <span class="bl-when">10 sep 2026 <span class="bl-dot">·</span> 7 min de lectura</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+    </div>
+      <button type="button" class="bl-arrow bl-next" aria-label="Artículos siguientes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
 
     <div class="more-link-row" data-reveal>
@@ -76,7 +140,74 @@
       </a>
     </div>
   </div>
+  </div>
+ </div>
 </section>
+
+<script>
+  // Scroll-pinned gallery, as the team's cards had: while #blogPin scrolls
+  // past, the stage sticks and the page scroll slides the track (1px down =
+  // 1px right) until the last card is in, then the page moves on. Narrow or
+  // short screens keep the plain swipe carousel.
+  const section = document.getElementById('blog');
+  const pin = document.getElementById('blogPin');
+  const track = document.getElementById('blogTrack');
+  if (section && pin && track) {
+    const stage = pin.querySelector<HTMLElement>('.blog-stage')!;
+    const prev = section.querySelector<HTMLButtonElement>('.bl-prev')!;
+    const next = section.querySelector<HTMLButtonElement>('.bl-next')!;
+    const wide = window.matchMedia('(min-width: 901px)');
+    let distance = 0;
+
+    const pinned = () => section.classList.contains('is-pinned');
+    const page = () => {
+      const card = track.querySelector<HTMLElement>('.bl-card');
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 20;
+      const step = card ? card.offsetWidth + gap : track.clientWidth * 0.8;
+      return step * Math.max(1, Math.floor((track.clientWidth + gap) / step));
+    };
+    const update = () => {
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+    };
+    const sync = () => {
+      if (!pinned()) return;
+      track.scrollLeft = Math.max(0, Math.min(distance, -pin.getBoundingClientRect().top));
+    };
+    const layout = () => {
+      // Measure unpinned first, then pin only if the stage fits the screen.
+      section.classList.remove('is-pinned');
+      pin.style.height = '';
+      if (wide.matches) {
+        section.classList.add('is-pinned');
+        const pad = parseFloat(getComputedStyle(stage).paddingTop) + parseFloat(getComputedStyle(stage).paddingBottom);
+        const fits = stage.querySelector<HTMLElement>('.wrap')!.offsetHeight + pad <= window.innerHeight;
+        distance = Math.max(0, track.scrollWidth - track.clientWidth);
+        if (fits && distance > 0) pin.style.height = `${stage.offsetHeight + distance}px`;
+        else section.classList.remove('is-pinned');
+      }
+      sync();
+      update();
+    };
+    // Pinned, the arrows move the page so the scroll stays the source of truth.
+    const go = (dir: number) => {
+      if (pinned()) {
+        const target = Math.max(0, Math.min(distance, track.scrollLeft + dir * page()));
+        window.scrollTo({ top: pin.getBoundingClientRect().top + window.scrollY + target, behavior: 'smooth' });
+      } else {
+        track.scrollBy({ left: dir * page(), behavior: 'smooth' });
+      }
+    };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', layout);
+    wide.addEventListener('change', layout);
+    document.fonts?.ready.then(layout);
+    layout();
+  }
+</script>
 
 <style is:global>
   /* ============================================
@@ -92,11 +223,68 @@
     padding: clamp(24px, 3vh, 40px) 0 clamp(110px, 16vh, 180px);
   }
 
-  .blog-grid{
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+  /* pinned gallery (desktop, when the stage fits the screen): the stage
+     sticks while the script maps the page scroll onto the track */
+  #blog.is-pinned{ position: relative; top: auto; padding: 0; }
+  #blog.is-pinned .blog-stage{
+    position: sticky; top: 0;
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 84px 0 32px;   /* clears the nav pill */
   }
+  #blog.is-pinned .section-head{ margin-bottom: 24px; }
+  #blog.is-pinned .blog-grid{
+    overflow-x: hidden;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+  #blog.is-pinned .more-link-row{ margin-top: 22px; }
+  /* short screens (a 13" laptop): tighter cards so the stage still fits and pins */
+  @media (max-height: 880px){
+    #blog.is-pinned .blog-stage{ padding-bottom: 16px; }
+    #blog.is-pinned .bl-cover{ aspect-ratio: 16 / 5; }
+    #blog.is-pinned .bl-excerpt{ display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    #blog.is-pinned .more-link-row{ margin-top: 10px; }
+  }
+
+  /* carousel wrapper + arrows */
+  .blog-carousel{ position: relative; }
+  .blog-grid{
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 16px 4px 26px;
+    margin: -16px -4px 0;
+  }
+  .blog-grid::-webkit-scrollbar{ display: none; }
+  .blog-grid .bl-card{
+    flex: 0 0 calc((100% - 40px) / 3);
+    scroll-snap-align: start;
+  }
+  .bl-arrow{
+    position: absolute; top: 50%;
+    z-index: 6;
+    width: 44px; height: 44px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 8px 22px -10px rgba(0,0,0,.4);
+    cursor: pointer;
+    transition: opacity .3s ease, background .25s ease, color .25s ease, transform .2s ease, border-color .25s ease;
+  }
+  .bl-arrow svg{ width: 17px; height: 17px; }
+  .bl-arrow:hover{ background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .bl-prev{ left: 0;  transform: translate(-50%, -50%); }
+  .bl-next{ right: 0; transform: translate(50%, -50%); }
+  .bl-prev:hover{ transform: translate(-50%, -50%) scale(1.06); }
+  .bl-next:hover{ transform: translate(50%, -50%) scale(1.06); }
+  .bl-arrow[disabled]{ opacity: 0; pointer-events: none; }
 
   .bl-card{
     position: relative;
@@ -272,11 +460,14 @@
   .bl-card:has(.bl-title a:focus-visible){ outline: 2px solid var(--violet); outline-offset: 3px; }
 
   @media (max-width: 980px){
-    .blog-grid{ grid-template-columns: 1fr 1fr; }
+    .blog-grid .bl-card{ flex-basis: calc((100% - 20px) / 2); }
     .bl-card:last-child{ display: none; }
   }
   @media (max-width: 640px){
-    .blog-grid{ grid-template-columns: 1fr; }
+    .blog-grid .bl-card{ flex-basis: 100%; scroll-snap-align: center; }
+    .bl-arrow{ width: 38px; height: 38px; }
+    .bl-prev{ transform: translate(-30%, -50%); }
+    .bl-next{ transform: translate(30%, -50%); }
     .bl-card:last-child{ display: flex; }
   }
 
