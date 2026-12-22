@@ -23,7 +23,7 @@ src/css/chat.css
   cualquier plan. En Workers Paid lo que pase de ahí se cobra ($0,011 por 1.000 neuronas).
 - **Tope diario** (`budget.js`, Durable Object `CHAT_BUDGET`): antes de cada respuesta reserva
   el peor caso estimado (prompt completo + 512 tokens de salida) y, al terminar, ajusta con lo
-  que se usó. Al llegar a `CHAT_DAILY_NEURONS` (9000) Kaleina deja de llamar a la IA y muestra
+  que se usó. Al llegar a `CHAT_DAILY_NEURONS` (5000) Kaleina deja de llamar a la IA y muestra
   "Por hoy ya atendí todas las conversaciones…" con la tarjeta de WhatsApp. Si el contador
   falla, tampoco llama a la IA.
 - La estimación es pesimista (3 caracteres por token, precios oficiales por modelo), así que el
@@ -37,9 +37,9 @@ src/css/chat.css
 
 | Modelo | Neuronas por mensaje (aprox.) | Mensajes/día con el tope |
 |---|---|---|
-| `@cf/zai-org/glm-4.7-flash` (actual) | ~16–30 | ~300–550 |
-| `@cf/google/gemma-4-26b-a4b-it` | ~25–40 | ~220–360 |
-| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | ~80–180 | ~60–100 |
+| `@cf/zai-org/glm-4.7-flash` (actual) | ~16–30 | ~170–310 |
+| `@cf/google/gemma-4-26b-a4b-it` | ~25–40 | ~125–200 |
+| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | ~80–180 | ~30–60 |
 
 GLM y Gemma 4 razonan antes de responder si no se les indica lo contrario; el Worker manda
 `chat_template_kwargs: { enable_thinking: false }` y quita cualquier bloque `<think>` que
