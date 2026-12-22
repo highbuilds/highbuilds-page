@@ -2,7 +2,8 @@
 // /highbos: the management system, laid out like traffic.doctor (structure
 // only): centred hero over the window the home card zooms open, a trust
 // strip, one row per capability with its own small window, "Y además",
-// three steps, plans, questions and two articles; Contact closes the page.
+// three steps, plans, questions and two articles. No Contact section: the
+// footer closes the page.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductHero from '../components/sections/product/ProductHero.astro';
 import TrustStrip from '../components/sections/product/TrustStrip.astro';
@@ -22,6 +23,7 @@ import { formatPrice, highbosFromPrice } from '../lib/format';
 <BaseLayout
   title="HighBOS · HighBuilds"
   description="HighBOS: clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Con el punto de venta HighPOS."
+  contact={false}
 >
   <ProductHero
     product="highbos"

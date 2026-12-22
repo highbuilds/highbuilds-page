@@ -2,8 +2,8 @@
 // /highpos: the point of sale, laid out like traffic.doctor (structure only):
 // centred hero over the window the home card zooms open, a trust strip, one
 // row per capability with its own small window, "Y además", three steps,
-// plans, the two ways to have it, questions and two articles; Contact closes
-// the page.
+// plans, the two ways to have it, questions and two articles. No Contact section:
+// the footer closes the page.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductHero from '../components/sections/product/ProductHero.astro';
 import TrustStrip from '../components/sections/product/TrustStrip.astro';
@@ -24,6 +24,7 @@ import { formatPrice } from '../lib/format';
 <BaseLayout
   title="HighPOS · HighBuilds"
   description="HighPOS: el punto de venta para restaurantes y cafeterías. Caja, pantalla de cocina, venta sin internet y app de fidelización, conectado a HighBOS."
+  contact={false}
 >
   <ProductHero
     product="highpos"
