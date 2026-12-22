@@ -33,7 +33,7 @@ const isCurrent = (href: string) => current === href;
 const menus: Record<string, MenuLink[]> = {
   '/servicios': servicePages.map((p) => ({ label: p.label, href: `/servicios/${p.slug}`, hint: p.hint })),
   '/nosotros': aboutPages,
-  [otherPages[0].href]: otherPages,
+  '/otros': otherPages,
 };
 /** On the link's page or on one of its menu's pages (/blog/<slug> counts as /blog). */
 const inMenu = (href: string) =>

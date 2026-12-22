@@ -17,8 +17,10 @@ export interface TeamMember {
   title: string;
   /** Line at the bottom of the poster. */
   role: string;
-  /** The portfolio the poster opens; without it the poster is not a link. */
+  /** The portfolio the poster opens; without it the poster is not a link. A path or #anchor stays on the site. */
   portfolio?: string;
+  /** The poster's hover pill, if not "Visitar portfolio". */
+  cta?: string;
   /** Where "Ver proyectos" goes, if not the portfolio's front page. */
   projects?: string;
   /** Portrait, square, under /public. */

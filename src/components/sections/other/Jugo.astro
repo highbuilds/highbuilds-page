@@ -1,0 +1,141 @@
+---
+// HighBuilds Jugo (/otros): the programme that helps a venture become a
+// company. Only what has been decided is said here: what it gives. Dates,
+// requirements and how to apply are still to come, so the call goes to the team.
+import Container from '../../ui/Container.astro';
+import Button from '../../ui/Button.astro';
+import { cta } from '../../../data/site';
+
+const gives = [
+  { title: 'Constitución', text: 'Te acompañamos a pasar de emprendimiento a empresa constituida.' },
+  { title: 'Software', text: 'El software que tu negocio necesita para operar, hecho por HighBuilds.' },
+  { title: 'Asesoría', text: 'Acompañamiento para tomar las decisiones de los primeros pasos.' },
+  { title: 'Networking', text: 'Conexiones con otros emprendedores, aliados y clientes.' },
+];
+---
+
+<section id="jugo" class="jugo" aria-labelledby="jugo-title">
+  <Container>
+    <div class="top">
+      <h1 id="jugo-title">HighBuilds <em>Jugo</em></h1>
+      <p class="lede">
+        El programa para que un emprendimiento se convierta en empresa: te ayudamos a constituirte y te damos
+        software, asesoría y networking.
+      </p>
+      <Button href={cta.team.href} size="lg" tone="dark">Postular mi emprendimiento</Button>
+    </div>
+
+    <ul class="gives">
+      {
+        gives.map((g, i) => (
+          <li>
+            <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{g.title}</h3>
+            <p>{g.text}</p>
+          </li>
+        ))
+      }
+      <li class="invest">
+        <span class="n" aria-hidden="true">+</span>
+        <h3>Inversión</h3>
+        <p>Si la idea es buena y se aprueba, HighBuilds también puede invertir en ella.</p>
+      </li>
+    </ul>
+  </Container>
+</section>
+
+<style>
+  .jugo {
+    padding: calc(var(--nav-height) + clamp(3.5rem, 9vh, 7rem)) 0 var(--section-pad-y);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--space-m);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--violet);
+  }
+  .lede {
+    max-width: 54ch;
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--paper-muted);
+    text-wrap: pretty;
+  }
+  .gives {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-s);
+    margin: var(--space-2xl) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gives li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    min-height: 13rem;
+    padding: var(--space-m);
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius-l);
+  }
+  .n {
+    margin-bottom: auto;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--violet);
+  }
+  .gives h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 500;
+  }
+  .gives p {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--paper-muted);
+  }
+  /* Investment is conditional: its own full-width card, in violet. */
+  .invest {
+    grid-column: 1 / -1;
+    min-height: 0;
+    border: 0;
+    background: var(--violet);
+    color: var(--ink);
+  }
+  .gives .invest {
+    min-height: 9rem;
+  }
+  .invest .n,
+  .invest p {
+    color: var(--ink);
+  }
+  @media (max-width: 900px) {
+    .gives {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 520px) {
+    .gives {
+      grid-template-columns: 1fr;
+    }
+    .gives li {
+      min-height: 10rem;
+    }
+  }
+</style>

@@ -17,9 +17,11 @@ export const aboutPages: MenuLink[] = [
   { label: 'Blog', href: '/blog', hint: 'Ideas sobre software, IA y automatización' },
 ];
 
-/** The "Otros" menu in the nav. "Otros" has no page of its own: it leads to the first one. */
+/** The "Otros" menu in the nav: the sections of /otros. */
 export const otherPages: MenuLink[] = [
-  { label: 'Alianzas', href: '/alianzas', hint: 'Descuentos de la mano de nuestros aliados' },
+  { label: 'HighBuilds Jugo', href: '/otros#jugo', hint: 'El programa para que tu emprendimiento sea empresa' },
+  { label: 'HighSkul', href: '/otros#highskul', hint: 'Nuestro lugar de cursos, próximamente' },
+  { label: 'Alianzas', href: '/otros#alianzas', hint: 'Descuentos de la mano de nuestros aliados' },
 ];
 
 export const navLinks: Link[] = [
@@ -28,7 +30,7 @@ export const navLinks: Link[] = [
   { label: 'HighPOS', href: '/highpos' },
   { label: 'Servicios', href: '/servicios' },
   { label: 'Nosotros', href: '/nosotros' },
-  { label: 'Otros', href: otherPages[0].href },
+  { label: 'Otros', href: '/otros' },
 ];
 
 /** Company contact data (from highbuilds.com). */

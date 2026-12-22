@@ -1,0 +1,18 @@
+---
+// /otros: what HighBuilds does besides its products and services. HighBuilds
+// Jugo (the programme for ventures), HighSkul (the courses, still to open)
+// and the partner discounts. The "Otros" menu in the nav leads to each one.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Jugo from '../components/sections/other/Jugo.astro';
+import HighSkul from '../components/sections/other/HighSkul.astro';
+import Alliances from '../components/sections/studio/Alliances.astro';
+---
+
+<BaseLayout
+  title="Otros · HighBuilds"
+  description="HighBuilds Jugo, el programa para que un emprendimiento se convierta en empresa; HighSkul, nuestro lugar de cursos; y los descuentos de nuestras alianzas."
+>
+  <Jugo />
+  <HighSkul />
+  <Alliances />
+</BaseLayout>

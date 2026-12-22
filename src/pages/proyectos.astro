@@ -1,20 +1,283 @@
 ---
-// /proyectos: HighBuilds' own projects, one of the pages under "Nosotros" in the nav. The section
-// is the one /nosotros shows, ported from highbuilds.com.
+// /proyectos: everything HighBuilds has built that is public (data/projects.ts):
+// the two products, the studio's own projects and the clients. One of the
+// pages under "Nosotros" in the nav. /nosotros keeps the animated grid (Showcase).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Showcase from '../components/sections/about/Showcase.astro';
-import '../styles/legacy.css';
+import Container from '../components/ui/Container.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import Button from '../components/ui/Button.astro';
+import { products, ownProjects } from '../data/projects';
+import { clients } from '../data/clients';
+import { cta } from '../data/site';
 ---
 
-<BaseLayout title="Proyectos · HighBuilds" description="Los proyectos propios de HighBuilds: productos que diseñamos y construimos por nuestra cuenta.">
-  <div class="lg sub-page">
-    <Showcase />
-  </div>
+<BaseLayout
+  title="Proyectos · HighBuilds"
+  description="Todo lo que ha construido HighBuilds: sus productos HighBOS y HighPOS, sus proyectos propios y los clientes para los que trabaja."
+>
+  <section class="pj-hero" aria-labelledby="pj-title">
+    <Container>
+      <h1 id="pj-title">Todo lo que hemos <em>construido</em></h1>
+      <p class="lede">Productos propios, experimentos que publicamos y el trabajo que hacemos para clientes.</p>
+      <ul class="counts" aria-label="Resumen">
+        <li><a href="#productos"><b>{products.length}</b> productos</a></li>
+        <li><a href="#propios"><b>{ownProjects.length}</b> proyectos propios</a></li>
+        <li><a href="#clientes"><b>{clients.length}</b> clientes</a></li>
+      </ul>
+    </Container>
+  </section>
+
+  <section class="section section--paper" id="productos" aria-labelledby="productos-title">
+    <Container>
+      <SectionHeading id="productos-title" title="Productos" lede="Lo que vendemos como producto, listo para usar." />
+      <ul class="products">
+        {
+          products.map((p) => (
+            <li>
+              <a href={p.href}>
+                <h3>{p.name}</h3>
+                <p>{p.line}</p>
+                <span class="go">Ver {p.name} <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Container>
+  </section>
+
+  <section class="section pj-own" id="propios" aria-labelledby="propios-title">
+    <Container width="wide">
+      <SectionHeading
+        id="propios-title"
+        title="Proyectos propios"
+        lede="Productos y herramientas que construimos en casa. Cada uno se puede abrir y probar."
+      />
+      <ul class="grid">
+        {
+          ownProjects.map((p) => (
+            <li>
+              <a href={p.href} target="_blank" rel="noopener">
+                <img src={p.cover} alt="" width="720" height="576" loading="lazy" decoding="async" />
+                <h3>{p.name}</h3>
+                <p>{p.line}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Container>
+  </section>
+
+  <section class="section section--cream" id="clientes" aria-labelledby="clientes-title">
+    <Container>
+      <SectionHeading
+        id="clientes-title"
+        title="Clientes"
+        lede="Negocios que ya trabajan con software hecho por HighBuilds."
+      />
+      <ul class="clients">
+        {
+          clients.map((c) => (
+            <li>
+              {c.logo && (
+                <span class="logo" style={`--src: url(${c.logo.src}); --ratio: ${c.logo.ratio}`} aria-hidden="true" />
+              )}
+              <span class:list={['name', { 'visually-hidden': c.logo && !c.logo.caption }]}>{c.name}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="cta">
+        <Button href={cta.team.href} size="lg">{cta.team.label}</Button>
+      </div>
+    </Container>
+  </section>
 </BaseLayout>
 
 <style>
-  /* The page starts with the section: room for the floating nav above it. */
-  .sub-page :global(#proyectos-hb) {
-    padding-top: calc(clamp(80px, 12vh, 140px) + var(--nav-height));
+  .pj-hero {
+    padding: calc(var(--nav-height) + clamp(3.5rem, 9vh, 7rem)) 0 clamp(2.5rem, 6vh, 4rem);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  h1 {
+    max-width: 14ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--violet-strong);
+  }
+  .lede {
+    max-width: 52ch;
+    margin: var(--space-m) 0 0;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+  }
+  .counts a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4em;
+    padding: 0.55em 1.1em;
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color var(--duration-base) var(--ease-out);
+  }
+  .counts a:hover {
+    background: var(--surface-raised);
+  }
+  .counts b {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+
+  /* Right under the hero, which already leaves its own room. */
+  #productos {
+    padding-top: var(--space-l);
+  }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m);
+    margin-top: var(--space-xl);
+  }
+  .products a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    height: 100%;
+    min-height: 15rem;
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  .products li:nth-child(2) a {
+    background: var(--violet);
+    color: var(--ink);
+  }
+  .products a:hover {
+    transform: translateY(-4px);
+  }
+  .products h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .products p {
+    max-width: 38ch;
+    margin: 0;
+    font-size: var(--step-0);
+    line-height: 1.5;
+    opacity: 0.82;
+  }
+  .products .go {
+    margin-top: auto;
+    font-weight: 500;
+  }
+
+  .pj-own {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .pj-own :global(.title) {
+    color: var(--paper);
+  }
+  .pj-own :global(.lede) {
+    color: var(--paper-muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: var(--space-l) var(--space-m);
+    margin-top: var(--space-xl);
+  }
+  .grid a {
+    display: block;
+    border-radius: var(--radius-m);
+    color: inherit;
+    text-decoration: none;
+  }
+  .grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-m);
+    background: var(--ink-soft);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  .grid a:hover img {
+    transform: translateY(-4px);
+  }
+  .grid h3 {
+    margin: var(--space-xs) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+  .grid p {
+    margin: 2px 0 0;
+    color: var(--paper-muted);
+  }
+
+  .clients {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-l) var(--space-2xl);
+    margin-top: var(--space-xl);
+  }
+  .clients li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+  /* The logo files carry only alpha: painted in one color through a mask. */
+  .logo {
+    height: 44px;
+    aspect-ratio: var(--ratio);
+    background: currentColor;
+    -webkit-mask: var(--src) center / contain no-repeat;
+    mask: var(--src) center / contain no-repeat;
+  }
+  .cta {
+    margin-top: var(--space-xl);
+  }
+  @media (max-width: 720px) {
+    .products {
+      grid-template-columns: 1fr;
+    }
+    .products a {
+      min-height: 12rem;
+    }
   }
 </style>

@@ -13,6 +13,9 @@
 // phone stays on the inbox there, and opening one of their chats puts their
 // poster in its place. Opening a stacked member's chat goes to their poster.
 //
+// `solo` (/equipo): no stack, only that last place. Every member is reached
+// from the inbox and takes the poster.
+//
 // Each member has their own conversation, kept between visits (localStorage).
 import MemberHero from './MemberHero.astro';
 import { team, type TeamMember } from '../../../data/team';
@@ -21,19 +24,24 @@ interface Props {
   id?: string;
   /** Visible heading above the stack; without it the page brings its own. */
   heading?: boolean;
+  /** Only the place that takes whoever is picked from the inbox. */
+  solo?: boolean;
 }
 
-const { id, heading = false } = Astro.props;
+const { id, heading = false, solo = false } = Astro.props;
 // What the phone's script needs from each member.
-const stacked = team.filter((m) => !m.extra);
-const extras = team.filter((m) => m.extra);
+const stacked = solo ? [] : team.filter((m) => !m.extra);
+const extras = solo ? team : team.filter((m) => m.extra);
 // The stand-in on the last place of the stack.
 const rest: TeamMember = {
   slug: 'resto',
-  name: ['Resto del', 'equipo'],
-  fullName: 'El resto del equipo',
+  name: solo ? ['Nuestro', 'equipo'] : ['Resto del', 'equipo'],
+  fullName: solo ? 'Nuestro equipo' : 'El resto del equipo',
   title: 'HighBuilds',
-  role: 'Pregunta por el resto del equipo',
+  role: solo ? 'Elige un chat y conoce a cada persona' : 'Pregunta por el resto del equipo',
+  // Where a member's poster says "Visitar portfolio".
+  portfolio: solo ? '#unetenos' : '/equipo#unetenos',
+  cta: 'Trabaja con nosotros',
   photo: '/media/team/rest-poster.svg',
   photoAlt: '',
   email: '',
@@ -75,7 +83,7 @@ const chats = [...stacked, ...extras].map((m) => ({
   <div class="team-stack">
     <div class="posters">
       {stacked.map((member, i) => <MemberHero member={member} first={i === 0 && !heading} />)}
-      <MemberHero member={rest} slot />
+      <MemberHero member={rest} slot first={solo && !heading} />
       {extras.map((member) => <MemberHero member={member} slot hidden />)}
     </div>
 

@@ -1,14 +1,125 @@
 ---
-// /equipo: one section per team member, each built like the hero of that
-// member's portfolio (data/team.ts). One of the pages under "Nosotros" in the nav.
+// /equipo: a hero, then the team as one poster and a phone (TeamStack, solo:
+// pick a chat from the inbox and that person takes the poster), then the open
+// roles ported from highbuilds.com (the same content as /unetenos), which the
+// poster's "Trabaja con nosotros" leads to.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import Button from '../components/ui/Button.astro';
 import TeamStack from '../components/sections/team/TeamStack.astro';
+import Careers from '../components/legacy/Careers.astro';
+import { team } from '../data/team';
+import careers from '../content/legacy/unetenos.html?raw';
+import '../styles/legacy.css';
+import '../styles/legacy/careers.css';
+
+// The page already has its <h1>: the careers block's becomes an <h2>.
+const careersHtml = careers.replace('<h1 class="h-display"', '<h2 class="h-display"').replace('</h1>', '</h2>');
 ---
 
 <BaseLayout
   title="Equipo · HighBuilds"
-  description="Las personas detrás de HighBuilds: quiénes diseñan, construyen y acompañan cada proyecto."
+  description="Las personas detrás de HighBuilds: quiénes diseñan, construyen y acompañan cada proyecto. Escríbele a cada una y conoce las vacantes abiertas."
 >
-  <h1 class="visually-hidden">Equipo de HighBuilds</h1>
-  <TeamStack />
+  <section class="team-hero" aria-labelledby="team-hero-title">
+    <Container>
+      <ul class="faces" aria-hidden="true">
+        {team.map((m, i) => <li style={`--i:${i}`}><img src={m.photo} alt="" width="96" height="96" decoding="async" /></li>)}
+      </ul>
+      <h1 id="team-hero-title">Las personas detrás de <em>HighBuilds</em></h1>
+      <p class="lede">
+        Un equipo pequeño, con nombre y apellido. Sin intermediarios: hablas con quien diseña, programa y publica.
+        Escríbele a cualquiera y su IA te responde al instante.
+      </p>
+      <div class="actions">
+        <Button href="#equipo-chat" size="lg">Conocer al equipo</Button>
+        <Button href="#unetenos" variant="secondary" size="lg">Trabaja con nosotros</Button>
+      </div>
+    </Container>
+  </section>
+
+  <TeamStack id="equipo-chat" solo />
+
+  <div class="lg cr-page" id="unetenos" set:html={careersHtml} />
+  <Careers />
 </BaseLayout>
+
+<style>
+  .team-hero {
+    padding: calc(var(--nav-height) + clamp(3.5rem, 9vh, 7rem)) 0 clamp(2rem, 5vh, 3.5rem);
+    background: var(--paper);
+    color: var(--ink);
+    text-align: center;
+  }
+  .faces {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .faces li {
+    width: clamp(44px, 6vw, 72px);
+    aspect-ratio: 1;
+    margin-left: clamp(-18px, -1.4vw, -10px);
+    border: 3px solid var(--paper);
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--cream);
+    animation: face-in 0.9s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .faces li:first-child {
+    margin-left: 0;
+  }
+  .faces img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  h1 {
+    max-width: 16ch;
+    margin: 0 auto;
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--violet-strong);
+  }
+  .lede {
+    max-width: 56ch;
+    margin: var(--space-m) auto 0;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+  }
+  /* The careers block starts under the page's own sections, not under the nav. */
+  .cr-page {
+    min-height: 0;
+    scroll-margin-top: var(--nav-height);
+  }
+  @keyframes face-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.9);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faces li {
+      animation: none;
+    }
+  }
+</style>

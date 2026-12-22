@@ -28,9 +28,15 @@ const given = m.name[0];
 const oneLine = Math.min(11.2, 170 / words.join('').length);
 const perWord = Math.min(22, 150 / Math.max(...words.map((w, wi) => w.length * (wi ? 0.74 : 1))));
 const Poster = m.portfolio ? 'a' : 'div';
-const link = m.portfolio
-  ? { href: m.portfolio, target: '_blank', rel: 'noopener', 'aria-label': `Visitar el portfolio de ${m.fullName}` }
-  : {};
+const external = Boolean(m.portfolio?.startsWith('http'));
+const cta = m.cta ?? 'Visitar portfolio';
+// Out of the site, down this page, or on to another one.
+const arrow = external ? '↗' : m.portfolio?.startsWith('#') ? '↓' : '→';
+const link = !m.portfolio
+  ? {}
+  : external
+    ? { href: m.portfolio, target: '_blank', rel: 'noopener', 'aria-label': `Visitar el portfolio de ${m.fullName}` }
+    : { href: m.portfolio, 'aria-label': cta };
 ---
 
 <section
@@ -75,11 +81,11 @@ const link = m.portfolio
         </span>
 
       </div>
-      {m.portfolio && <span class="visit" aria-hidden="true">Visitar portfolio <b>↗</b></span>}
+      {m.portfolio && <span class="visit" aria-hidden="true">{cta} <b>{arrow}</b></span>}
 
       <div class="poster-bottom meta">
         <span class="role"><span class="dash" aria-hidden="true"></span>{m.role}</span>
-        {m.portfolio && <span class="go" aria-hidden="true">{new URL(m.portfolio).host} ↗</span>}
+        {m.portfolio && <span class="go" aria-hidden="true">{external ? `${new URL(m.portfolio).host} ↗` : `${cta} ${arrow}`}</span>}
       </div>
     </Poster>
 
