@@ -19,7 +19,7 @@ const root = document.documentElement;
 const main = document.getElementById('main');
 const stack = document.querySelector<HTMLElement>('.contact-stack');
 
-// Every other page (/servicios, /nosotros...): nothing is
+// Every other page (/nosotros, /equipo...): nothing is
 // held for long and nothing else moves differently. The page scrolls as usual
 // until its end reaches the bottom of the screen; from there <main> stays put
 // (sticky, its bottom on the screen's bottom) and Contáctanos slides up over

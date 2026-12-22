@@ -1,0 +1,154 @@
+---
+// Closing contact section for /servicios and /otros (in place of the legacy
+// Contáctanos): a violet panel with the direct channels (WhatsApp, a call,
+// email) and the figure on the phone leaning on its bottom edge. Built with
+// the visual guide's tokens.
+import Container from '../../ui/Container.astro';
+import Button from '../../ui/Button.astro';
+import { contact } from '../../../data/site';
+
+interface Props {
+  /** Section background: the one the section above does not use. */
+  surface?: 'base' | 'paper';
+}
+const { surface = 'base' } = Astro.props;
+
+const CAL_URL = 'https://cal.com/highbuilds/agenda';
+---
+
+<section
+  id="contacto"
+  class:list={['section', 'contact-call', `contact-call--${surface}`]}
+  aria-labelledby="contacto-title"
+>
+  <Container>
+    <div class="panel">
+      <div class="copy">
+        <h2 id="contacto-title">Cuéntanos qué necesitas</h2>
+        <p class="lede">
+          Te respondemos con un alcance, una fecha de entrega y un precio fijo en menos de 24 horas
+          hábiles.
+        </p>
+        <div class="actions">
+          <Button href={contact.whatsapp} size="lg" target="_blank" rel="noopener">
+            Escríbenos por WhatsApp
+          </Button>
+          <Button href={CAL_URL} variant="secondary" size="lg" target="_blank" rel="noopener">
+            Agenda una llamada →
+          </Button>
+        </div>
+        <p class="meta">
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          <span aria-hidden="true">·</span>
+          <span>{contact.hours}</span>
+        </p>
+      </div>
+      <div class="figure" aria-hidden="true">
+        <img
+          src="/images/contacto-llamada.webp"
+          alt=""
+          width="815"
+          height="1026"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .contact-call {
+    color: var(--ink);
+  }
+  .contact-call--base {
+    background: var(--surface);
+  }
+  .contact-call--paper {
+    background: var(--surface-paper);
+  }
+
+  .panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: end;
+    gap: var(--space-l);
+    padding-inline: var(--space-2xl) var(--space-l);
+    border-radius: var(--radius-xl);
+    background: var(--violet);
+    color: var(--on-violet);
+    box-shadow: var(--shadow-m);
+  }
+
+  .copy {
+    align-self: center;
+    padding-block: var(--space-2xl);
+  }
+  h2 {
+    max-width: 14ch;
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+  .lede {
+    max-width: 32rem;
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .meta a {
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  .meta a:focus-visible {
+    outline: 2px solid var(--on-violet);
+    outline-offset: 2px;
+    border-radius: var(--radius-s);
+  }
+
+  /* The figure stands on the panel's bottom edge, cut there. */
+  .figure {
+    justify-self: center;
+    width: min(100%, 28rem);
+    margin-top: var(--space-l);
+    clip-path: inset(0);
+    line-height: 0;
+  }
+  .figure img {
+    width: 100%;
+    height: auto;
+    translate: 0 2.5%;
+  }
+
+  @media (max-width: 860px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-inline: var(--space-m);
+    }
+    .copy {
+      padding-block: var(--space-xl) var(--space-l);
+    }
+    .figure {
+      width: min(78%, 18rem);
+      margin-top: 0;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 // /servicios: the studio's services one by one (what each covers and a way to
-// ask for it), how we work and the advisory options.
+// ask for it), how we work, the advisory options and its own contact section
+// (ContactCall, in place of Contáctanos).
 // Built with the visual guide (light surfaces, liquid glass over the brand
 // shapes, solid white cards, violet chips), starting on a white hero.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -8,6 +9,7 @@ import Container from '../components/ui/Container.astro';
 import Button from '../components/ui/Button.astro';
 import Process from '../components/sections/studio/Process.astro';
 import Advisory from '../components/sections/studio/Advisory.astro';
+import ContactCall from '../components/sections/studio/ContactCall.astro';
 import { services } from '../data/services';
 import { contact, cta } from '../data/site';
 
@@ -18,6 +20,7 @@ const ask = (title: string) =>
 <BaseLayout
   title="Servicios · HighBuilds"
   description="Páginas web y e-commerce, anuncios y avatares con IA, chatbots y agentes de voz, automatizaciones y software a medida, y asesoría tecnológica."
+  contact={false}
 >
   <section class="hero" aria-labelledby="svc-page-title">
     <Container class="hero__copy">
@@ -78,6 +81,7 @@ const ask = (title: string) =>
 
   <Process />
   <Advisory />
+  <ContactCall />
 </BaseLayout>
 
 <style>
