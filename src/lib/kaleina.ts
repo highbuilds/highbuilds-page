@@ -8,8 +8,9 @@
 //   error → friendly error text
 //   fin   → end of the reply
 // The conversation lives in sessionStorage, so the phone and /faq show the
-// same one. The phones on /equipo keep their own (`store`) and send a `topic`,
-// so Kaleina answers about that team member (worker/profiles.js).
+// same one. The team's phone keeps one per member (`store`), kept between
+// visits (`persist`: localStorage), and sends a `topic` so Kaleina answers
+// about that team member (worker/profiles.js).
 
 export type ChatItem =
   | { role: 'user' | 'bot'; text: string; error?: boolean }
@@ -26,6 +27,8 @@ export interface ChatOptions {
   store?: string;
   /** Team member Kaleina answers about. */
   topic?: string;
+  /** Keep the conversation between visits (localStorage), not just in this tab. */
+  persist?: boolean;
 }
 
 export const cards: Record<string, Card> = {
@@ -38,24 +41,26 @@ export const cards: Record<string, Card> = {
 const NETWORK_ERROR =
   'Perdí la conexión y no pude responder. Inténtalo en un momento o escríbele al equipo por WhatsApp.';
 
-function read<T>(key: string, fallback: T): T {
+const box = (persist = false) => (persist ? localStorage : sessionStorage);
+
+function read<T>(key: string, fallback: T, persist = false): T {
   try {
-    const v = sessionStorage.getItem(key);
+    const v = box(persist).getItem(key);
     return v === null ? fallback : (JSON.parse(v) as T);
   } catch {
     return fallback;
   }
 }
-function write(key: string, value: unknown) {
+function write(key: string, value: unknown, persist = false) {
   try {
-    sessionStorage.setItem(key, JSON.stringify(value));
+    box(persist).setItem(key, JSON.stringify(value));
   } catch {
     /* private mode: the chat still works, it just isn't kept */
   }
 }
 
-export function loadItems(store = STORE): ChatItem[] {
-  const items = read<ChatItem[]>(store, []);
+export function loadItems(store = STORE, persist = false): ChatItem[] {
+  const items = read<ChatItem[]>(store, [], persist);
   return Array.isArray(items) ? items : [];
 }
 
@@ -99,13 +104,13 @@ export function formatText(text: string) {
 export async function send(
   text: string,
   onChange: (items: ChatItem[], busy: boolean) => void,
-  { store = STORE, topic }: ChatOptions = {},
+  { store = STORE, topic, persist = false }: ChatOptions = {},
 ) {
   const msg = text.trim().slice(0, 1000);
   if (!msg) return;
-  const items = loadItems(store);
+  const items = loadItems(store, persist);
   items.push({ role: 'user', text: msg });
-  write(store, items);
+  write(store, items, persist);
   onChange(items, true);
 
   let current: { role: 'bot'; text: string } | null = null;
@@ -159,7 +164,7 @@ export async function send(
   } catch {
     items.push({ role: 'bot', text: NETWORK_ERROR, error: true }, { role: 'card', card: 'whatsapp' });
   }
-  write(store, items);
+  write(store, items, persist);
   onChange(items, false);
 }
 

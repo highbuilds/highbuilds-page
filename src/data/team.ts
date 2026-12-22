@@ -25,8 +25,8 @@ export interface TeamMember {
   photo: string;
   /** Public address for "write to them". */
   email: string;
-  /** CV in PDF, under /public. Kaleina answers from its text (worker/profiles.js). */
-  cv?: string;
+  /** CV card in the chat: the PDF under /public (Kaleina answers from its text, worker/profiles.js). */
+  cv?: { href: string; role: string; facts: { label: string; text: string }[] };
   /** Kaleina's own section: she speaks about herself, with the site's prompt. */
   self?: boolean;
   /** Questions offered before the first message. */
@@ -36,6 +36,19 @@ export interface TeamMember {
 const TEAM_EMAIL = 'equipo@highbuilds.com';
 
 export const team: TeamMember[] = [
+  {
+    slug: 'kaleina',
+    name: ['Kaleina'],
+    fullName: 'Kaleina',
+    badge: 'Mascota',
+    title: 'Agente IA · HighBuilds',
+    role: 'Mascota oficial · Asistente IA',
+    portfolio: 'https://kaleina.jugo.workers.dev',
+    photo: '/media/team/kaleina-poster.webp',
+    email: TEAM_EMAIL,
+    self: true,
+    questions: ['¿Qué haces en HighBuilds?', '¿Eres una IA?', '¿Qué servicios ofrecen?'],
+  },
   {
     slug: 'kevin',
     name: ['Kevin', 'Rodríguez'],
@@ -48,7 +61,14 @@ export const team: TeamMember[] = [
     projects: 'https://kevin.highbuilds.com/#proyectos',
     photo: '/media/team/kevin-poster.webp',
     email: 'kevin@highbuilds.com',
-    cv: '/cv/kevin-rodriguez-cv.pdf',
+    cv: {
+      href: '/cv/kevin-rodriguez-cv.pdf',
+      role: 'CTO de HighBuilds · Ingeniero de Sistemas',
+      facts: [
+        { label: 'Ahora', text: 'CTO de HighBuilds SAS, software e IA para empresas' },
+        { label: 'Formación', text: 'Ingeniería de Sistemas, grado en dic 2026' },
+      ],
+    },
     questions: ['¿Qué hace en HighBuilds?', '¿Qué experiencia tiene?', '¿Qué tecnologías maneja?'],
   },
   {
@@ -86,17 +106,6 @@ export const team: TeamMember[] = [
     questions: ['¿Qué hace en HighBuilds?', '¿Qué tecnologías maneja?', '¿Dónde veo su trabajo?'],
   },
   {
-    slug: 'erick',
-    name: ['Erick', 'Montero'],
-    fullName: 'Erick Montero',
-    title: 'Backend Developer · HighBuilds',
-    role: 'Código y bases de datos',
-    portfolio: 'https://github.com/Giiooms',
-    photo: '/media/team/erick-poster.webp',
-    email: TEAM_EMAIL,
-    questions: ['¿Qué hace en HighBuilds?', '¿Qué tecnologías maneja?', '¿Dónde veo su trabajo?'],
-  },
-  {
     slug: 'juan',
     name: ['Juan', 'Rico'],
     fullName: 'Juan Rico',
@@ -108,16 +117,14 @@ export const team: TeamMember[] = [
     questions: ['¿Qué hace en HighBuilds?', '¿Qué herramientas maneja?', '¿Dónde veo su trabajo?'],
   },
   {
-    slug: 'kaleina',
-    name: ['Kaleina'],
-    fullName: 'Kaleina',
-    badge: 'Mascota',
-    title: 'Agente IA · HighBuilds',
-    role: 'Mascota oficial · Asistente IA',
-    portfolio: 'https://kaleina.jugo.workers.dev',
-    photo: '/media/team/kaleina-poster.webp',
+    slug: 'erick',
+    name: ['Erick', 'Montero'],
+    fullName: 'Erick Montero',
+    title: 'Backend Developer · HighBuilds',
+    role: 'Código y bases de datos',
+    portfolio: 'https://github.com/Giiooms',
+    photo: '/media/team/erick-poster.webp',
     email: TEAM_EMAIL,
-    self: true,
-    questions: ['¿Qué haces en HighBuilds?', '¿Eres una IA?', '¿Qué servicios ofrecen?'],
+    questions: ['¿Qué hace en HighBuilds?', '¿Qué tecnologías maneja?', '¿Dónde veo su trabajo?'],
   },
 ];

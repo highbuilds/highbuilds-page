@@ -1,8 +1,15 @@
 ---
-// Every team member, one MemberHero each, stacked: on wide screens each
-// section sticks to the top while the next one slides up over it (the same
-// cover Contáctanos does at the end of a page; the rule is in MemberHero).
-// Used by /equipo and by the Equipo section of /nosotros.
+// The team: on the left one poster per member (MemberHero), on the right one
+// phone where Kaleina answers about whoever is on screen. Used by /equipo and
+// by the Equipo section of /nosotros.
+//
+// Wide screens: the posters stack (each sticks under the nav while the next
+// slides up over it, as Contáctanos covers the end of a page) and the phone
+// stays put. While a poster comes up the phone leaves the chat for its inbox,
+// and once that poster is halfway up the phone it opens that member's chat.
+// Elsewhere: the posters in a column, then the phone on its inbox.
+//
+// Each member has their own conversation, kept between visits (localStorage).
 import MemberHero from './MemberHero.astro';
 import { team } from '../../../data/team';
 
@@ -13,9 +20,28 @@ interface Props {
 }
 
 const { id, heading = false } = Astro.props;
+// What the phone's script needs from each member.
+const chats = team.map((m) => ({
+  slug: m.slug,
+  given: m.name[0],
+  name: m.name.join(' '),
+  fullName: m.fullName,
+  photo: m.photo,
+  self: Boolean(m.self),
+  cv: m.cv,
+  projects: m.projects ?? m.portfolio,
+  email: m.email,
+  questions: m.questions,
+}));
 ---
 
-<section class="team" id={id} aria-label={heading ? undefined : 'Equipo'} aria-labelledby={heading ? 'team-heading' : undefined}>
+<section
+  class="team"
+  id={id}
+  aria-label={heading ? undefined : 'Equipo'}
+  aria-labelledby={heading ? 'team-heading' : undefined}
+  data-team={JSON.stringify(chats)}
+>
   {
     heading && (
       <header class="team-head">
@@ -28,14 +54,308 @@ const { id, heading = false } = Astro.props;
     )
   }
   <div class="team-stack">
-    {team.map((member, i) => <MemberHero member={member} first={i === 0 && !heading} />)}
+    <div class="posters">
+      {team.map((member, i) => <MemberHero member={member} first={i === 0 && !heading} />)}
+    </div>
+
+    <div class="dock">
+      <div class="dock-panel">
+        <aside class="phone" aria-label="Chat con Kaleina sobre el equipo" data-phone data-view="inbox">
+          <div class="screen">
+            <div class="status" aria-hidden="true">
+              <span data-clock>9:41</span>
+              <span class="island"></span>
+              <span class="signal"><i></i><i></i><i></i><i></i><b></b></span>
+            </div>
+
+            <div class="views">
+              <!-- The inbox: one conversation per member -->
+              <div class="view inbox" data-inbox>
+                <header class="inbox-head">
+                  <p class="inbox-title">Chats</p>
+                  <p class="inbox-sub">Kaleina te cuenta de cada persona del equipo</p>
+                </header>
+                <ul class="rows" data-rows></ul>
+              </div>
+
+              <!-- One conversation -->
+              <div class="view convo" data-chat inert>
+                <header class="head">
+                  <button class="back" type="button" aria-label="Volver a los chats" data-back>‹</button>
+                  <img src="/images/kaleina-bubble.webp" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                  <div>
+                    <p class="who">Kaleina</p>
+                    <p class="sub" data-sub>IA de HighBuilds</p>
+                  </div>
+                </header>
+
+                <div class="talk" data-talk>
+                  <div class="k-msg k-msg--bot" data-greeting></div>
+                  <div class="cv" data-cv hidden>
+                    <p class="cv-name" data-cv-name></p>
+                    <p class="cv-role" data-cv-role></p>
+                    <a class="cv-btn" data-cv-link download>
+                      Descargar CV
+                      <span class="disc" aria-hidden="true">↓</span>
+                    </a>
+                    <dl class="facts" data-cv-facts></dl>
+                  </div>
+                  <div class="msgs" role="log" aria-live="polite" aria-label="Conversación con Kaleina" data-log></div>
+                  <div class="chips" data-chips></div>
+                </div>
+
+                <form class="composer" data-ask>
+                  <label class="visually-hidden" for="team-ask">Escríbele a Kaleina</label>
+                  <input id="team-ask" name="q" type="text" autocomplete="off" maxlength="400" />
+                  <button type="submit" aria-label="Enviar mensaje">↑</button>
+                </form>
+              </div>
+            </div>
+            <span class="home" aria-hidden="true"></span>
+          </div>
+        </aside>
+      </div>
+    </div>
   </div>
 </section>
 
-<style>
-  .team {
-    background: var(--paper);
+<script>
+  import { loadItems, send, itemHtml, formatText, type Card, type ChatItem } from '../../../lib/kaleina';
+
+  interface Chat {
+    slug: string;
+    given: string;
+    name: string;
+    fullName: string;
+    photo: string;
+    self: boolean;
+    cv?: { href: string; role: string; facts: { label: string; text: string }[] };
+    projects?: string;
+    email: string;
+    questions: string[];
   }
+
+  const root = document.querySelector<HTMLElement>('[data-team]');
+  if (root) {
+    const members: Chat[] = JSON.parse(root.dataset.team!);
+    const posters = [...root.querySelectorAll<HTMLElement>('[data-member]')];
+    const stack = root.querySelector<HTMLElement>('.team-stack')!;
+    const phone = root.querySelector<HTMLElement>('[data-phone]')!;
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => phone.querySelector<T>(sel)!;
+    const inbox = $('[data-inbox]');
+    const rows = $('[data-rows]');
+    const chat = $('[data-chat]');
+    const talk = $('[data-talk]');
+    const log = $('[data-log]');
+    const chips = $('[data-chips]');
+    const form = $<HTMLFormElement>('[data-ask]');
+    const input = form.elements.namedItem('q') as HTMLInputElement;
+    const button = form.querySelector('button')!;
+    // Same condition as the CSS that makes the posters stick.
+    const wide = window.matchMedia('(min-width: 981px) and (min-height: 760px)');
+
+    const now = new Date();
+    $('[data-clock]').textContent = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    const store = (m: Chat) => `hb-kaleina-${m.slug}`;
+    const saved = (m: Chat) => loadItems(store(m), true);
+    const busy = new Set<string>();
+    let current = -1;
+
+    const cardsFor = (m: Chat) => {
+      const extra: Record<string, Card> = { contacto: { label: 'Escribirle', href: `mailto:${m.email}` } };
+      if (m.projects) extra.portfolio = { label: 'Ver proyectos', href: m.projects, external: true };
+      if (m.cv) extra.cv = { label: 'Descargar CV', href: m.cv.href, download: true };
+      return extra;
+    };
+
+    const renderLog = (m: Chat, items: ChatItem[] = saved(m)) => {
+      const working = busy.has(m.slug);
+      const typing =
+        working && items[items.length - 1]?.role === 'user' ? '<div class="k-msg k-msg--bot k-typing"><i></i><i></i><i></i></div>' : '';
+      const extra = cardsFor(m);
+      log.innerHTML = items.map((item) => itemHtml(item, extra)).join('') + typing;
+      chips.hidden = items.length > 0;
+      button.disabled = working;
+      talk.scrollTop = items.length ? talk.scrollHeight : 0;
+    };
+
+    // Fills the chat view with one member's conversation.
+    const open = (i: number) => {
+      current = i;
+      const m = members[i];
+      $('[data-sub]').textContent = m.self ? 'IA de HighBuilds' : `IA de HighBuilds · sobre ${m.given}`;
+      $('[data-greeting]').textContent = `Hola. Soy Kaleina, la IA de HighBuilds. ¿Qué quieres saber sobre ${m.self ? 'mí' : m.given}?`;
+      const cv = $('[data-cv]');
+      cv.hidden = !m.cv;
+      if (m.cv) {
+        $('[data-cv-name]').textContent = m.fullName;
+        $('[data-cv-role]').textContent = m.cv.role;
+        $<HTMLAnchorElement>('[data-cv-link]').href = m.cv.href;
+        $('[data-cv-facts]').innerHTML = m.cv.facts
+          .map((f) => `<div><dt>${formatText(f.label)}</dt><dd>${formatText(f.text)}</dd></div>`)
+          .join('');
+      }
+      chips.innerHTML = m.questions.map((q) => `<button type="button">${formatText(q)}</button>`).join('');
+      input.placeholder = m.self ? 'Pregúntame algo…' : `Pregunta por ${m.given}…`;
+      renderLog(m);
+    };
+
+    // The inbox, WhatsApp style: who, and the last thing said.
+    const renderInbox = (marked: number) => {
+      rows.innerHTML = members
+        .map((m, i) => {
+          const last = [...saved(m)].reverse().find((item) => item.role !== 'card') as { text: string } | undefined;
+          const preview = last ? last.text.replace(/\s+/g, ' ').slice(0, 80) : m.self ? 'Pregúntame algo…' : `Pregunta por ${m.given}…`;
+          return `<li><button type="button" class="row${i === marked ? ' is-marked' : ''}" data-row="${i}">
+            <img src="${m.photo}" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <span class="row-text"><b>${formatText(m.name)}</b><small>${formatText(preview)}</small></span>
+            <span class="row-go" aria-hidden="true">›</span>
+          </button></li>`;
+        })
+        .join('');
+    };
+
+    const show = (view: 'inbox' | 'chat') => {
+      if (phone.dataset.view === view) return;
+      phone.dataset.view = view;
+      inbox.inert = view !== 'inbox';
+      chat.inert = view !== 'chat';
+    };
+
+    // Wide screens: the poster on screen decides the conversation. While the
+    // next poster comes up the phone shows the inbox; the chat opens once that
+    // poster's top passes the middle of the phone.
+    let byHand = false; // the visitor went to the inbox themselves
+    let lastRising = -1;
+    let lastY = window.scrollY;
+    const sync = () => {
+      if (!wide.matches) return;
+      const box = phone.getBoundingClientRect();
+      const middle = box.top + box.height / 2;
+      let active = 0;
+      let rising = -1;
+      posters.forEach((p, i) => {
+        if (!i) return;
+        const top = p.getBoundingClientRect().top;
+        if (top <= middle) active = i;
+        else if (top < box.bottom && rising < 0) rising = i;
+      });
+      const down = window.scrollY >= lastY;
+      lastY = window.scrollY;
+      if (active !== current) {
+        open(active);
+        byHand = false;
+      }
+      if (rising !== lastRising) {
+        lastRising = rising;
+        byHand = false;
+        if (rising >= 0) renderInbox(down ? rising : current);
+      }
+      if (!byHand) show(rising >= 0 ? 'inbox' : 'chat');
+    };
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        sync();
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    const start = () => {
+      if (wide.matches) {
+        current = -1;
+        lastRising = -2;
+        sync();
+      } else {
+        if (current < 0) open(0);
+        renderInbox(-1);
+        show('inbox');
+      }
+    };
+    wide.addEventListener('change', start);
+    start();
+
+    $('[data-back]').addEventListener('click', () => {
+      byHand = true;
+      renderInbox(current);
+      show('inbox');
+    });
+
+    rows.addEventListener('click', (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-row]');
+      if (!row) return;
+      const i = Number(row.dataset.row);
+      byHand = false;
+      if (wide.matches && i !== current) {
+        // Bring that member's poster up: the scroll then opens their chat.
+        const pad = parseFloat(getComputedStyle(stack).paddingTop) || 0;
+        const top = stack.getBoundingClientRect().top + window.scrollY + i * posters[0].offsetHeight;
+        window.scrollTo({ top: Math.round(top + pad - parseFloat(getComputedStyle(posters[0]).top || '0')), behavior: 'instant' });
+        lastRising = -2;
+        sync();
+      } else {
+        open(i);
+        show('chat');
+      }
+    });
+
+    const ask = async (text: string) => {
+      const m = members[current];
+      const q = text.trim();
+      if (!m || !q || busy.has(m.slug)) return;
+      busy.add(m.slug);
+      await send(
+        q,
+        (items, working) => {
+          if (!working) busy.delete(m.slug);
+          if (members[current] === m) renderLog(m, items);
+        },
+        { store: store(m), topic: m.self ? undefined : m.slug, persist: true },
+      );
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = input.value;
+      input.value = '';
+      await ask(q);
+      input.focus();
+    });
+    chips.addEventListener('click', (e) => {
+      const chip = (e.target as HTMLElement).closest('button');
+      if (chip) ask(chip.textContent!);
+    });
+  }
+</script>
+
+<style>
+  /* The portfolios' palette (portfolio-kevin, global.css), kept inside the section. */
+  .team {
+    --ink: #1f1f1e;
+    --cream: #ece7dc;
+    --sheet: #f6f3ee;
+    --violet: #8a6bff;
+    --violet-ink: #5b3df0;
+    --lavender: #b19cf8;
+    --muted: #5d5a54;
+    --muted-on-ink: #b9b4aa;
+    --line: rgb(31 31 30 / 0.14);
+    --out: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Where the dark frame starts, under the floating nav. */
+    --top: calc(var(--nav-height) + 20px);
+    /* Inner height of the frame on wide screens: the phone's height. */
+    --inner: calc(100svh - var(--top) - 36px);
+    background: var(--paper);
+    font-family: var(--font-body);
+  }
+  .team p {
+    margin: 0;
+  }
+
   .team-head {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -46,7 +366,6 @@ const { id, heading = false } = Astro.props;
   }
   .eyebrow {
     grid-column: 1 / -1;
-    margin: 0;
     font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.12em;
@@ -66,21 +385,556 @@ const { id, heading = false } = Astro.props;
     font-style: italic;
   }
   .lead {
-    margin: 0;
     max-width: 44ch;
     font-size: 17px;
     line-height: 1.5;
     color: var(--ink-muted);
   }
-  /* Where the members stick (MemberHero), the nav's room is the stack's. */
+
+  /* ---------- Layout ---------- */
+  .team-stack {
+    padding-top: calc(var(--top) - 12px);
+  }
+  .dock {
+    padding: 12px;
+  }
+  .dock-panel {
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    background: var(--ink);
+    border-radius: 28px;
+  }
+  .phone {
+    width: min(100%, 400px);
+    height: min(78svh, 720px);
+    padding: 9px;
+    background: #0a0a0a;
+    border-radius: 48px;
+    box-shadow:
+      0 0 0 1px rgb(236 231 220 / 0.22),
+      inset 0 0 0 1.5px #3b3a37,
+      0 40px 70px -30px rgb(0 0 0 / 0.9);
+  }
+  /* Wide screens: posters on the left, the phone stuck on the right as the
+     other half of the same dark frame, the same 12px from its top, bottom and
+     right edge. The posters' own rule is in MemberHero. */
   @media (min-width: 981px) and (min-height: 760px) {
     .team-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       padding-top: calc(var(--nav-height) + 8px);
     }
+    .dock {
+      padding: 12px 12px 12px 0;
+    }
+    .dock-panel {
+      position: sticky;
+      top: var(--top);
+      height: calc(var(--inner) + 24px);
+      padding: 12px 12px 12px 0;
+      border-radius: 0 28px 28px 0;
+    }
+    .phone {
+      width: clamp(350px, 31vw, 450px);
+      height: 100%;
+    }
   }
+
+  /* ---------- Phone ---------- */
+  .screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: var(--sheet);
+    color: var(--ink);
+    border-radius: 39px;
+  }
+
+  .status {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 10px 26px 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .island {
+    width: 86px;
+    height: 26px;
+    border-radius: 999px;
+    background: #0a0a0a;
+  }
+  .signal {
+    justify-self: end;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .signal i {
+    width: 3px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .signal i:nth-child(1) {
+    height: 4px;
+  }
+  .signal i:nth-child(2) {
+    height: 6px;
+  }
+  .signal i:nth-child(3) {
+    height: 8px;
+  }
+  .signal i:nth-child(4) {
+    height: 10px;
+  }
+  .signal b {
+    width: 22px;
+    height: 11px;
+    margin-left: 5px;
+    border-radius: 3.5px;
+    background: linear-gradient(currentColor 0 0) 1.5px 50% / 14px 6px no-repeat;
+    box-shadow: inset 0 0 0 1px rgb(31 31 30 / 0.45);
+  }
+
+  .head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .head img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--cream);
+    object-fit: cover;
+  }
+  .who {
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  .sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  .sub::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2fb36a;
+  }
+
+  .talk {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 14px 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 14px;
+  }
+  .chips[hidden] {
+    display: none;
+  }
+  .chips :global(button) {
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: none;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .chips :global(button:hover) {
+    background: var(--cream);
+    border-color: transparent;
+  }
+
+  /* The conversation (markup from lib/kaleina.ts) */
+  .msgs {
+    display: contents;
+  }
+  .talk :global(.k-msg) {
+    max-width: 88%;
+    margin-top: 10px;
+    padding: 9px 13px;
+    font-size: 14.5px;
+    line-height: 1.4;
+    animation: msg-in 0.45s var(--out) both;
+  }
+  .talk :global(.k-msg--user) {
+    align-self: flex-end;
+    background: var(--ink);
+    color: var(--sheet);
+    border-radius: 18px 18px 4px 18px;
+  }
+  .talk :global(.k-msg--bot) {
+    align-self: flex-start;
+    background: var(--cream);
+    border-radius: 18px 18px 18px 4px;
+  }
+  .talk :global(.k-card) {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--sheet);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .talk :global(.k-card:hover) {
+    background: #000;
+  }
+  .talk :global(.k-typing) {
+    display: inline-flex;
+    gap: 4px;
+    padding: 14px 16px;
+  }
+  .talk :global(.k-typing i) {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: blink 1s infinite;
+  }
+  .talk :global(.k-typing i:nth-child(2)) {
+    animation-delay: 0.15s;
+  }
+  .talk :global(.k-typing i:nth-child(3)) {
+    animation-delay: 0.3s;
+  }
+
+  .composer {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 8px;
+    margin: 0 12px;
+    padding: 5px 5px 5px 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .composer:focus-within {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 4px rgb(138 107 255 / 0.18);
+  }
+  .composer input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    caret-color: var(--violet);
+    outline: none;
+  }
+  .composer input::placeholder {
+    color: var(--muted);
+  }
+  .composer button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--violet);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    transition:
+      transform 0.3s var(--out),
+      background-color 0.2s;
+  }
+  .composer button:hover {
+    background: var(--violet-ink);
+  }
+  .composer button:active {
+    transform: scale(0.92);
+  }
+  .composer button:disabled {
+    background: var(--lavender);
+    cursor: default;
+  }
+  .home {
+    flex: none;
+    align-self: center;
+    width: 112px;
+    height: 4.5px;
+    margin: 9px 0 7px;
+    border-radius: 999px;
+    background: var(--ink);
+  }
+
+
+  /* Two views side by side: the inbox, and the chat that slides in over it. */
+  .views {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--sheet);
+    transition:
+      transform 0.5s var(--out),
+      opacity 0.35s ease;
+  }
+  /* `.convo`, not `.chat`: the site has a global `.chat` (the hero's). */
+  .phone[data-view='inbox'] .convo {
+    transform: translateX(100%);
+  }
+  .phone[data-view='chat'] .inbox {
+    transform: translateX(-22%);
+    opacity: 0;
+  }
+
+  .inbox-head {
+    flex: none;
+    padding: 14px 20px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .inbox-title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .inbox-sub {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .rows {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 4px 8px 8px;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .rows :global(.row) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.25s;
+  }
+  .rows :global(.row:hover),
+  .rows :global(.row.is-marked) {
+    background: var(--cream);
+  }
+  .rows :global(.row img) {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--cream);
+  }
+  .rows :global(.row-text) {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .rows :global(.row-text b) {
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+  .rows :global(.row-text small) {
+    overflow: hidden;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .rows :global(.row-go) {
+    flex: none;
+    font-size: 20px;
+    color: var(--muted);
+  }
+
+  .back {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font: inherit;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--violet-ink);
+    cursor: pointer;
+  }
+  .back:hover {
+    background: var(--cream);
+  }
+
+  /* The CV, a card in the chat. */
+  .cv {
+    flex: none;
+    margin-top: 12px;
+    padding: 16px;
+    background: var(--cream);
+    border-radius: 14px;
+  }
+  .cv[hidden] {
+    display: none;
+  }
+  .cv-name {
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .cv-role {
+    margin-top: 2px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+  .cv-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding: 5px 5px 5px 20px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--sheet);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      transform 0.4s var(--out),
+      background-color 0.3s;
+  }
+  .cv-btn:hover {
+    background: #000;
+  }
+  .cv-btn:active {
+    transform: scale(0.98);
+  }
+  .cv-btn .disc {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--violet);
+    color: #fff;
+    font-weight: 500;
+    transition: transform 0.4s var(--out);
+  }
+  .cv-btn:hover .disc {
+    transform: translateY(3px);
+  }
+  .facts {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0;
+  }
+  .facts :global(div) {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .facts :global(dt) {
+    padding-top: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .facts :global(dd) {
+    margin: 0;
+  }
+
+  @keyframes msg-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
   @media (max-width: 760px) {
     .team-head {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phone *,
+    .phone *::after {
+      animation: none;
+      transition: none;
     }
   }
 </style>
