@@ -3,10 +3,10 @@
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
 import Button from '../../ui/Button.astro';
-import { highpos, highbosPlansWithPos } from '../../../data/pricing';
-import { formatPrice } from '../../../lib/format';
+import { highbosBuilder, highposBuilder } from '../../../data/plan-builder';
+import { formatCOP } from '../../../lib/format';
 
-const firstWithPos = highbosPlansWithPos[0];
+const posInBos = highbosBuilder.modules.find((m) => m.id === 'pos')!;
 ---
 
 <section id="opciones" class="section options" aria-labelledby="opciones-title">
@@ -18,18 +18,18 @@ const firstWithPos = highbosPlansWithPos[0];
     <div class="grid">
       <article class="card">
         <h3>HighPOS</h3>
-        <p class="price">Desde {formatPrice(highpos.price)}</p>
-        <p>Si solo necesitas el punto de venta. Pagas por local, con la primera caja incluida, en el plan Mostrador o Restaurante.</p>
+        <p class="price">Desde {formatCOP(highposBuilder.base)} {highposBuilder.baseUnit}</p>
+        <p>Si solo necesitas el punto de venta. Pagas por local, con la primera caja incluida, y sumas mesas, inventario o más cajas.</p>
       </article>
       <article class="card card--main">
-        <h3>HighBOS <span class="tag">Incluye HighPOS desde {firstWithPos.name}</span></h3>
-        <p class="price">Plan {firstWithPos.name}: {formatPrice(firstWithPos.price)}</p>
+        <h3>HighBOS <span class="tag">HighPOS como módulo</span></h3>
+        <p class="price">Módulo: +{formatCOP(posInBos.price)} / mes</p>
         <p>
-          Desde el plan {firstWithPos.name} la caja viene adentro, con la misma cuenta y los mismos
-          datos que clientes, inventario, facturación y finanzas. En los demás planes la sumas por
-          caja. Lo que cobras en el local queda en el mismo sistema.
+          Dentro de HighBOS la caja es un módulo más, con la misma cuenta y los mismos datos que
+          clientes, inventario, facturación y finanzas. Lo que cobras en el local queda en el mismo
+          sistema.
         </p>
-        <Button href="/highbos#planes" variant="secondary">Ver planes de HighBOS</Button>
+        <Button href="/highbos/armar" variant="secondary">Armar mi plan de HighBOS</Button>
       </article>
     </div>
   </Container>

@@ -2,7 +2,7 @@
 // /highbos: the management system, laid out like traffic.doctor (structure
 // only): centred hero over the window the home card zooms open, a trust
 // strip, one row per capability with its own small window, "Y además",
-// three steps, plans, questions and two articles. No Contact section: the
+// three steps, the starting price that leads to the plan builder (/highbos/armar), questions and two articles. No Contact section: the
 // footer closes the page.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductHero from '../components/sections/product/ProductHero.astro';
@@ -13,9 +13,8 @@ import BosMock from '../components/sections/product/features/BosMock.astro';
 import FeatureGrid from '../components/sections/product/features/FeatureGrid.astro';
 import Steps from '../components/sections/product/features/Steps.astro';
 import BlogPreview from '../components/sections/product/features/BlogPreview.astro';
-import Plans from '../components/sections/product/Plans.astro';
-import { highbosOverageNote } from '../data/pricing';
-import { highbosCards, highbosGroups } from '../data/plan-tables';
+import PlanStart from '../components/sections/product/PlanStart.astro';
+import { highbosBuilder } from '../data/plan-builder';
 import { formatPrice, highbosFromPrice } from '../lib/format';
 
 ---
@@ -30,9 +29,9 @@ import { formatPrice, highbosFromPrice } from '../lib/format';
     pill="Facturación electrónica DIAN en todos los planes"
     kicker="HighBOS · el sistema de gestión de HighBuilds"
     title="Cotiza, trabaja, factura y cobra en un solo lugar"
-    summary="Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto de venta HighPOS viene adentro desde el plan Empresa."
+    summary="Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto de venta HighPOS se suma como un módulo más."
     trust={[`Desde ${formatPrice(highbosFromPrice())}`, 'Prueba gratis 14 días', 'Sin permanencia']}
-    secondary={{ label: 'Ver planes', href: '#planes' }}
+    secondary={{ label: 'Armar mi plan', href: '/highbos/armar' }}
   />
   <TrustStrip
     items={[
@@ -79,7 +78,7 @@ import { formatPrice, highbosFromPrice } from '../lib/format';
     <FeatureRow
       kicker="Inventario"
       title="Tus existencias, bodega por bodega"
-      text="Entradas y salidas registradas, existencias por bodega y un aviso cuando algo se está acabando. Desde el plan Startup."
+      text="Entradas y salidas registradas, existencias por bodega y un aviso cuando algo se está acabando."
       bullets={['Existencias por bodega', 'Entradas y salidas', 'Aviso cuando algo se acaba']}
     >
       <BosMock slot="mock" kind="inventory" />
@@ -87,7 +86,7 @@ import { formatPrice, highbosFromPrice } from '../lib/format';
     <FeatureRow
       kicker="Finanzas"
       title="Cartera, gastos y caja al día"
-      text="Lo que facturas aparece en cartera sin digitarlo de nuevo, junto a tus gastos y tu caja. Tu contador recibe los datos listos. Desde el plan Startup."
+      text="Lo que facturas aparece en cartera sin digitarlo de nuevo, junto a tus gastos y tu caja. Tu contador recibe los datos listos."
       bullets={[
         'Lo facturado llega solo a cartera',
         'Gastos y caja en el mismo lugar',
@@ -132,12 +131,12 @@ import { formatPrice, highbosFromPrice } from '../lib/format';
       {
         icon: 'register',
         title: 'HighPOS adentro',
-        text: 'Desde el plan Empresa, el punto de venta viene incluido y lo que cobras queda en el mismo sistema.',
+        text: 'El punto de venta se suma como módulo y lo que cobras queda en el mismo sistema.',
       },
       {
         icon: 'building',
         title: 'Sedes y empresas',
-        text: 'Varias sedes, y varias razones sociales con una sola suscripción, según tu plan.',
+        text: 'Varias sedes, y varias razones sociales con una sola suscripción.',
       },
       {
         icon: 'globe',
@@ -152,7 +151,7 @@ import { formatPrice, highbosFromPrice } from '../lib/format';
     steps={[
       {
         title: 'Cuéntanos de tu negocio',
-        text: 'En una demo, o en el buscador, ves qué plan te sirve.',
+        text: 'En una demo, o en el buscador, ves qué módulos te sirven.',
       },
       {
         title: 'Lo dejamos listo para tu sector',
@@ -165,14 +164,11 @@ import { formatPrice, highbosFromPrice } from '../lib/format';
     ]}
   />
 
-  <Plans
+  <PlanStart
     id="planes"
-    title="Elige el tamaño que necesitas hoy"
-    lede="Pagas por mes y cambias de plan cuando tu negocio crezca."
-    plans={highbosCards}
-    groups={highbosGroups}
-    caption="Comparación de los planes de HighBOS"
-    notes={[highbosOverageNote, 'Puedes probarlo gratis durante 14 días.']}
+    title="Empieza con lo básico y arma tu plan"
+    lede="Partes de un precio base y sumas solo los módulos que tu negocio necesita."
+    builder={highbosBuilder}
   />
   <BlogPreview
     title="Para leer antes de decidir"

@@ -1,0 +1,14 @@
+---
+// /highbos/armar: the client builds their own HighBOS plan (PlanBuilder).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PlanBuilder from '../../components/sections/product/PlanBuilder.astro';
+import { highbosBuilder } from '../../data/plan-builder';
+---
+
+<BaseLayout
+  title="Arma tu plan de HighBOS · HighBuilds"
+  description="Arma tu plan de HighBOS: parte de un precio base, suma los módulos que necesitas, usa una plantilla para tu tipo de negocio y añade extras de un solo pago."
+  contact={false}
+>
+  <PlanBuilder builder={highbosBuilder} />
+</BaseLayout>

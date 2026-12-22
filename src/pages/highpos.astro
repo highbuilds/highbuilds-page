@@ -2,7 +2,7 @@
 // /highpos: the point of sale, laid out like traffic.doctor (structure only):
 // centred hero over the window the home card zooms open, a trust strip, one
 // row per capability with its own small window, "Y además", three steps,
-// plans, the two ways to have it, questions and two articles. No Contact section:
+// the starting price that leads to the plan builder (/highpos/armar), the two ways to have it, questions and two articles. No Contact section:
 // the footer closes the page.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductHero from '../components/sections/product/ProductHero.astro';
@@ -14,8 +14,8 @@ import FeatureGrid from '../components/sections/product/features/FeatureGrid.ast
 import Steps from '../components/sections/product/features/Steps.astro';
 import BlogPreview from '../components/sections/product/features/BlogPreview.astro';
 import PosOptions from '../components/sections/product/PosOptions.astro';
-import Plans from '../components/sections/product/Plans.astro';
-import { highposCards, highposGroups, highposNotes } from '../data/plan-tables';
+import PlanStart from '../components/sections/product/PlanStart.astro';
+import { highposBuilder } from '../data/plan-builder';
 import { highpos, highposExtraRegister } from '../data/pricing';
 import { formatPrice } from '../lib/format';
 
@@ -33,7 +33,7 @@ import { formatPrice } from '../lib/format';
     title="Cobra, manda a cocina y cierra el turno desde una tablet"
     summary="Es parte de HighBOS, con la misma cuenta y los mismos datos. Factura cada venta ante la DIAN e incluye app de fidelización."
     trust={[`Desde ${formatPrice(highpos.price)}`, 'Primera caja incluida', 'Sin permanencia']}
-    secondary={{ label: 'Ver planes', href: '#planes' }}
+    secondary={{ label: 'Armar mi plan', href: '/highpos/armar' }}
   />
   <TrustStrip
     items={[
@@ -64,7 +64,7 @@ import { formatPrice } from '../lib/format';
       bullets={[
         'Pantalla de cocina',
         'Comandas por estación: cocina, bar, postres',
-        'Mesas, zonas y división de cuenta en el plan Restaurante',
+        'Mesas, zonas y división de cuenta con el módulo Mesas y salón',
       ]}
     >
       <PosMock slot="mock" kind="kitchen" />
@@ -108,7 +108,7 @@ import { formatPrice } from '../lib/format';
       bullets={[
         'Inventario y recetas, con HighBOS',
         'Costo por porción',
-        'Incluido en HighBOS desde el plan Empresa',
+        'También como módulo dentro de HighBOS',
       ]}
       link={{ label: 'Conoce HighBOS', href: '/highbos' }}
     >
@@ -121,13 +121,13 @@ import { formatPrice } from '../lib/format';
     items={[
       { icon: 'heart', title: 'App de fidelización', text: 'Incluida en todos los planes, para que tus clientes vuelvan.' },
       { icon: 'pause', title: 'Ventas en espera', text: 'Deja una cuenta abierta y sigue atendiendo.' },
-      { icon: 'tip', title: 'Propina sugerida', text: 'Y su reparto, en el plan Restaurante.' },
+      { icon: 'tip', title: 'Propina sugerida', text: 'Y su reparto, con el módulo Mesas y salón.' },
       {
         icon: 'plus',
         title: 'Más cajas',
         text: `La primera caja del local va incluida; cada caja adicional cuesta ${formatPrice(highposExtraRegister).replace(' por caja', '')}.`,
       },
-      { icon: 'chart', title: 'Varias sedes', text: 'Reportes por sede y puesta en marcha en el plan Varias sedes.' },
+      { icon: 'chart', title: 'Varias sedes', text: 'Reportes por sede, como módulo aparte.' },
       { icon: 'card', title: 'Datáfono integrado', text: 'Pronto, en todos los planes.' },
     ]}
   />
@@ -136,19 +136,16 @@ import { formatPrice } from '../lib/format';
     title="Así empiezas"
     steps={[
       { title: 'Cuéntanos de tu local', text: 'En una demo vemos cómo vendes hoy y qué necesitas.' },
-      { title: 'Elige tu plan', text: 'Mostrador para vender en barra; Restaurante si tienes mesas y meseros.' },
+      { title: 'Arma tu plan', text: 'La caja de mostrador viene en la base; suma Mesas y salón si tienes mesas y meseros.' },
       { title: 'Vende desde una tablet', text: 'Con la primera caja incluida. Sumas cajas cuando tu local crezca.' },
     ]}
   />
 
-  <Plans
+  <PlanStart
     id="planes"
-    title="Elige la caja que necesitas"
-    lede="Pagas por local, con la primera caja incluida, y sumas cajas cuando tu local crezca."
-    plans={highposCards}
-    groups={highposGroups}
-    caption="Comparación de los planes de HighPOS"
-    notes={highposNotes}
+    title="Empieza con la caja y arma tu plan"
+    lede="Pagas por local, con la primera caja incluida, y sumas mesas, inventario o más cajas cuando lo necesites."
+    builder={highposBuilder}
   />
   <PosOptions />
   <BlogPreview

@@ -1,0 +1,195 @@
+---
+// "Planes" on /highbos and /highpos: one starting price and the way to the
+// page where the client builds their own plan (/<product>/armar).
+import Container from '../../ui/Container.astro';
+import SectionHeading from '../../ui/SectionHeading.astro';
+import Button from '../../ui/Button.astro';
+import type { Builder } from '../../../data/plan-builder';
+import { cta } from '../../../data/site';
+import { formatCOP } from '../../../lib/format';
+
+interface Props {
+  id: string;
+  title: string;
+  lede?: string;
+  builder: Builder;
+}
+const { id, title, lede, builder: b } = Astro.props;
+
+const addOns = b.modules.filter((m) => !m.included);
+const steps = [
+  { title: 'Arma tu plan', text: 'Suma módulos, usuarios y sedes. Si quieres, parte de la plantilla de tu tipo de negocio.' },
+  { title: 'Añade extras', text: 'Importación de datos, capacitación o puesta en marcha, en un solo pago.' },
+  { title: 'Personaliza y entra', text: `Confirmamos tu plan, terminas de ajustar tu cuenta y entras a tu ${b.name}.` },
+];
+---
+
+<section id={id} class="section plan-start" aria-labelledby={`${id}-title`}>
+  <Container>
+    <SectionHeading id={`${id}-title`} title={title} lede={lede} tone="light" />
+    <div class="grid">
+      <article class="start hb-card--solid">
+        <p class="from">Desde</p>
+        <p class="price">
+          <strong>{formatCOP(b.base)}</strong>
+          <span>{b.baseUnit}</span>
+        </p>
+        <ul class="includes" role="list">
+          {b.baseIncludes.map((it) => <li>{it}</li>)}
+        </ul>
+        <div class="actions">
+          <Button href={`/${b.product}/armar`} size="lg">Armar mi plan →</Button>
+          <Button href={cta.call.href} variant="secondary" size="lg">{cta.call.label}</Button>
+        </div>
+      </article>
+      <div class="side">
+        <ol class="steps" role="list">
+          {
+            steps.map((s, i) => (
+              <li>
+                <span class="hb-chip hb-chip--violet">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="adds">
+          <p class="adds__title">Lo que puedes sumar</p>
+          <ul role="list">
+            {addOns.map((m) => <li class="hb-chip hb-chip--soft">{m.name}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="note">Pagas por mes, sin permanencia, y cambias tu plan cuando tu negocio crezca.</p>
+  </Container>
+</section>
+
+<style>
+  .plan-start {
+    background: var(--surface-paper);
+    color: var(--ink);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-m);
+    align-items: stretch;
+  }
+  .start {
+    display: grid;
+    align-content: start;
+    padding: var(--space-xl);
+  }
+  .from {
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs);
+  }
+  .price strong {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+  }
+  .price span {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+  }
+  .includes {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .includes li {
+    position: relative;
+    padding-left: 1.2rem;
+  }
+  .includes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--violet);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+
+  .side {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  .steps {
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    list-style: none;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: start;
+  }
+  .steps h3 {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+  .steps p {
+    margin-top: var(--space-3xs);
+    color: var(--ink-muted);
+  }
+  .adds {
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+  .adds__title {
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .adds ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .note {
+    margin-top: var(--space-m);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .start {
+      padding: var(--space-l);
+    }
+  }
+</style>

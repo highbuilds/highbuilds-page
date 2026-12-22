@@ -1,0 +1,630 @@
+---
+// "Arma tu plan": the page where a client builds their own HighBOS or HighPOS
+// plan (src/data/plan-builder.ts). A template per business type preselects
+// modules; modules, sizes and one-time extras add to the totals on the right.
+// It ends, for now, in a WhatsApp message with the plan: online payment
+// (Wompi) and the account set-up after it are still to come.
+import Container from '../../ui/Container.astro';
+import type { Builder } from '../../../data/plan-builder';
+import { contact } from '../../../data/site';
+import { formatCOP } from '../../../lib/format';
+
+interface Props {
+  builder: Builder;
+}
+const { builder: b } = Astro.props;
+
+const groups = [...new Set(b.templates.map((t) => t.group))];
+const perMonth = (n: number) => `+${formatCOP(n)} / mes`;
+const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
+---
+
+<section
+  class="builder"
+  aria-labelledby="builder-title"
+  data-builder
+  data-product={b.name}
+  data-base={b.base}
+  data-whatsapp={contact.whatsapp}
+>
+  <Container>
+    <header class="head">
+      <h1 id="builder-title">Arma tu plan de {b.name}</h1>
+      <p class="lede">
+        Empiezas desde {formatCOP(b.base)} {b.baseUnit} y sumas solo lo que tu negocio necesita. Puedes
+        cambiarlo cuando quieras.
+      </p>
+      <ol class="steps" role="list">
+        {
+          steps.map((s, i) => (
+            <li class:list={{ 'is-current': i === 0 }} aria-current={i === 0 ? 'step' : undefined}>
+              <span class="steps__n">{i + 1}</span>
+              {s}
+            </li>
+          ))
+        }
+      </ol>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+        <section class="card hb-card--solid" aria-labelledby="b-template">
+          <h2 id="b-template">Empieza con una plantilla</h2>
+          <p class="card__lede">
+            Elige tu tipo de negocio y marcamos los módulos que solemos proponer. Después los ajustas.
+          </p>
+          <label class="field">
+            <span class="field__label">Tipo de negocio</span>
+            <select data-template>
+              <option value="">Sin plantilla, lo armo yo</option>
+              {
+                groups.map((g) => (
+                  <optgroup label={g}>
+                    {b.templates
+                      .filter((t) => t.group === g)
+                      .map((t) => (
+                        <option value={t.modules.join(',')} data-name={t.name}>
+                          {t.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))
+              }
+            </select>
+          </label>
+        </section>
+
+        <section class="card hb-card--solid" aria-labelledby="b-modules">
+          <h2 id="b-modules">Módulos</h2>
+          <ul class="opts" role="list">
+            {
+              b.modules.map((m) => (
+                <li>
+                  <label class="opt">
+                    <input
+                      type="checkbox"
+                      checked={m.included}
+                      disabled={m.included}
+                      data-module={m.id}
+                      data-name={m.name}
+                      data-price={m.price}
+                    />
+                    <span class="opt__text">
+                      <strong>{m.name}</strong>
+                      <span>{m.summary}</span>
+                    </span>
+                    {m.included ? (
+                      <span class="hb-chip hb-chip--ink">Incluido</span>
+                    ) : (
+                      <span class="opt__price">{perMonth(m.price)}</span>
+                    )}
+                  </label>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="card hb-card--solid" aria-labelledby="b-size">
+          <h2 id="b-size">Tamaño</h2>
+          <ul class="sizes" role="list">
+            {
+              b.counters.map((c) => (
+                <li
+                  class="size"
+                  data-counter={c.id}
+                  data-name={c.name}
+                  data-price={c.price}
+                  data-included={c.included}
+                  data-max={c.max}
+                >
+                  <span class="opt__text">
+                    <strong id={`b-c-${c.id}`}>{c.name}</strong>
+                    <span>
+                      {c.hint} {c.included > 0 ? `Incluye ${c.included}; ` : ''}
+                      {c.included > 0 ? 'cada' : 'Cada'} {c.unit} adicional, {formatCOP(c.price)} / mes.
+                    </span>
+                  </span>
+                  <span class="stepper" role="group" aria-labelledby={`b-c-${c.id}`}>
+                    <button type="button" data-step="-1" aria-label={`Quitar: ${c.name}`}>−</button>
+                    <output aria-live="polite">{c.included}</output>
+                    <button type="button" data-step="1" aria-label={`Añadir: ${c.name}`}>+</button>
+                  </span>
+                </li>
+              ))
+            }
+            {
+              b.tiers.map((t) => (
+                <li class="size">
+                  <span class="opt__text">
+                    <strong>{t.name}</strong>
+                    <span>{t.hint}</span>
+                  </span>
+                  <select data-tier={t.id} data-name={t.name} aria-label={t.name}>
+                    {t.options.map((o) => (
+                      <option value={o.price} data-label={o.label}>
+                        {o.label}
+                        {o.price > 0 ? ` (${perMonth(o.price)})` : ' (incluidas)'}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="card hb-card--solid" aria-labelledby="b-extras">
+          <h2 id="b-extras">Extras de un solo pago</h2>
+          <p class="card__lede">Se pagan una vez, junto con tu primera mensualidad.</p>
+          <ul class="opts" role="list">
+            {
+              b.extras.map((x) => (
+                <li>
+                  <label class="opt">
+                    <input type="checkbox" data-extra={x.id} data-name={x.name} data-price={x.price} />
+                    <span class="opt__text">
+                      <strong>{x.name}</strong>
+                      <span>{x.summary}</span>
+                    </span>
+                    <span class="opt__price">{formatCOP(x.price)}</span>
+                  </label>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      <aside class="summary hb-card--solid" id="resumen" aria-labelledby="b-summary">
+        <h2 id="b-summary">Tu plan</h2>
+        <ul class="lines" role="list" data-lines>
+          <li>
+            <span>{b.name} base</span>
+            <span>{formatCOP(b.base)}</span>
+          </li>
+        </ul>
+        <dl class="totals">
+          <div>
+            <dt>Mensualidad</dt>
+            <dd data-monthly>{formatCOP(b.base)}</dd>
+          </div>
+          <div>
+            <dt>Pago único</dt>
+            <dd data-once>{formatCOP(0)}</dd>
+          </div>
+          <div class="totals__first">
+            <dt>Primer pago</dt>
+            <dd data-first>{formatCOP(b.base)}</dd>
+          </div>
+        </dl>
+        <p class="summary__note" aria-live="polite" data-after>
+          Después pagas {formatCOP(b.base)} cada mes, sin permanencia.
+        </p>
+        <a class="go" href={contact.whatsapp} target="_blank" rel="noopener" data-go>
+          Solicitar este plan <span aria-hidden="true">→</span>
+        </a>
+        <p class="summary__small">
+          El pago en línea estará disponible pronto. Por ahora nos llega tu plan por WhatsApp, lo
+          confirmamos contigo y activamos tu cuenta.
+        </p>
+        <noscript><p class="summary__small">Activa JavaScript para ver el total de tu plan.</p></noscript>
+      </aside>
+    </div>
+  </Container>
+
+  <!-- Narrow screens: the total stays in sight while the options are picked. -->
+  <div class="bar" data-bar>
+    <span class="bar__total"><strong data-monthly>{formatCOP(b.base)}</strong> / mes</span>
+    <a href="#resumen">Ver mi plan</a>
+  </div>
+</section>
+
+<script>
+  import { formatCOP } from '../../../lib/format';
+
+  const root = document.querySelector<HTMLElement>('[data-builder]');
+  if (root) {
+    const base = Number(root.dataset.base);
+    const product = root.dataset.product ?? '';
+    const whatsapp = root.dataset.whatsapp ?? '';
+    const modules = [...root.querySelectorAll<HTMLInputElement>('[data-module]')];
+    const extras = [...root.querySelectorAll<HTMLInputElement>('[data-extra]')];
+    const counters = [...root.querySelectorAll<HTMLElement>('[data-counter]')];
+    const tiers = [...root.querySelectorAll<HTMLSelectElement>('[data-tier]')];
+    const template = root.querySelector<HTMLSelectElement>('[data-template]');
+    const lines = root.querySelector<HTMLElement>('[data-lines]')!;
+    const after = root.querySelector<HTMLElement>('[data-after]')!;
+    const go = root.querySelector<HTMLAnchorElement>('[data-go]')!;
+    const fill = (sel: string, text: string) =>
+      root.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text));
+
+    const count = new Map(counters.map((c) => [c, Number(c.dataset.included)]));
+
+    const render = () => {
+      // [label, monthly amount] and [label, one-time amount], in the order of the page.
+      const monthly: [string, number][] = [[`${product} base`, base]];
+      const once: [string, number][] = [];
+      modules
+        .filter((m) => m.checked && !m.disabled)
+        .forEach((m) => monthly.push([m.dataset.name!, Number(m.dataset.price)]));
+      counters.forEach((c) => {
+        const n = count.get(c)!;
+        const extra = n - Number(c.dataset.included);
+        c.querySelector('output')!.textContent = String(n);
+        c.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = extra <= 0;
+        c.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = n >= Number(c.dataset.max);
+        if (extra > 0) monthly.push([`${c.dataset.name}: ${n}`, extra * Number(c.dataset.price)]);
+      });
+      tiers.forEach((t) => {
+        const price = Number(t.value);
+        if (price > 0) monthly.push([`${t.dataset.name}: ${t.selectedOptions[0].dataset.label}`, price]);
+      });
+      extras.filter((x) => x.checked).forEach((x) => once.push([x.dataset.name!, Number(x.dataset.price)]));
+
+      const sum = (rows: [string, number][]) => rows.reduce((a, [, v]) => a + v, 0);
+      const perMonth = sum(monthly);
+      const oneTime = sum(once);
+
+      lines.replaceChildren(
+        ...[...monthly, ...once].map(([label, amount], i) => {
+          const li = document.createElement('li');
+          const name = document.createElement('span');
+          const price = document.createElement('span');
+          name.textContent = i >= monthly.length ? `${label} (pago único)` : label;
+          price.textContent = formatCOP(amount);
+          li.append(name, price);
+          return li;
+        }),
+      );
+      fill('[data-monthly]', formatCOP(perMonth));
+      fill('[data-once]', formatCOP(oneTime));
+      fill('[data-first]', formatCOP(perMonth + oneTime));
+      after.textContent = `Después pagas ${formatCOP(perMonth)} cada mes, sin permanencia.`;
+
+      const chosen = template?.selectedOptions[0]?.dataset.name;
+      const text = [
+        `Hola, quiero este plan de ${product}:`,
+        ...(chosen ? [`Plantilla: ${chosen}`] : []),
+        ...monthly.map(([label, amount]) => `- ${label}: ${formatCOP(amount)} / mes`),
+        ...once.map(([label, amount]) => `- ${label}: ${formatCOP(amount)} (pago único)`),
+        `Mensualidad: ${formatCOP(perMonth)}`,
+        `Pago único: ${formatCOP(oneTime)}`,
+        `Primer pago: ${formatCOP(perMonth + oneTime)}`,
+      ].join('\n');
+      go.href = `${whatsapp}?text=${encodeURIComponent(text)}`;
+    };
+
+    root.addEventListener('change', (e) => {
+      // A template marks its modules and clears the rest; the included ones stay.
+      if (e.target === template && template.value !== '') {
+        const wanted = template.value.split(',');
+        modules.filter((m) => !m.disabled).forEach((m) => (m.checked = wanted.includes(m.dataset.module!)));
+      }
+      render();
+    });
+    counters.forEach((c) =>
+      c.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-step]');
+        if (!btn) return;
+        const next = count.get(c)! + Number(btn.dataset.step);
+        count.set(c, Math.min(Number(c.dataset.max), Math.max(Number(c.dataset.included), next)));
+        render();
+      }),
+    );
+    render();
+  }
+</script>
+
+<style>
+  .builder {
+    padding-top: calc(var(--section-pad-y) + var(--nav-height));
+    padding-bottom: var(--section-pad-y);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-s);
+    margin-bottom: var(--space-xl);
+  }
+  h1 {
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+  .lede {
+    max-width: 40rem;
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+  }
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-3xs) var(--space-s) var(--space-3xs) var(--space-3xs);
+    border-radius: var(--radius-pill);
+    background: var(--surface-paper);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .steps__n {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+  .steps .is-current {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .steps .is-current .steps__n {
+    background: var(--violet);
+    color: var(--on-violet);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+    align-items: start;
+    gap: var(--space-l);
+  }
+  .main {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .card,
+  .summary {
+    padding: var(--space-l);
+  }
+  h2 {
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+  }
+  .card__lede {
+    margin-top: var(--space-2xs);
+    color: var(--ink-muted);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+  }
+  .field__label {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  select {
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0 var(--space-s);
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius-m);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .opts,
+  .sizes,
+  .lines {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .opt,
+  .size {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+  }
+  .size {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .opt {
+    cursor: pointer;
+    transition: box-shadow var(--duration-fast) var(--ease-out);
+  }
+  .opt:has(input:checked:not(:disabled)) {
+    box-shadow: inset 0 0 0 2px var(--violet-strong);
+  }
+  .opt:has(input:disabled) {
+    cursor: default;
+  }
+  .opt input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--violet-strong);
+  }
+  .opt__text {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+  .opt__text span {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .opt__price {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+  .stepper button {
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--step-1);
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .stepper button:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .stepper button:disabled {
+    border-color: var(--line-light);
+    color: var(--ink-muted);
+    cursor: default;
+  }
+  .stepper output {
+    min-width: 2ch;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* ---- Summary ---- */
+  .summary {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-l));
+    scroll-margin-top: calc(var(--nav-height) + var(--space-l));
+  }
+  /* The lines are written by the script: no scope attribute on them. */
+  .lines :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-size: var(--step--1);
+  }
+  .lines :global(li span:last-child) {
+    white-space: nowrap;
+  }
+  .totals {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--line-light);
+  }
+  .totals div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+  .totals dd {
+    font-weight: 700;
+  }
+  .totals__first {
+    margin-top: var(--space-2xs);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+  .summary__note,
+  .summary__small {
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-height: 52px;
+    margin-top: var(--space-m);
+    border-radius: var(--radius-pill);
+    background: var(--action);
+    color: var(--surface);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .go:hover {
+    background: var(--action-hover);
+  }
+
+  .bar {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .summary {
+      position: static;
+    }
+    .bar {
+      position: sticky;
+      bottom: var(--space-s);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-s);
+      /* Room on the right for Kaleina's bubble. */
+      margin: var(--space-m) 5.5rem 0 var(--gutter);
+      padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-m);
+      border-radius: var(--radius-pill);
+      background: var(--ink);
+      color: var(--surface);
+      box-shadow: var(--shadow-m);
+    }
+    .bar__total {
+      white-space: nowrap;
+    }
+    .bar a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-s);
+      border-radius: var(--radius-pill);
+      background: var(--violet);
+      color: var(--on-violet);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 560px) {
+    .card,
+    .summary {
+      padding: var(--space-m);
+    }
+    .opt {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .opt > :last-child {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .opt,
+    .stepper button,
+    .go {
+      transition: none;
+    }
+  }
+</style>
