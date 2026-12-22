@@ -1,20 +1,15 @@
 ---
-// /equipo: the team, one of the pages under "Nosotros" in the nav. The section
-// is the one /nosotros shows, ported from highbuilds.com.
+// /equipo: one section per team member, each built like the hero of that
+// member's portfolio (data/team.ts). One of the pages under "Nosotros" in the nav.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Team from '../components/sections/about/Team.astro';
-import '../styles/legacy.css';
+import MemberHero from '../components/sections/team/MemberHero.astro';
+import { team } from '../data/team';
 ---
 
-<BaseLayout title="Equipo · HighBuilds" description="Las personas detrás de HighBuilds: quiénes diseñan, construyen y acompañan cada proyecto.">
-  <div class="lg sub-page">
-    <Team />
-  </div>
+<BaseLayout
+  title="Equipo · HighBuilds"
+  description="Las personas detrás de HighBuilds: quiénes diseñan, construyen y acompañan cada proyecto."
+>
+  <h1 class="visually-hidden">Equipo de HighBuilds</h1>
+  {team.map((member, i) => <MemberHero member={member} first={i === 0} />)}
 </BaseLayout>
-
-<style>
-  /* The page starts with the section: room for the floating nav above it. */
-  .sub-page :global(#equipo) {
-    padding-top: calc(clamp(80px, 12vh, 140px) + var(--nav-height));
-  }
-</style>

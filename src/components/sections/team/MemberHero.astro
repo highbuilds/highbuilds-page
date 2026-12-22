@@ -1,0 +1,722 @@
+---
+// One team member on /equipo: the hero of their portfolio (kevin.highbuilds.com,
+// repo portfolio-kevin, Hero.astro), with its own palette. Left, the poster:
+// one link to the portfolio, "Visitar portfolio" on hover. Right, the sheet:
+// the portfolio's sections, the CV to download and a chat. The chat is
+// Kaleina's (lib/kaleina.ts, the same conversation as the rest of the site):
+// she knows the team, and the portfolios have no assistant of their own yet.
+import type { TeamMember } from '../../../data/team';
+
+interface Props {
+  member: TeamMember;
+  /** The first one loads its portrait eagerly. */
+  first?: boolean;
+}
+
+const { member: m, first = false } = Astro.props;
+const words = m.name.map((w, wi) => (wi < m.name.length - 1 ? `${w}/` : w).toUpperCase());
+const letters = words.map((w, wi) => {
+  const offset = words.slice(0, wi).join('').length;
+  return [...w].map((l, i) => ({ l, i: offset + i }));
+});
+const given = m.name[0];
+---
+
+<section class="member" id={m.slug} aria-labelledby={`${m.slug}-name`} data-member>
+  <div class="frame">
+    <a class="poster" href={m.portfolio} target="_blank" rel="noopener" aria-label={`Visitar el portfolio de ${m.fullName}`}>
+      <div class="poster-top meta">
+        <span>{m.name.join(' ')}</span>
+        <span>{m.city}</span>
+        <span class="poster-top-end">{m.title}</span>
+      </div>
+
+      <div class="stage">
+        <h2 class="name" id={`${m.slug}-name`}>
+          <span class="visually-hidden">{m.fullName}</span>
+          <span aria-hidden="true">
+            {letters.map((w) => <span class="nw">{w.map(({ l, i }) => <span class="ch" style={`--i:${i}`}>{l}</span>)}</span>)}
+          </span>
+        </h2>
+
+        <figure class="photo">
+          <img
+            src={m.photo}
+            alt={`Retrato de ${m.name.join(' ')}`}
+            width="800"
+            height="800"
+            loading={first ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </figure>
+
+        <span class="name-outline" aria-hidden="true">
+          {letters.map((w) => <span class="nw">{w.map(({ l, i }) => <span class="ch" style={`--i:${i}`}>{l}</span>)}</span>)}
+        </span>
+
+        <span class="visit" aria-hidden="true">Visitar portfolio <b>↗</b></span>
+      </div>
+
+      <div class="poster-bottom meta">
+        <span class="role"><span class="dash" aria-hidden="true"></span>{m.role}</span>
+        <span class="go" aria-hidden="true">{new URL(m.portfolio).host} ↗</span>
+      </div>
+    </a>
+
+    <aside class="sheet" aria-label={`Presentación de ${given}`}>
+      <nav class="links" aria-label={`Portfolio de ${given}`}>
+        {m.sections.map((s) => <a href={`${m.portfolio}${s.hash}`} target="_blank" rel="noopener">{s.label}</a>)}
+      </nav>
+
+      <div class="talk" data-member-chat>
+        <p class="intro" set:html={m.intro} />
+
+        <div class="cv">
+          <p class="cv-name">{m.fullName}</p>
+          <p class="cv-role">{m.cv.role}</p>
+          <a class="cv-btn" href={m.cv.href} download>
+            Descargar CV
+            <span class="disc" aria-hidden="true">↓</span>
+          </a>
+          <dl class="facts">
+            {m.cv.facts.map((f) => (
+              <div>
+                <dt class="meta">{f.label}</dt>
+                <dd>{f.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div class="msgs" role="log" aria-live="polite" aria-label="Conversación con Kaleina" data-member-log></div>
+      </div>
+
+      <form class="composer" data-member-ask>
+        <label class="visually-hidden" for={`${m.slug}-ask`}>Pregúntale a Kaleina por {given}</label>
+        <input
+          id={`${m.slug}-ask`}
+          name="q"
+          type="text"
+          autocomplete="off"
+          maxlength="400"
+          placeholder={`Pregunta por ${given}…`}
+        />
+        <button type="submit" aria-label="Enviar mensaje">↑</button>
+      </form>
+      <p class="by">Responde Kaleina, la asistente IA de HighBuilds.</p>
+    </aside>
+  </div>
+</section>
+
+<script>
+  import { loadItems, send, itemHtml, type ChatItem } from '../../../lib/kaleina';
+
+  // Every member's chat shows the one conversation with Kaleina.
+  const chats = [...document.querySelectorAll<HTMLElement>('[data-member]')].map((el) => ({
+    scroller: el.querySelector<HTMLElement>('[data-member-chat]')!,
+    log: el.querySelector<HTMLElement>('[data-member-log]')!,
+    form: el.querySelector<HTMLFormElement>('[data-member-ask]')!,
+  }));
+  let busy = false;
+
+  const render = (items: ChatItem[], scroll: boolean) => {
+    const typing =
+      busy && items[items.length - 1]?.role === 'user' ? '<div class="k-msg k-msg--bot k-typing"><i></i><i></i><i></i></div>' : '';
+    for (const c of chats) {
+      c.log.innerHTML = items.map(itemHtml).join('') + typing;
+      c.form.querySelector('button')!.disabled = busy;
+      if (scroll) c.scroller.scrollTop = c.scroller.scrollHeight;
+    }
+  };
+  // What was already said elsewhere on the site stays below the CV: no scroll on load.
+  render(loadItems(), false);
+
+  for (const c of chats) {
+    c.form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = c.form.elements.namedItem('q') as HTMLInputElement;
+      const q = input.value.trim();
+      if (busy || !q) return;
+      input.value = '';
+      busy = true;
+      await send(q, (items, working) => {
+        busy = working;
+        render(items, true);
+      });
+      input.focus();
+    });
+  }
+</script>
+
+<style>
+  /* The portfolio's own palette (portfolio-kevin, global.css), kept inside the section. */
+  .member {
+    --ink: #1f1f1e;
+    --cream: #ece7dc;
+    --sheet: #f6f3ee;
+    --violet: #8a6bff;
+    --violet-ink: #5b3df0;
+    --lavender: #b19cf8;
+    --muted: #5d5a54;
+    --muted-on-ink: #b9b4aa;
+    --line: rgb(31 31 30 / 0.14);
+    --out: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Room for the floating nav above the frame. */
+    --top: calc(var(--nav-height) + 20px);
+    padding: var(--top) 12px 12px;
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .member + .member {
+    padding-top: 12px;
+  }
+  .member p,
+  .member h2 {
+    margin: 0;
+  }
+
+  .meta {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 470px);
+    gap: 12px;
+    padding: 12px;
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: 28px;
+    height: max(640px, calc(100svh - var(--top) - 12px));
+    overflow: hidden;
+  }
+
+  /* ---------- Poster: one link to the portfolio ---------- */
+  .poster {
+    position: relative;
+    container-type: inline-size;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 14px 16px 12px;
+    min-height: 600px;
+    border-radius: 18px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.4s var(--out);
+  }
+  .poster:hover,
+  .poster:focus-visible {
+    background: rgb(236 231 220 / 0.05);
+  }
+  .poster:focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: -2px;
+  }
+
+  .poster-top {
+    display: flex;
+    gap: 28px;
+    color: var(--muted-on-ink);
+  }
+  .poster-top span:first-child {
+    color: var(--cream);
+  }
+  .poster-top-end {
+    margin-left: auto;
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+  }
+  .stage > * {
+    grid-area: 1 / 1;
+  }
+
+  .name,
+  .name-outline {
+    font-family: var(--font-body);
+    font-weight: 900;
+    font-size: 11.2cqi;
+    line-height: 1;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+    padding-top: 0.12em;
+    transform: translateY(14%);
+  }
+  .name {
+    z-index: 1;
+    color: var(--cream);
+  }
+  .name-outline {
+    z-index: 3;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--cream);
+    pointer-events: none;
+  }
+  .ch {
+    display: inline-block;
+    animation: rise 1.1s var(--out) both;
+    animation-delay: calc(var(--i) * 32ms + 150ms);
+  }
+
+  .photo {
+    margin: 0;
+    z-index: 2;
+    width: 28cqi;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 6px;
+    transform: translateY(-22%);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+    animation: photo-in 1.3s var(--out) 0.35s both;
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0%;
+    transform-origin: 50% 0%;
+    transition: scale 0.7s var(--out);
+    animation: photo-zoom 1.8s var(--out) 0.35s both;
+  }
+  .poster:hover .photo img,
+  .poster:focus-visible .photo img {
+    scale: 1.06;
+  }
+
+  /* "Visitar portfolio": a pill over the portrait, on hover or focus. */
+  .visit {
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 6px 6px 22px;
+    border-radius: 999px;
+    background: var(--sheet);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.55);
+    opacity: 0;
+    transform: translateY(calc(-22cqi * 0.28 + 12px)) scale(0.94);
+    transition:
+      opacity 0.25s ease,
+      transform 0.45s var(--out);
+    pointer-events: none;
+  }
+  .visit b,
+  .cv-btn .disc {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--violet);
+    color: #fff;
+    font-weight: 500;
+  }
+  .poster:hover .visit,
+  .poster:focus-visible .visit {
+    opacity: 1;
+    transform: translateY(calc(-22cqi * 0.28)) scale(1);
+  }
+
+  .poster-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 6px;
+    animation: fade-up 1s var(--out) 0.9s both;
+  }
+  .role {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dash {
+    width: 22px;
+    height: 1px;
+    background: currentColor;
+  }
+  .go {
+    color: var(--muted-on-ink);
+    transition: color 0.25s ease;
+  }
+  .poster:hover .go,
+  .poster:focus-visible .go {
+    color: var(--cream);
+  }
+
+  /* ---------- Sheet ---------- */
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    background: var(--sheet);
+    color: var(--ink);
+    min-height: 0;
+    border-radius: 18px;
+    padding: 28px 28px 12px;
+    animation: sheet-in 1.1s var(--out) 0.2s both;
+  }
+  .links {
+    display: flex;
+    justify-content: flex-end;
+    gap: 22px;
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .links a {
+    position: relative;
+    color: inherit;
+    text-decoration: none;
+  }
+  .links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.35s var(--out);
+  }
+  .links a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .talk {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: 18px;
+    padding: clamp(22px, 6vh, 70px) 4px 16px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .intro {
+    font-size: clamp(24px, 2.05vw, 30px);
+    line-height: 1.18;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+  .intro :global(em) {
+    font-style: normal;
+    color: var(--violet-ink);
+  }
+
+  .cv {
+    flex: none;
+    margin-top: 22px;
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .cv-name {
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+  }
+  .cv-role {
+    color: var(--muted);
+    font-size: 14.5px;
+    margin-top: 2px;
+  }
+  .cv-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding: 6px 6px 6px 22px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--sheet);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      transform 0.4s var(--out),
+      background-color 0.3s;
+  }
+  .cv-btn:hover {
+    background: #000;
+  }
+  .cv-btn:active {
+    transform: scale(0.98);
+  }
+  .cv-btn .disc {
+    transition: transform 0.4s var(--out);
+  }
+  .cv-btn:hover .disc {
+    transform: translateY(3px);
+  }
+  .facts {
+    margin: 18px 0 0;
+    display: grid;
+    gap: 12px;
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 14.5px;
+  }
+  .facts dt {
+    color: var(--muted);
+    padding-top: 2px;
+  }
+  .facts dd {
+    margin: 0;
+  }
+
+  /* The conversation (markup from lib/kaleina.ts) */
+  .msgs {
+    display: flex;
+    flex-direction: column;
+  }
+  .msgs :global(.k-msg) {
+    max-width: 86%;
+    margin-top: 14px;
+    padding: 11px 15px;
+    font-size: 15.5px;
+    line-height: 1.45;
+    animation: msg-in 0.45s var(--out) both;
+  }
+  .msgs :global(.k-msg--user) {
+    align-self: flex-end;
+    background: var(--ink);
+    color: var(--sheet);
+    border-radius: 18px 18px 4px 18px;
+  }
+  .msgs :global(.k-msg--bot) {
+    align-self: flex-start;
+    background: var(--cream);
+    border-radius: 18px 18px 18px 4px;
+  }
+  .msgs :global(.k-card) {
+    align-self: flex-start;
+    margin-top: 10px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--sheet);
+    font-size: 14.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .msgs :global(.k-card:hover) {
+    background: #000;
+  }
+  .msgs :global(.k-typing) {
+    display: inline-flex;
+    gap: 4px;
+    padding: 14px 16px;
+  }
+  .msgs :global(.k-typing i) {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: blink 1s infinite;
+  }
+  .msgs :global(.k-typing i:nth-child(2)) {
+    animation-delay: 0.15s;
+  }
+  .msgs :global(.k-typing i:nth-child(3)) {
+    animation-delay: 0.3s;
+  }
+
+  .composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 6px 6px 6px 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .composer:focus-within {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 4px rgb(138 107 255 / 0.18);
+  }
+  .composer input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 15.5px;
+    color: var(--ink);
+    caret-color: var(--violet);
+    outline: none;
+  }
+  .composer input::placeholder {
+    color: var(--muted);
+  }
+  .composer button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--violet);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    transition:
+      transform 0.3s var(--out),
+      background-color 0.2s;
+  }
+  .composer button:hover {
+    background: var(--violet-ink);
+  }
+  .composer button:active {
+    transform: scale(0.92);
+  }
+  .composer button:disabled {
+    background: var(--lavender);
+    cursor: default;
+  }
+  .by {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  @keyframes msg-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+      opacity: 0;
+    }
+  }
+  @keyframes photo-in {
+    from {
+      clip-path: inset(100% 0 0 0 round 6px);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 6px);
+    }
+  }
+  @keyframes photo-zoom {
+    from {
+      transform: scale(1.2);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 980px) {
+    .frame {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+    .talk {
+      max-height: 72svh;
+      padding-top: 24px;
+    }
+    .poster {
+      min-height: calc(100svh - var(--top) - 36px);
+      padding: 8px 6px 10px;
+    }
+    .poster-top-end {
+      display: none;
+    }
+    .photo {
+      width: 40cqi;
+    }
+    .sheet {
+      padding: 24px 20px 12px;
+    }
+    .links {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+  }
+  @media (max-width: 560px) {
+    .name,
+    .name-outline {
+      font-size: 22cqi;
+      line-height: 0.86;
+      text-align: center;
+      transform: translateY(78%);
+    }
+    .nw {
+      display: block;
+    }
+    .nw:last-child {
+      font-size: 0.74em;
+    }
+    .photo {
+      width: 52cqi;
+    }
+    .poster-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+  }
+  /* No hover on touch: the pill stays out, the address at the bottom says where it goes. */
+  @media (hover: none) {
+    .go {
+      color: var(--cream);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .member *,
+    .member *::after {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
