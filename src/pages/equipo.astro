@@ -24,7 +24,8 @@ const careersHtml = careers.replace('<h1 class="h-display"', '<h2 class="h-displ
   <section class="team-hero" aria-labelledby="team-hero-title">
     <Container>
       <ul class="faces" aria-hidden="true">
-        {team.map((m, i) => <li style={`--i:${i}`}><img src={m.photo} alt="" width="96" height="96" decoding="async" /></li>)}
+        {/* Only the main team: the extras (reached from the phone's inbox) are left out. */}
+        {team.filter((m) => !m.extra).map((m, i) => <li style={`--i:${i}`}><img src={m.photo} alt="" width="96" height="96" decoding="async" /></li>)}
       </ul>
       <h1 id="team-hero-title">Las personas detrás de <em>HighBuilds</em></h1>
       <p class="lede">
