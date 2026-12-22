@@ -18,7 +18,7 @@
 // Layers: the nav is at z-index 100. «¿Te suena?» passes under it (90);
 // Contáctanos (contact-stack, 105) passes over it.
 import Logo from '../ui/Logo.astro';
-import { navLinks, aboutPages, cta, type MenuLink } from '../../data/site';
+import { navLinks, aboutPages, otherPages, cta, type MenuLink } from '../../data/site';
 import { servicePages } from '../../data/service-pages';
 
 interface Props {
@@ -28,11 +28,12 @@ interface Props {
 const { start = 'pill' } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => current === href;
-// "Servicios" and "Nosotros" open a menu with their pages (hover or focus);
+// "Servicios", "Nosotros" and "Otros" open a menu with their pages (hover or focus);
 // three small lines before the label say so.
 const menus: Record<string, MenuLink[]> = {
   '/servicios': servicePages.map((p) => ({ label: p.label, href: `/servicios/${p.slug}`, hint: p.hint })),
   '/nosotros': aboutPages,
+  [otherPages[0].href]: otherPages,
 };
 /** On the link's page or on one of its menu's pages (/blog/<slug> counts as /blog). */
 const inMenu = (href: string) =>
@@ -541,7 +542,7 @@ const inMenu = (href: string) =>
     background: var(--nav-link-active);
   }
 
-  /* "Servicios" and "Nosotros" menus: a light glass panel under the link, on
+  /* "Servicios", "Nosotros" and "Otros" menus: a light glass panel under the link, on
      hover or focus. A transparent strip above it keeps the pointer inside on
      the way down. */
   .nav__item--menu {

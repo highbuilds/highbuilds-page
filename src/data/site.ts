@@ -15,6 +15,10 @@ export const aboutPages: MenuLink[] = [
   { label: 'Equipo', href: '/equipo', hint: 'Las personas detrás de HighBuilds' },
   { label: 'Proyectos', href: '/proyectos', hint: 'Lo que hemos construido por cuenta propia' },
   { label: 'Blog', href: '/blog', hint: 'Ideas sobre software, IA y automatización' },
+];
+
+/** The "Otros" menu in the nav. "Otros" has no page of its own: it leads to the first one. */
+export const otherPages: MenuLink[] = [
   { label: 'Alianzas', href: '/alianzas', hint: 'Descuentos de la mano de nuestros aliados' },
 ];
 
@@ -24,6 +28,7 @@ export const navLinks: Link[] = [
   { label: 'HighPOS', href: '/highpos' },
   { label: 'Servicios', href: '/servicios' },
   { label: 'Nosotros', href: '/nosotros' },
+  { label: 'Otros', href: otherPages[0].href },
 ];
 
 /** Company contact data (from highbuilds.com). */

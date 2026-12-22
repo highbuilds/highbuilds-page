@@ -53,7 +53,7 @@ mientras siga conectado.
 - [ ] Las 25 páginas cargan (lista en `/sitemap.xml`).
 - [ ] Kaleina responde en `/chat`, en el globo y en el celular de Preguntas (en local no se
       puede probar: no hay `/api/chat` ni credenciales de Workers AI).
-- [ ] Redirecciones viejas: `/tyc/` → `/terminos/`, `/proyectos/` → `/nosotros/`,
+- [ ] Redirecciones viejas: `/tyc/` → `/terminos/`,
       `/en/blog/website-cost/` → `/blog/cuanto-cuesta-pagina-web/`, `/en/` → `/`.
 - [ ] Una URL que no existe da la 404 propia con estado 404.
 - [ ] Formulario de Contáctanos: abre WhatsApp (o el correo) y lleva a `/send/`, la URL de

@@ -1,6 +1,6 @@
 # Old highbuilds.com URLs (repo highbuilds/highbuilds-preview, sitemap of 2026-12)
 # that changed: the English version is gone, so each /en/ page goes to its
-# Spanish twin; /tyc/ and /proyectos/ moved. Read by the Workers static-assets
+# Spanish twin; /tyc/ moved. Read by the Workers static-assets
 # layer (wrangler.jsonc). Both forms, with and without the trailing slash.
 
 /en/ / 301
@@ -39,8 +39,6 @@
 /en/send /send/ 301
 /en/terms/ /terminos/ 301
 /en/terms /terminos/ 301
-/proyectos/ /nosotros/ 301
-/proyectos /nosotros/ 301
 /tyc/ /terminos/ 301
 /tyc /terminos/ 301
 # The advisory page moved under /servicios
