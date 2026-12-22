@@ -1,7 +1,7 @@
 ---
 // The team: on the left one poster per member (MemberHero), on the right one
-// phone where Kaleina answers about whoever is on screen. Used by /equipo and
-// by the Equipo section of /nosotros.
+// phone with a chat per member, answered by an AI in that member's voice
+// (worker/profiles.js). Used by /equipo and by the Equipo section of /nosotros.
 //
 // Wide screens: the posters stack (each sticks under the nav while the next
 // slides up over it, as Contáctanos covers the end of a page) and the phone
@@ -9,9 +9,13 @@
 // and once that poster is halfway up the phone it opens that member's chat.
 // Elsewhere: the posters in a column, then the phone on its inbox.
 //
+// The last poster stands for the rest of the team (`extra` members): the
+// phone stays on the inbox there, and opening one of their chats puts their
+// poster in its place. Opening a stacked member's chat goes to their poster.
+//
 // Each member has their own conversation, kept between visits (localStorage).
 import MemberHero from './MemberHero.astro';
-import { team } from '../../../data/team';
+import { team, type TeamMember } from '../../../data/team';
 
 interface Props {
   id?: string;
@@ -21,7 +25,22 @@ interface Props {
 
 const { id, heading = false } = Astro.props;
 // What the phone's script needs from each member.
-const chats = team.map((m) => ({
+const stacked = team.filter((m) => !m.extra);
+const extras = team.filter((m) => m.extra);
+// The stand-in on the last place of the stack.
+const rest: TeamMember = {
+  slug: 'resto',
+  name: ['Resto del', 'equipo'],
+  fullName: 'El resto del equipo',
+  title: 'HighBuilds',
+  role: 'Pregunta por el resto del equipo',
+  photo: '/media/team/rest-poster.svg',
+  photoAlt: '',
+  email: '',
+  questions: [],
+};
+// Stacked members first: a chat's index is its poster's place in the stack.
+const chats = [...stacked, ...extras].map((m) => ({
   slug: m.slug,
   given: m.name[0],
   name: m.name.join(' '),
@@ -55,12 +74,14 @@ const chats = team.map((m) => ({
   }
   <div class="team-stack">
     <div class="posters">
-      {team.map((member, i) => <MemberHero member={member} first={i === 0 && !heading} />)}
+      {stacked.map((member, i) => <MemberHero member={member} first={i === 0 && !heading} />)}
+      <MemberHero member={rest} slot />
+      {extras.map((member) => <MemberHero member={member} slot hidden />)}
     </div>
 
     <div class="dock">
       <div class="dock-panel">
-        <aside class="phone" aria-label="Chat con Kaleina sobre el equipo" data-phone data-view="inbox">
+        <aside class="phone" aria-label="Chats con el equipo" data-phone data-view="inbox">
           <div class="screen">
             <div class="status" aria-hidden="true">
               <span data-clock>9:41</span>
@@ -73,7 +94,7 @@ const chats = team.map((m) => ({
               <div class="view inbox" data-inbox>
                 <header class="inbox-head">
                   <p class="inbox-title">Chats</p>
-                  <p class="inbox-sub">Kaleina te cuenta de cada persona del equipo</p>
+                  <p class="inbox-sub">Escríbele a cada persona del equipo; responde su IA</p>
                 </header>
                 <ul class="rows" data-rows></ul>
               </div>
@@ -82,9 +103,9 @@ const chats = team.map((m) => ({
               <div class="view convo" data-chat inert>
                 <header class="head">
                   <button class="back" type="button" aria-label="Volver a los chats" data-back>‹</button>
-                  <img src="/images/kaleina-bubble.webp" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                  <img src="/media/team/kaleina-poster.webp" alt="" width="40" height="40" loading="lazy" decoding="async" data-avatar />
                   <div>
-                    <p class="who">Kaleina</p>
+                    <p class="who" data-who>Kaleina</p>
                     <p class="sub" data-sub>IA de HighBuilds</p>
                   </div>
                 </header>
@@ -100,12 +121,12 @@ const chats = team.map((m) => ({
                     </a>
                     <dl class="facts" data-cv-facts></dl>
                   </div>
-                  <div class="msgs" role="log" aria-live="polite" aria-label="Conversación con Kaleina" data-log></div>
+                  <div class="msgs" role="log" aria-live="polite" aria-label="Conversación" data-log></div>
                   <div class="chips" data-chips></div>
                 </div>
 
                 <form class="composer" data-ask>
-                  <label class="visually-hidden" for="team-ask">Escríbele a Kaleina</label>
+                  <label class="visually-hidden" for="team-ask">Escribe tu mensaje</label>
                   <input id="team-ask" name="q" type="text" autocomplete="off" maxlength="400" />
                   <button type="submit" aria-label="Enviar mensaje">↑</button>
                 </form>
@@ -138,7 +159,14 @@ const chats = team.map((m) => ({
   const root = document.querySelector<HTMLElement>('[data-team]');
   if (root) {
     const members: Chat[] = JSON.parse(root.dataset.team!);
-    const posters = [...root.querySelectorAll<HTMLElement>('[data-member]')];
+    const all = [...root.querySelectorAll<HTMLElement>('[data-member]')];
+    // The stack: one poster per stacked member, then the shared last place,
+    // which shows the stand-in or the poster of an `extra` member.
+    const posters = all.filter((p) => !('slot' in p.dataset));
+    const slot = all.filter((p) => 'slot' in p.dataset);
+    const last = posters.length;
+    let shown = slot[0];
+    const posterAt = (i: number) => (i < last ? posters[i] : shown);
     const stack = root.querySelector<HTMLElement>('.team-stack')!;
     const phone = root.querySelector<HTMLElement>('[data-phone]')!;
     const $ = <T extends HTMLElement = HTMLElement>(sel: string) => phone.querySelector<T>(sel)!;
@@ -160,12 +188,13 @@ const chats = team.map((m) => ({
     const store = (m: Chat) => `hb-kaleina-${m.slug}`;
     const saved = (m: Chat) => loadItems(store(m), true);
     const busy = new Set<string>();
-    let current = -1;
+    let current = -1; // the chat that is open, an index of `members`
+    let place = -1; // the place of the stack on screen (wide screens)
 
     const cardsFor = (m: Chat) => {
-      const extra: Record<string, Card> = { contacto: { label: 'Escribirle', href: `mailto:${m.email}` } };
-      if (m.projects) extra.portfolio = { label: 'Ver proyectos', href: m.projects, external: true };
-      if (m.cv) extra.cv = { label: 'Descargar CV', href: m.cv.href, download: true };
+      const extra: Record<string, Card> = { contacto: { label: m.self ? 'Escribirnos' : 'Escribirme', href: `mailto:${m.email}` } };
+      if (m.projects) extra.portfolio = { label: 'Ver mis proyectos', href: m.projects, external: true };
+      if (m.cv) extra.cv = { label: 'Descargar mi CV', href: m.cv.href, download: true };
       return extra;
     };
 
@@ -184,8 +213,12 @@ const chats = team.map((m) => ({
     const open = (i: number) => {
       current = i;
       const m = members[i];
-      $('[data-sub]').textContent = m.self ? 'IA de HighBuilds' : `IA de HighBuilds · sobre ${m.given}`;
-      $('[data-greeting]').textContent = `Hola. Soy Kaleina, la IA de HighBuilds. ¿Qué quieres saber sobre ${m.self ? 'mí' : m.given}?`;
+      $<HTMLImageElement>('[data-avatar]').src = m.photo;
+      $('[data-who]').textContent = m.name;
+      $('[data-sub]').textContent = m.self ? 'IA de HighBuilds' : `IA · responde como ${m.given}`;
+      $('[data-greeting]').textContent = m.self
+        ? 'Hola. Soy Kaleina, la IA de HighBuilds. ¿Qué quieres saber sobre mí?'
+        : `Hola, soy ${m.given}. ¿Qué quieres saber sobre mí?`;
       const cv = $('[data-cv]');
       cv.hidden = !m.cv;
       if (m.cv) {
@@ -197,16 +230,25 @@ const chats = team.map((m) => ({
           .join('');
       }
       chips.innerHTML = m.questions.map((q) => `<button type="button">${formatText(q)}</button>`).join('');
-      input.placeholder = m.self ? 'Pregúntame algo…' : `Pregunta por ${m.given}…`;
+      input.placeholder = 'Escribe un mensaje…';
       renderLog(m);
+    };
+
+    // The last place of the stack: an `extra` member's poster, or the stand-in.
+    const showInSlot = (i: number) => {
+      const next = (i >= last && slot.find((p) => p.dataset.member === members[i].slug)) || slot[0];
+      if (next === shown) return;
+      shown.hidden = true;
+      next.hidden = false;
+      shown = next;
     };
 
     // The inbox, WhatsApp style: who, and the last thing said.
     const renderInbox = (marked: number) => {
       rows.innerHTML = members
         .map((m, i) => {
-          const last = [...saved(m)].reverse().find((item) => item.role !== 'card') as { text: string } | undefined;
-          const preview = last ? last.text.replace(/\s+/g, ' ').slice(0, 80) : m.self ? 'Pregúntame algo…' : `Pregunta por ${m.given}…`;
+          const lastSaid = [...saved(m)].reverse().find((item) => item.role !== 'card') as { text: string } | undefined;
+          const preview = lastSaid ? lastSaid.text.replace(/\s+/g, ' ').slice(0, 80) : 'Escríbele…';
           return `<li><button type="button" class="row${i === marked ? ' is-marked' : ''}" data-row="${i}">
             <img src="${m.photo}" alt="" width="44" height="44" loading="lazy" decoding="async">
             <span class="row-text"><b>${formatText(m.name)}</b><small>${formatText(preview)}</small></span>
@@ -225,7 +267,8 @@ const chats = team.map((m) => ({
 
     // Wide screens: the poster on screen decides the conversation. While the
     // next poster comes up the phone shows the inbox; the chat opens once that
-    // poster's top passes the middle of the phone.
+    // poster's top passes the middle of the phone. On the last place there is
+    // no chat until the visitor picks one from the inbox.
     let byHand = false; // the visitor went to the inbox themselves
     let lastRising = -1;
     let lastY = window.scrollY;
@@ -235,24 +278,29 @@ const chats = team.map((m) => ({
       const middle = box.top + box.height / 2;
       let active = 0;
       let rising = -1;
-      posters.forEach((p, i) => {
-        if (!i) return;
-        const top = p.getBoundingClientRect().top;
+      for (let i = 1; i <= last; i++) {
+        const top = posterAt(i).getBoundingClientRect().top;
         if (top <= middle) active = i;
         else if (top < box.bottom && rising < 0) rising = i;
-      });
+      }
       const down = window.scrollY >= lastY;
       lastY = window.scrollY;
-      if (active !== current) {
-        open(active);
+      if (active !== place) {
+        place = active;
         byHand = false;
+        showInSlot(-1);
+        if (active < last) open(active);
+        else {
+          current = -1;
+          renderInbox(-1);
+        }
       }
       if (rising !== lastRising) {
         lastRising = rising;
         byHand = false;
-        if (rising >= 0) renderInbox(down ? rising : current);
+        if (rising >= 0) renderInbox(down ? (rising < last ? rising : -1) : current);
       }
-      if (!byHand) show(rising >= 0 ? 'inbox' : 'chat');
+      if (!byHand) show(rising >= 0 || current < 0 ? 'inbox' : 'chat');
     };
     let queued = false;
     const onScroll = () => {
@@ -268,7 +316,7 @@ const chats = team.map((m) => ({
 
     const start = () => {
       if (wide.matches) {
-        current = -1;
+        place = -1;
         lastRising = -2;
         sync();
       } else {
@@ -290,18 +338,19 @@ const chats = team.map((m) => ({
       const row = (e.target as HTMLElement).closest<HTMLElement>('[data-row]');
       if (!row) return;
       const i = Number(row.dataset.row);
+      const target = Math.min(i, last); // its place in the stack
       byHand = false;
-      if (wide.matches && i !== current) {
-        // Bring that member's poster up: the scroll then opens their chat.
+      if (wide.matches && target !== place) {
+        // Bring that poster up; the scroll then settles the phone.
         const pad = parseFloat(getComputedStyle(stack).paddingTop) || 0;
-        const top = stack.getBoundingClientRect().top + window.scrollY + i * posters[0].offsetHeight;
+        const top = stack.getBoundingClientRect().top + window.scrollY + target * posters[0].offsetHeight;
         window.scrollTo({ top: Math.round(top + pad - parseFloat(getComputedStyle(posters[0]).top || '0')), behavior: 'instant' });
         lastRising = -2;
         sync();
-      } else {
-        open(i);
-        show('chat');
       }
+      showInSlot(i);
+      open(i);
+      show('chat');
     });
 
     const ask = async (text: string) => {

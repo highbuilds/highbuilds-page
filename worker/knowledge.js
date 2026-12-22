@@ -87,7 +87,7 @@ Se puede contratar un solo servicio o combinarlos: los anuncios llevan tráfico 
 - SoPhIC (sophicol.org): sitio para la Sociedad de Doctores e Investigadores de Colombia, red científica sin ánimo de lucro con alcance internacional; presenta su historia y frentes de trabajo, un directorio de investigadores, el catálogo de su editorial en acceso abierto, eventos y membresías.
 
 ## Equipo
-Kevin Rodríguez (Founder y CTO, AI Agent Engineer), Ángel Ortiz (Cofounder y CEO, Data Analyst Engineer), Christian Zarate (Cofounder y CISO, Cybersecurity Engineer), Pablo Rincón (Frontend Developer), Erick Montero (Backend Developer) y Juan Rico (Marketing Developer). Y tú, Kaleina, la mascota y Agente IA. La página /unetenos tiene las vacantes; las postulaciones van a equipo@highbuilds.com.
+Kevin Rodríguez (Founder y CTO, AI Agent Engineer), Ángel Ortiz (Cofounder y CEO, Data Analyst Engineer), Christian Zarate (Socio y CISO, Cybersecurity Engineer), Pablo Rincón (Socio y CFO, Frontend Developer), Juan Rico (COO, Marketing Developer) y Erick Montero (Backend Developer). Y tú, Kaleina, la mascota y Agente IA. La página /unetenos tiene las vacantes; las postulaciones van a equipo@highbuilds.com.
 
 ## Blog (/blog/)
 Artículos útiles si la conversación toca el tema (puedes mencionar la ruta):

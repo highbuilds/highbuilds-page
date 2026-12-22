@@ -10,9 +10,12 @@ interface Props {
   member: TeamMember;
   /** The first one loads its portrait eagerly. */
   first?: boolean;
+  /** Shares the last place of the stack (TeamStack): the stand-in, or a member shown in its place. */
+  slot?: boolean;
+  hidden?: boolean;
 }
 
-const { member: m, first = false } = Astro.props;
+const { member: m, first = false, slot = false, hidden = false } = Astro.props;
 const words = m.name.map((w, wi) => (wi < m.name.length - 1 ? `${w}/` : w).toUpperCase());
 const letters = words.map((w, wi) => {
   const offset = words.slice(0, wi).join('').length;
@@ -35,6 +38,8 @@ const link = m.portfolio
   id={m.slug}
   aria-labelledby={`${m.slug}-name`}
   data-member={m.slug}
+  data-slot={slot ? '' : undefined}
+  hidden={hidden}
   style={`--name: ${oneLine.toFixed(2)}cqi; --name-phone: ${perWord.toFixed(2)}cqi`}
 >
   <div class="frame">
@@ -57,7 +62,7 @@ const link = m.portfolio
         <figure class="photo">
           <img
             src={m.photo}
-            alt={`Retrato de ${m.name.join(' ')}`}
+            alt={m.photoAlt ?? `Retrato de ${m.name.join(' ')}`}
             width="800"
             height="800"
             loading={first ? 'eager' : 'lazy'}
@@ -69,8 +74,8 @@ const link = m.portfolio
           {letters.map((w) => <span class="nw">{w.map(({ l, i }) => <span class="ch" style={`--i:${i}`}>{l}</span>)}</span>)}
         </span>
 
-        {m.portfolio && <span class="visit" aria-hidden="true">Visitar portfolio <b>↗</b></span>}
       </div>
+      {m.portfolio && <span class="visit" aria-hidden="true">Visitar portfolio <b>↗</b></span>}
 
       <div class="poster-bottom meta">
         <span class="role"><span class="dash" aria-hidden="true"></span>{m.role}</span>
@@ -107,6 +112,9 @@ const link = m.portfolio
       height: 100%;
       min-height: 0;
     }
+  }
+  .member[hidden] {
+    display: none;
   }
   .member p,
   .member h2 {
@@ -233,8 +241,12 @@ const link = m.portfolio
     scale: 1.06;
   }
 
-  /* "Visitar portfolio": a pill over the portrait, on hover or focus. */
+  /* "Visitar portfolio": a pill in the empty lower part of the poster, clear
+     of the portrait and the name, on hover or focus. */
   .visit {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(56px, 13%, 110px);
     z-index: 4;
     display: inline-flex;
     align-items: center;
@@ -248,7 +260,7 @@ const link = m.portfolio
     white-space: nowrap;
     box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.55);
     opacity: 0;
-    transform: translateY(calc(-22cqi * 0.28 + 12px)) scale(0.94);
+    transform: translate(-50%, 12px) scale(0.94);
     transition:
       opacity 0.25s ease,
       transform 0.45s var(--out);
@@ -267,7 +279,7 @@ const link = m.portfolio
   .poster:hover .visit,
   .poster:focus-visible .visit {
     opacity: 1;
-    transform: translateY(calc(-22cqi * 0.28)) scale(1);
+    transform: translate(-50%, 0) scale(1);
   }
 
   .poster-bottom {
