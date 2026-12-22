@@ -1,10 +1,12 @@
 ---
-// One team member on /equipo: the hero of their portfolio (kevin.highbuilds.com,
+// One team member: the hero of their portfolio (kevin.highbuilds.com,
 // repo portfolio-kevin, Hero.astro), with its own palette. Left, the poster:
 // one link to the portfolio, "Visitar portfolio" on hover. Right, a phone
 // with a chat: Kaleina answers about the member from their CV, or from their
 // card on the site if there is no CV yet (worker/profiles.js, `topic` = the
-// member's slug), and offers the CV to download. Each member's conversation is kept apart from the site's.
+// member's slug), and offers the CV to download. Each member's conversation
+// is kept apart from the site's. Kaleina's own section (`self`) has no topic:
+// she speaks about herself. Several of them stack: see TeamStack.astro.
 import type { TeamMember } from '../../../data/team';
 
 interface Props {
@@ -20,6 +22,16 @@ const letters = words.map((w, wi) => {
   return [...w].map((l, i) => ({ l, i: offset + i }));
 });
 const given = m.name[0];
+// The name fills the poster's width: one line on wide screens, one word per
+// line on phones (the later words at 0.74em). Sizes in cqi, capped by the
+// name's length so a long one still fits (about 0.6em per letter).
+const oneLine = Math.min(11.2, 170 / words.join('').length);
+const perWord = Math.min(22, 150 / Math.max(...words.map((w, wi) => w.length * (wi ? 0.74 : 1))));
+const Poster = m.portfolio ? 'a' : 'div';
+const link = m.portfolio
+  ? { href: m.portfolio, target: '_blank', rel: 'noopener', 'aria-label': `Visitar el portfolio de ${m.fullName}` }
+  : {};
+const about = m.self ? 'mí' : given;
 ---
 
 <section
@@ -27,14 +39,17 @@ const given = m.name[0];
   id={m.slug}
   aria-labelledby={`${m.slug}-name`}
   data-member={m.slug}
+  style={`--name: ${oneLine.toFixed(2)}cqi; --name-phone: ${perWord.toFixed(2)}cqi`}
+  data-topic={m.self ? undefined : m.slug}
   data-cv={m.cv}
   data-projects={m.projects ?? m.portfolio}
   data-email={m.email}
 >
   <div class="frame">
-    <a class="poster" href={m.portfolio} target="_blank" rel="noopener" aria-label={`Visitar el portfolio de ${m.fullName}`}>
+    <Poster class="poster" {...link}>
       <div class="poster-top meta">
         <span>{m.name.join(' ')}</span>
+        {m.badge && <span class="badge">{m.badge}</span>}
         {m.city && <span>{m.city}</span>}
         <span class="poster-top-end">{m.title}</span>
       </div>
@@ -62,17 +77,17 @@ const given = m.name[0];
           {letters.map((w) => <span class="nw">{w.map(({ l, i }) => <span class="ch" style={`--i:${i}`}>{l}</span>)}</span>)}
         </span>
 
-        <span class="visit" aria-hidden="true">Visitar portfolio <b>↗</b></span>
+        {m.portfolio && <span class="visit" aria-hidden="true">Visitar portfolio <b>↗</b></span>}
       </div>
 
       <div class="poster-bottom meta">
         <span class="role"><span class="dash" aria-hidden="true"></span>{m.role}</span>
-        <span class="go" aria-hidden="true">{new URL(m.portfolio).host} ↗</span>
+        {m.portfolio && <span class="go" aria-hidden="true">{new URL(m.portfolio).host} ↗</span>}
       </div>
-    </a>
+    </Poster>
 
     <div class="dock">
-      <aside class="phone" aria-label={`Chat con Kaleina sobre ${given}`}>
+      <aside class="phone" aria-label={m.self ? 'Chat con Kaleina' : `Chat con Kaleina sobre ${given}`}>
         <div class="screen">
           <div class="status" aria-hidden="true">
             <span data-clock>9:41</span>
@@ -84,12 +99,12 @@ const given = m.name[0];
             <img src="/images/kaleina-bubble.webp" alt="" width="40" height="40" loading="lazy" decoding="async" />
             <div>
               <p class="who">Kaleina</p>
-              <p class="sub">IA de HighBuilds · sobre {given}</p>
+              <p class="sub">IA de HighBuilds{!m.self && ` · sobre ${given}`}</p>
             </div>
           </header>
 
           <div class="talk" data-member-chat>
-            <div class="k-msg k-msg--bot">Hola. Soy Kaleina, la IA de HighBuilds. ¿Qué quieres saber sobre {given}?</div>
+            <div class="k-msg k-msg--bot">Hola. Soy Kaleina, la IA de HighBuilds. ¿Qué quieres saber sobre {about}?</div>
             {m.cv && (
               <a class="file" href={m.cv} download>
                 <span class="file-ico" aria-hidden="true">PDF</span>
@@ -109,14 +124,14 @@ const given = m.name[0];
           </div>
 
           <form class="composer" data-member-ask>
-            <label class="visually-hidden" for={`${m.slug}-ask`}>Pregúntale a Kaleina por {given}</label>
+            <label class="visually-hidden" for={`${m.slug}-ask`}>{m.self ? 'Pregúntale a Kaleina' : `Pregúntale a Kaleina por ${given}`}</label>
             <input
               id={`${m.slug}-ask`}
               name="q"
               type="text"
               autocomplete="off"
               maxlength="400"
-              placeholder={`Pregunta por ${given}…`}
+              placeholder={m.self ? 'Pregúntame algo…' : `Pregunta por ${given}…`}
             />
             <button type="submit" aria-label="Enviar mensaje">↑</button>
           </form>
@@ -134,12 +149,11 @@ const given = m.name[0];
 
   // One chat per member: its own conversation, and Kaleina answers from that member's CV.
   for (const el of document.querySelectorAll<HTMLElement>('[data-member]')) {
-    const topic = el.dataset.member!;
-    const opts = { store: `hb-kaleina-${topic}`, topic };
+    const opts = { store: `hb-kaleina-${el.dataset.member}`, topic: el.dataset.topic };
     const extra: Record<string, Card> = {
-      portfolio: { label: 'Ver proyectos', href: el.dataset.projects!, external: true },
       contacto: { label: 'Escribirle', href: `mailto:${el.dataset.email}` },
     };
+    if (el.dataset.projects) extra.portfolio = { label: 'Ver proyectos', href: el.dataset.projects, external: true };
     if (el.dataset.cv) extra.cv = { label: 'Descargar CV', href: el.dataset.cv, download: true };
     const scroller = el.querySelector<HTMLElement>('[data-member-chat]')!;
     const log = el.querySelector<HTMLElement>('[data-member-log]')!;
@@ -210,8 +224,20 @@ const given = m.name[0];
     font-size: 17px;
     line-height: 1.55;
   }
-  .member + .member {
+  /* `~`, not `+`: Astro puts this component's <script> after the first one. */
+  .member ~ .member {
     padding-top: 12px;
+  }
+  /* Stacked (TeamStack.astro): each one stays put under the nav while the
+     next slides up over it, the way Contáctanos covers the end of a page.
+     Only where the frame fills the screen; the stack leaves the nav's room. */
+  @media (min-width: 981px) and (min-height: 760px) {
+    :global(.team-stack) > .member {
+      position: sticky;
+      top: calc(var(--top) - 12px);
+      padding-top: 12px;
+      background: var(--paper);
+    }
   }
   .member p,
   .member h2 {
@@ -252,8 +278,8 @@ const given = m.name[0];
     text-decoration: none;
     transition: background-color 0.4s var(--out);
   }
-  .poster:hover,
-  .poster:focus-visible {
+  a.poster:hover,
+  a.poster:focus-visible {
     background: rgb(236 231 220 / 0.05);
   }
   .poster:focus-visible {
@@ -263,8 +289,17 @@ const given = m.name[0];
 
   .poster-top {
     display: flex;
+    align-items: center;
     gap: 28px;
     color: var(--muted-on-ink);
+  }
+  .badge {
+    margin-left: -14px;
+    padding: 3px 10px;
+    border: 1px solid rgb(236 231 220 / 0.3);
+    border-radius: 999px;
+    color: var(--cream);
+    font-size: 11px;
   }
   .poster-top span:first-child {
     color: var(--cream);
@@ -287,7 +322,7 @@ const given = m.name[0];
   .name-outline {
     font-family: var(--font-body);
     font-weight: 900;
-    font-size: 11.2cqi;
+    font-size: var(--name);
     line-height: 1;
     letter-spacing: -0.055em;
     white-space: nowrap;
@@ -330,8 +365,8 @@ const given = m.name[0];
     transition: scale 0.7s var(--out);
     animation: photo-zoom 1.8s var(--out) 0.35s both;
   }
-  .poster:hover .photo img,
-  .poster:focus-visible .photo img {
+  a.poster:hover .photo img,
+  a.poster:focus-visible .photo img {
     scale: 1.06;
   }
 
@@ -806,7 +841,7 @@ const given = m.name[0];
   @media (max-width: 560px) {
     .name,
     .name-outline {
-      font-size: 22cqi;
+      font-size: var(--name-phone);
       line-height: 0.86;
       text-align: center;
       transform: translateY(78%);
@@ -814,7 +849,7 @@ const given = m.name[0];
     .nw {
       display: block;
     }
-    .nw:last-child {
+    .nw + .nw {
       font-size: 0.74em;
     }
     .photo {

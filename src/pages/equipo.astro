@@ -2,8 +2,7 @@
 // /equipo: one section per team member, each built like the hero of that
 // member's portfolio (data/team.ts). One of the pages under "Nosotros" in the nav.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import MemberHero from '../components/sections/team/MemberHero.astro';
-import { team } from '../data/team';
+import TeamStack from '../components/sections/team/TeamStack.astro';
 ---
 
 <BaseLayout
@@ -11,5 +10,5 @@ import { team } from '../data/team';
   description="Las personas detrás de HighBuilds: quiénes diseñan, construyen y acompañan cada proyecto."
 >
   <h1 class="visually-hidden">Equipo de HighBuilds</h1>
-  {team.map((member, i) => <MemberHero member={member} first={i === 0} />)}
+  <TeamStack />
 </BaseLayout>
