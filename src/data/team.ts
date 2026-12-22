@@ -111,9 +111,9 @@ export const team: TeamMember[] = [
     questions: ['¿Qué haces en HighBuilds?', '¿Qué tecnologías manejas?', '¿Dónde veo tu trabajo?', '¿Estás disponible para contratar?'],
   },
   {
-    slug: 'juan',
-    name: ['Juan', 'Rico'],
-    fullName: 'Juan Rico',
+    slug: 'sebastian',
+    name: ['Sebastián', 'Rico'],
+    fullName: 'Sebastián Rico',
     badge: 'Interno',
     title: 'COO · HighBuilds',
     role: 'Marketing Developer · Marketing y desarrollo',

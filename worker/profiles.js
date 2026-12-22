@@ -4,6 +4,7 @@
 // `topic: '<slug>'` and this prompt replaces the site-wide one (knowledge.js).
 // The text under each member is ALL the model may say about them: to let it
 // say something new, write it here; to stop it, remove it. Frozen per deploy.
+// Each member fills in and approves theirs: docs/fichas-equipo/.
 
 // `cv`: the member has a CV in PDF on the site ([[cv]] button).
 // `portfolio`: there is a portfolio to send people to ([[portfolio]] button).
@@ -141,7 +142,7 @@ export const PROFILE_PROMPTS = {
     ],
     portfolio: 'github.com/Giiooms',
   }),
-  juan: card('Juan Rico', 'Juan', {
+  sebastian: card('Sebastián Rico', 'Sebastián', {
     post: 'COO (interno)',
     skills: [
       'Perfil: Marketing Developer.',
