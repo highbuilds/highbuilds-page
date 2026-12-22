@@ -19,7 +19,7 @@ export const aboutPages: MenuLink[] = [
 
 /** The "Otros" menu in the nav: the sections of /otros. */
 export const otherPages: MenuLink[] = [
-  { label: 'Noticias', href: '/otros#noticias', hint: 'Lo nuevo de HighBuilds: productos, proyectos y más' },
+  { label: 'Noticias', href: '/noticias', hint: 'Lo nuevo de HighBuilds: productos, proyectos y más' },
   { label: 'HighBuilds Jugo', href: '/otros#jugo', hint: 'El programa para que tu emprendimiento sea empresa' },
   { label: 'HighSkul', href: '/otros#highskul', hint: 'Nuestro lugar de cursos, próximamente' },
   { label: 'Alianzas', href: '/otros#alianzas', hint: 'Descuentos de la mano de nuestros aliados' },

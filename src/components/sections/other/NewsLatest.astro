@@ -1,0 +1,43 @@
+---
+// The latest piece of news, first on /otros: the entry on the left and, on
+// the right, the way to the full list (/noticias).
+import Container from '../../ui/Container.astro';
+import Button from '../../ui/Button.astro';
+import NewsEntry from './NewsEntry.astro';
+import { sortedNews } from '../../../data/news';
+
+const latest = sortedNews[0];
+---
+
+<section id="noticias" class="latest" aria-labelledby="noticias-title">
+  <Container>
+    <h2 id="noticias-title" class="visually-hidden">Noticias</h2>
+    <div class="card hb-card--solid">
+      <NewsEntry item={latest} level={3} />
+      <Button href="/noticias" variant="secondary" size="lg">Ver todas las noticias →</Button>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .latest {
+    padding: calc(var(--nav-height) + var(--space-2xl)) 0 var(--space-2xl);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-l);
+    padding: var(--space-l) var(--space-xl);
+  }
+  @media (max-width: 760px) {
+    .card {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+      gap: var(--space-s);
+      padding: var(--space-m);
+    }
+  }
+</style>

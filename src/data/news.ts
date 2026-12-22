@@ -1,5 +1,6 @@
-// Noticias (/otros#noticias): everything new at HighBuilds, one flat list.
-// To publish: add an entry here; the page orders them newest first. Only
+// Noticias (/noticias, and the latest one on /otros): everything new at
+// HighBuilds, one flat list. To publish: add an entry here; `sortedNews`
+// orders them newest first. Only
 // what is already public goes here, with the date it went out.
 
 export type NewsKind = 'Producto' | 'Proyecto' | 'Servicios' | 'Equipo' | 'Empresa' | 'Alianzas' | 'Blog';
@@ -106,3 +107,13 @@ export const news: NewsItem[] = [
     link: { label: 'Leer el artículo', href: '/blog/chatbot-con-datos-de-tu-empresa/' },
   },
 ];
+
+/** Newest first. Stable: entries of the same day keep the order above. */
+export const sortedNews: NewsItem[] = [...news].sort((a, b) => b.date.localeCompare(a.date));
+
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/** '2026-12-22' -> '22 dic 2026'. */
+export function newsDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}

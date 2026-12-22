@@ -1,0 +1,14 @@
+---
+// /noticias: everything new at HighBuilds, newest first (News). The "Otros"
+// menu in the nav leads here, and so does the latest one on /otros.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import News from '../components/sections/other/News.astro';
+---
+
+<BaseLayout
+  title="Noticias · HighBuilds"
+  description="Lo nuevo de HighBuilds: productos, proyectos, aplicaciones y todo lo que vamos publicando, de lo más reciente a lo más antiguo."
+  contact={false}
+>
+  <News />
+</BaseLayout>
