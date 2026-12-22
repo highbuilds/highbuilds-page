@@ -37,12 +37,15 @@ src/css/chat.css
 
 | Modelo | Neuronas por mensaje (aprox.) | Mensajes/día con el tope |
 |---|---|---|
-| `@cf/qwen/qwen3-30b-a3b-fp8` (actual) | ~13–25 | ~400–700 |
+| `@cf/zai-org/glm-4.7-flash` (actual) | ~16–30 | ~300–550 |
+| `@cf/google/gemma-4-26b-a4b-it` | ~25–40 | ~220–360 |
 | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | ~80–180 | ~60–100 |
 
-Qwen3 razona antes de responder si no se le indica lo contrario; el Worker le añade
-`/no_think` y quita cualquier bloque `<think>` que llegue. Si tras desplegar las respuestas
-salen raras, vuelve a Llama cambiando solo esa variable. Precios:
+GLM y Gemma 4 razonan antes de responder si no se les indica lo contrario; el Worker manda
+`chat_template_kwargs: { enable_thinking: false }` y quita cualquier bloque `<think>` que
+llegue. Cloudflare retira modelos: `qwen3-30b-a3b-fp8`, el anterior, dejó de responder el
+2026-11-20 (error 5028) y el chat cayó hasta cambiarlo. Si vuelve a pasar, elige otro del
+catálogo, cambia solo esa variable y añade su precio a `budget.js`. Precios:
 https://developers.cloudflare.com/workers-ai/platform/pricing/
 
 Más adelante, para usar Claude (de pago, sin tope): `CHAT_PROVIDER` → `"auto"` y

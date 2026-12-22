@@ -12,7 +12,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 const DEFAULT_CLAUDE_MODEL = 'claude-opus-5';
-const DEFAULT_WORKERS_AI_MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
+const DEFAULT_WORKERS_AI_MODEL = '@cf/zai-org/glm-4.7-flash';
 // replies are a few sentences; output neurons are the priciest part
 export const WORKERS_AI_MAX_TOKENS = 512;
 export const workersAIModel = (env) => env.WORKERS_AI_MODEL || DEFAULT_WORKERS_AI_MODEL;
@@ -74,14 +74,15 @@ async function* streamClaude(env, { system, context, messages, signal }) {
 // if the model reports it, the real completion token count (for the budget).
 async function* streamWorkersAI(env, { system, context, messages, signal, usage = {} }) {
   const model = workersAIModel(env);
-  // Qwen3 reasons before answering unless told not to; those hidden tokens
-  // would cost neurons for nothing in a chat.
-  const noThink = /qwen3/i.test(model) ? '\n\n/no_think' : '';
+  // GLM and Gemma 4 reason before answering unless told not to: the hidden
+  // tokens cost neurons and can use up max_tokens, leaving no answer at all.
+  // Models that don't reason ignore the flag (tried on 2026-12-21).
   const body = await env.AI.run(model, {
-    messages: [{ role: 'system', content: `${system}\n\n${context}${noThink}` }, ...messages],
+    messages: [{ role: 'system', content: `${system}\n\n${context}` }, ...messages],
     stream: true,
     max_tokens: WORKERS_AI_MAX_TOKENS,
     temperature: 0.4,
+    chat_template_kwargs: { enable_thinking: false },
   });
   usage.outChars = 0;
 
@@ -111,7 +112,7 @@ async function* streamWorkersAI(env, { system, context, messages, signal, usage 
   }
 }
 
-// Reasoning models (e.g. Qwen3) may stream <think>…</think> before the answer;
+// Reasoning models may stream <think>…</think> before the answer;
 // the visitor should only see the answer. One filter per stream (tags can be
 // split across chunks, so a trailing partial tag is held back).
 function createThinkingFilter() {
@@ -154,7 +155,7 @@ function parseWorkersAILine(line, usage) {
     if (json.usage?.completion_tokens) usage.outTokens = json.usage.completion_tokens;
     const delta = json.choices?.[0]?.delta;
     // count hidden reasoning too: it is billed like the answer
-    usage.outChars += (delta?.reasoning_content || '').length;
+    usage.outChars += (delta?.reasoning_content || delta?.reasoning || '').length;
     const text = typeof json.response === 'string' ? json.response : delta?.content || '';
     usage.outChars += text.length;
     return text;

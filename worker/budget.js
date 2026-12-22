@@ -15,7 +15,8 @@
 // https://developers.cloudflare.com/workers-ai/platform/pricing/
 const NEURONS_PER_M = {
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast': [26668, 204805],
-  '@cf/qwen/qwen3-30b-a3b-fp8': [4625, 30475],
+  '@cf/zai-org/glm-4.7-flash': [5500, 36364],
+  '@cf/google/gemma-4-26b-a4b-it': [9091, 27273],
   '@cf/meta/llama-3.2-3b-instruct': [4625, 30475],
   '@cf/meta/llama-4-scout-17b-16e-instruct': [24545, 77273],
   '@cf/mistralai/mistral-small-3.1-24b-instruct': [31876, 50488],
