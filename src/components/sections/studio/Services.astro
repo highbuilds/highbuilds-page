@@ -794,10 +794,8 @@ const appLabel = {
     margin: 0 auto clamp(48px, 7vw, 96px);
   }
   /* The guide's shapes behind the glass; its ink ones would vanish on this
-     section's ink, so they go one tone up. They leave with the words. */
-  .svc-chat-shapes {
-    opacity: var(--fade);
-  }
+     section's ink, so they go one tone up. They stay in place while the chat
+     leaves for the dock, and scroll away with the page. */
   .svc-chat-shapes::after,
   .svc-chat-shapes i:last-child {
     background: var(--ink-soft);
