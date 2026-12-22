@@ -2,9 +2,9 @@
 // One team member on /equipo: the hero of their portfolio (kevin.highbuilds.com,
 // repo portfolio-kevin, Hero.astro), with its own palette. Left, the poster:
 // one link to the portfolio, "Visitar portfolio" on hover. Right, a phone
-// with a chat: Kaleina answers about the member from their CV
-// (worker/profiles.js, `topic` = the member's slug) and offers the CV to
-// download. Each member's conversation is kept apart from the site's.
+// with a chat: Kaleina answers about the member from their CV, or from their
+// card on the site if there is no CV yet (worker/profiles.js, `topic` = the
+// member's slug), and offers the CV to download. Each member's conversation is kept apart from the site's.
 import type { TeamMember } from '../../../data/team';
 
 interface Props {
@@ -28,14 +28,14 @@ const given = m.name[0];
   aria-labelledby={`${m.slug}-name`}
   data-member={m.slug}
   data-cv={m.cv}
-  data-portfolio={m.portfolio}
+  data-projects={m.projects ?? m.portfolio}
   data-email={m.email}
 >
   <div class="frame">
     <a class="poster" href={m.portfolio} target="_blank" rel="noopener" aria-label={`Visitar el portfolio de ${m.fullName}`}>
       <div class="poster-top meta">
         <span>{m.name.join(' ')}</span>
-        <span>{m.city}</span>
+        {m.city && <span>{m.city}</span>}
         <span class="poster-top-end">{m.title}</span>
       </div>
 
@@ -90,14 +90,16 @@ const given = m.name[0];
 
           <div class="talk" data-member-chat>
             <div class="k-msg k-msg--bot">Hola. Soy Kaleina, la IA de HighBuilds. ¿Qué quieres saber sobre {given}?</div>
-            <a class="file" href={m.cv} download>
-              <span class="file-ico" aria-hidden="true">PDF</span>
-              <span class="file-text">
-                <b>CV de {m.name.join(' ')}</b>
-                <small>Descargar hoja de vida</small>
-              </span>
-              <span class="disc" aria-hidden="true">↓</span>
-            </a>
+            {m.cv && (
+              <a class="file" href={m.cv} download>
+                <span class="file-ico" aria-hidden="true">PDF</span>
+                <span class="file-text">
+                  <b>CV de {m.name.join(' ')}</b>
+                  <small>Descargar hoja de vida</small>
+                </span>
+                <span class="disc" aria-hidden="true">↓</span>
+              </a>
+            )}
 
             <div class="msgs" role="log" aria-live="polite" aria-label="Conversación con Kaleina" data-member-log></div>
 
@@ -135,10 +137,10 @@ const given = m.name[0];
     const topic = el.dataset.member!;
     const opts = { store: `hb-kaleina-${topic}`, topic };
     const extra: Record<string, Card> = {
-      cv: { label: 'Descargar CV', href: el.dataset.cv!, download: true },
-      portfolio: { label: 'Ver proyectos', href: `${el.dataset.portfolio}#proyectos`, external: true },
+      portfolio: { label: 'Ver proyectos', href: el.dataset.projects!, external: true },
       contacto: { label: 'Escribirle', href: `mailto:${el.dataset.email}` },
     };
+    if (el.dataset.cv) extra.cv = { label: 'Descargar CV', href: el.dataset.cv, download: true };
     const scroller = el.querySelector<HTMLElement>('[data-member-chat]')!;
     const log = el.querySelector<HTMLElement>('[data-member-log]')!;
     const chips = el.querySelector<HTMLElement>('[data-member-chips]')!;
