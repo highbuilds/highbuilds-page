@@ -9,6 +9,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   FRAME,
+  INTRO,
   NAV_BOTTOM,
   STACKED_QUERY,
   clamp,
@@ -93,6 +94,7 @@ interface Refs {
   software: HTMLElement;
   title: HTMLElement;
   introFrame: HTMLImageElement;
+  chat: HTMLElement;
   shape: HTMLElement;
   frames: HTMLElement;
   canvas: HTMLCanvasElement;
@@ -113,6 +115,7 @@ function getRefs(hero: HTMLElement): Refs | null {
     software: q('[data-software]'),
     title: q('[data-hero-title]'),
     introFrame: q<HTMLImageElement>('[data-intro-frame]'),
+    chat: q('[data-hero-chat]'),
     shape: q('[data-shape]'),
     frames: q('[data-frames]'),
     canvas: q<HTMLCanvasElement>('[data-frames-canvas]'),
@@ -165,6 +168,14 @@ function textPad(r: Refs) {
 
 function frameSize(r: Refs) {
   return parseFloat(getComputedStyle(r.hero).paddingTop) || 0;
+}
+
+/**
+ * Scale of frame 0 (CSS px per source px): --k in Hero.astro, read off the
+ * chat on the phone's screen, which the CSS sizes with it.
+ */
+function introScale(r: Refs) {
+  return parseFloat(getComputedStyle(r.chat).width) / INTRO.chatW || 0;
 }
 
 /** Corner radius of the lavender panel in the hero (the --radius-xl token). */
@@ -367,7 +378,7 @@ function setupMotion(r: Refs) {
     layout = computeLayout(pw, ph, NAV_BOTTOM - frameSize(r), mobile, textPad(r), measure);
     applyLayout(r, layout);
     panel = panelShape(pw, ph, panelRadius(r));
-    intro = introBox(pw, ph, mobile);
+    intro = introBox(pw, ph, introScale(r));
 
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     edge = frameSize(r);

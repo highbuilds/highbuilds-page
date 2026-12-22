@@ -287,11 +287,24 @@ const networks = [
     height: calc(100svh - 2 * var(--frame));
     min-height: 480px;
     container-type: size;
-    /* Scale of the first frame (px per source px). Same math as introScale() in
-       geometry.ts: phone top at 36 % of the panel (846 = rows from the phone top
-       to the cut bottom), at least wide enough for the source's right edge to reach
-       the panel's (1962 = 2 x (1916 - 935)), capped so the title keeps its room. */
-    --k: min(max(calc(100cqh * 0.64 / 846), calc(100cqw / 1962)), calc(100cqh * 0.64 * 1.22 / 846));
+    /* Title sizes in container units: the phone's scale below depends on them. */
+    --kicker-size: min(31px + 3.8cqw, 96px, 11cqh, 7cqw); /* 7cqw: one line */
+    --kicker-lines: 1;
+    --lede-size: clamp(15px, min(1.5cqw, 2.6cqh), 21px);
+    --lede-gap: clamp(10px, 2cqh, 22px);
+    /* Height the title needs between the nav and the phone, with air on both sides. */
+    --head-room: calc(
+      var(--kicker-size) * var(--leading-tight) * var(--kicker-lines) + var(--lede-gap) + var(--lede-size) *
+        1.45 + 2 * clamp(8px, 2cqh, 20px)
+    );
+    /* Scale the phone wants (px per source px): its top at 36 % of the panel
+       (846 = rows from the phone top to the cut bottom), at least wide enough
+       for the source's right edge to reach the panel's (1962 = 2 x (1916 - 935)),
+       up to 1.22 x. */
+    --k-want: min(max(100cqh * 0.64 / 846, 100cqw / 1962), 100cqh * 0.64 * 1.22 / 846);
+    /* Scale of the first frame: what it wants, but never into the title's room.
+       hero-scene.ts reads it off .hchat for the canvas. */
+    --k: min(var(--k-want), (100cqh - var(--nav-height) - var(--head-room)) / 846);
   }
 
   .intro__head {
@@ -315,11 +328,11 @@ const networks = [
     margin: 0;
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: min(var(--step-5), 11cqh);
-    line-height: var(--leading-tight);
+    font-size: var(--kicker-size);
+    line-height: var(--leading-tight); /* --head-room counts on it */
     letter-spacing: -0.02em;
     color: var(--ink);
-    text-wrap: balance;
+    white-space: nowrap;
   }
 
   /* "IA": neon tube, near-white letters with a deep violet halo (on the
@@ -345,11 +358,11 @@ const networks = [
 
   /* The h1's visual twin */
   .lede {
-    margin: clamp(10px, 2cqh, 22px) 0 0;
+    margin: var(--lede-gap) 0 0;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(15px, min(1.5vw, 2.6cqh), 21px);
-    line-height: 1.45;
+    font-size: var(--lede-size);
+    line-height: 1.45; /* --head-room counts on it */
     letter-spacing: -0.01em;
     color: rgb(23 19 31 / 0.78);
   }
@@ -897,11 +910,6 @@ const networks = [
 
   /* Same query as STACKED_QUERY in geometry.ts: phones and portrait tablets. */
   @media (max-width: 720px), (max-width: 1023px) and (orientation: portrait) {
-    .hero__intro {
-      /* Mobile: the phone takes 31.8 % of the panel width. */
-      --k: calc(100cqw * 0.318 / 320);
-    }
-
     .card__inner {
       justify-content: flex-start;
       padding: var(--space-m) var(--space-m) var(--space-s);
@@ -914,6 +922,22 @@ const networks = [
 
     .card__inner p {
       font-size: var(--step-0);
+    }
+  }
+
+  /* The stacked layout in portrait: there is height to spare, so the kicker
+     wraps (three lines at most) and the phone takes 31.8 % of the panel width.
+     A phone on its side keeps the rules above. */
+  @media (max-width: 1023px) and (orientation: portrait) {
+    .hero__intro {
+      --kicker-size: min(var(--step-5), 11cqh);
+      --kicker-lines: 3;
+      --k-want: calc(100cqw * 0.318 / 320);
+    }
+
+    .kicker {
+      white-space: normal;
+      text-wrap: balance;
     }
   }
 </style>

@@ -28,6 +28,8 @@ export const INTRO = {
   phoneTop: 230,
   /** Phone width. */
   phoneW: 320,
+  /** Width of Kaleina's chat on the phone's screen (.hchat in Hero.astro). */
+  chatW: 283,
 } as const;
 
 /** Last frame: the character. */
@@ -237,20 +239,6 @@ export function lerpBox(a: Box, b: Box, t: number): Box {
   return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) };
 }
 
-/**
- * Scale of frame 0 in the hero (CSS px per source px). Mirrors --k in Hero.astro.
- * Desktop: the phone top at 36 % of the panel, but at least wide enough for the
- * source's right edge to reach the panel's right edge (the character enters cut
- * by it from frame 6), up to the point where the title would lose its room.
- * Mobile: the phone 31.8 % of the panel width.
- */
-export function introScale(pw: number, ph: number, mobile: boolean): number {
-  if (mobile) return (pw * 0.318) / INTRO.phoneW;
-  const byHeight = (ph * 0.64) / (FRAME.bottom - INTRO.phoneTop);
-  const byWidth = pw / 2 / (FRAME.right - INTRO.phoneCx);
-  return Math.min(Math.max(byHeight, byWidth), byHeight * 1.22);
-}
-
 /** Frames whose content touches the source's right edge (measured, alpha > 50 %). */
 export const RIGHT_CUT = { first: 4, last: 81 } as const;
 /** Frames whose content touches the source's top edge. */
@@ -285,9 +273,12 @@ export function coverBox(box: Box, frame: number, pw: number, edge: number): Box
   return { x: ax - INTRO.phoneCx * k * s, y: ay - FRAME.bottom * k * s, w: box.w * s, h: box.h * s };
 }
 
-/** Box of frame 0 in the hero: phone centered, cut edge resting on the panel bottom. */
-export function introBox(pw: number, ph: number, mobile: boolean): Box {
-  const k = introScale(pw, ph, mobile);
+/**
+ * Box of frame 0 in the hero: phone centered, cut edge resting on the panel
+ * bottom. `k` is the frame's scale (CSS px per source px): --k in Hero.astro,
+ * which sizes the phone and keeps it out of the title's room.
+ */
+export function introBox(pw: number, ph: number, k: number): Box {
   return { x: pw / 2 - INTRO.phoneCx * k, y: ph - FRAME.bottom * k, w: FRAME.w * k, h: FRAME.h * k };
 }
 
