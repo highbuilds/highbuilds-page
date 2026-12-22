@@ -209,10 +209,11 @@
     /* ---------- text formatting (escaped, then a tiny markdown subset) ---------- */
     const formatText = (text) => esc(text)
       .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*\w])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?![*\w])/g, '$1<em>$2</em>')
       .replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//, '')}</a>`)
       .replace(/(^|[\s(])(\/(?:blog|nosotros|servicios|highbos|highpos|asesoria|buscador|faq|unetenos|terminos|datos-personales)(?:\/[\w\-/]*)?)(?=$|[\s.,;:!?)])/g, '$1<a href="$2">$2</a>')
       .replace(/(^|[\s(])([\w.+-]+@highbuilds\.com)/g, '$1<a href="mailto:$2">$2</a>')
-      .replace(/^- /gm, '• ')
+      .replace(/^[-*] /gm, '• ')
       .replace(/\n/g, '<br>');
 
     /* ---------- rendering ---------- */

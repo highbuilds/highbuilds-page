@@ -74,10 +74,13 @@ function historyForApi(items: ChatItem[]) {
   return out.slice(-16);
 }
 
-/** Escaped text with **bold** and line breaks. */
+/** Escaped text with **bold**, *italic* and line breaks. */
 export function formatText(text: string) {
   const esc = text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-  return esc.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  return esc
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?![*\w])/g, '$1<em>$2</em>')
+    .replace(/\n/g, '<br>');
 }
 
 /**
