@@ -1,0 +1,128 @@
+---
+// Noticias (/otros, first section): everything new at HighBuilds as one
+// sheet that runs straight down, newest first, with no grouping or filters
+// (src/data/news.ts). It opens the page, so it carries the <h1>.
+import Container from '../../ui/Container.astro';
+import { news } from '../../../data/news';
+
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const human = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+};
+// Stable sort: entries of the same day keep the order of the data file.
+const items = [...news].sort((a, b) => b.date.localeCompare(a.date));
+const external = (href: string) => /^https?:/.test(href);
+---
+
+<section id="noticias" class="news" aria-labelledby="noticias-title">
+  <Container width="narrow">
+    <header class="head">
+      <h1 id="noticias-title">Noticias</h1>
+      <p class="lede">Lo nuevo de HighBuilds: productos, proyectos, aplicaciones y todo lo que vamos publicando.</p>
+    </header>
+    <ol class="sheet hb-card--solid" role="list">
+      {
+        items.map((n) => (
+          <li>
+            <article>
+              <p class="meta">
+                <time datetime={n.date}>{human(n.date)}</time>
+                <span class="hb-chip hb-chip--violet">{n.kind}</span>
+              </p>
+              <h2>{n.title}</h2>
+              <p class="text">{n.text}</p>
+              {n.link && (
+                <a
+                  class="more"
+                  href={n.link.href}
+                  {...(external(n.link.href) ? { target: '_blank', rel: 'noopener' } : {})}
+                >
+                  {n.link.label} <span aria-hidden="true">→</span>
+                </a>
+              )}
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </Container>
+</section>
+
+<style>
+  .news {
+    padding: calc(var(--nav-height) + clamp(3.5rem, 9vh, 7rem)) 0 var(--section-pad-y);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .head {
+    display: grid;
+    gap: var(--space-s);
+    margin-bottom: var(--space-xl);
+  }
+  h1 {
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+  .lede {
+    max-width: 40rem;
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .sheet {
+    margin: 0;
+    padding: 0 var(--space-xl);
+    list-style: none;
+  }
+  .sheet li {
+    padding-block: var(--space-l);
+  }
+  .sheet li + li {
+    border-top: 1px solid var(--line-light);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  h2 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+  }
+  .text {
+    max-width: 40rem;
+    margin-top: var(--space-2xs);
+    color: var(--ink-muted);
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 44px;
+    margin-top: var(--space-2xs);
+    color: var(--violet-strong);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .more:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 560px) {
+    .sheet {
+      padding-inline: var(--space-m);
+    }
+    .sheet li {
+      padding-block: var(--space-m);
+    }
+  }
+</style>

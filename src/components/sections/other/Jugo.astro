@@ -17,7 +17,7 @@ const gives = [
 <section id="jugo" class="jugo" aria-labelledby="jugo-title">
   <Container>
     <div class="top">
-      <h1 id="jugo-title">HighBuilds <em>Jugo</em></h1>
+      <h2 id="jugo-title">HighBuilds <em>Jugo</em></h2>
       <p class="lede">
         El programa para que un emprendimiento se convierta en empresa: te ayudamos a constituirte y te damos
         software, asesoría y networking.
@@ -46,7 +46,7 @@ const gives = [
 
 <style>
   .jugo {
-    padding: calc(var(--nav-height) + clamp(3.5rem, 9vh, 7rem)) 0 var(--section-pad-y);
+    padding: var(--section-pad-y) 0;
     background: var(--ink);
     color: var(--paper);
   }
@@ -56,7 +56,7 @@ const gives = [
     justify-items: start;
     gap: var(--space-m);
   }
-  h1 {
+  h2 {
     margin: 0;
     font-family: var(--font-display);
     font-size: var(--step-5);
@@ -64,7 +64,7 @@ const gives = [
     line-height: var(--leading-tight);
     letter-spacing: -0.02em;
   }
-  h1 em {
+  h2 em {
     font-style: italic;
     color: var(--violet);
   }
