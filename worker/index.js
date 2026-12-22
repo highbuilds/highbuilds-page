@@ -7,6 +7,8 @@
 //
 //   GET  /api/chat           → health check: { ok, provider }
 //   POST /api/chat           → streams Kaleina's reply as server-sent events
+//                              (`topic: 'kevin'` → she answers about that
+//                              team member from their CV, profiles.js)
 //   POST /api/chat/feedback  → 👍/👎 on a reply (stored only if CHAT_LOGS exists)
 //
 // Bindings (see worker/README.md): AI, CHAT_LIMITER (per-IP rate limit),
@@ -14,6 +16,7 @@
 // with conversations and feedback).
 
 import { SYSTEM_PROMPT } from './knowledge.js';
+import { PROFILE_PROMPTS } from './profiles.js';
 import { pickProvider, streamReply, RefusalError, workersAIModel, WORKERS_AI_MAX_TOKENS } from './llm.js';
 import { createMarkerParser } from './markers.js';
 import { estimateNeurons, reserveNeurons, tokensFromChars } from './budget.js';
@@ -47,12 +50,26 @@ const COPY = {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/chat') return handleChat(request, env, ctx, url);
-    if (url.pathname === '/api/chat/feedback') return handleFeedback(request, env, ctx, url);
-    if (url.pathname.startsWith('/api/')) return json({ error: 'not_found' }, 404);
+    if (url.pathname.startsWith('/api/')) {
+      // The portfolios (kevin.highbuilds.com) call the chat from their own
+      // origin: answer the preflight and let allowed origins read the reply.
+      const cross = crossOrigin(request, env, url);
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: cross ? 204 : 403, headers: cross ? corsHeaders(cross) : {} });
+      }
+      const response = await route(request, env, ctx, url);
+      if (cross) for (const [k, v] of Object.entries(corsHeaders(cross))) response.headers.set(k, v);
+      return response;
+    }
     return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
   },
 };
+
+function route(request, env, ctx, url) {
+  if (url.pathname === '/api/chat') return handleChat(request, env, ctx, url);
+  if (url.pathname === '/api/chat/feedback') return handleFeedback(request, env, ctx, url);
+  return json({ error: 'not_found' }, 404);
+}
 
 // --- /api/chat ----------------------------------------------------------------
 
@@ -81,13 +98,16 @@ async function handleChat(request, env, ctx, url) {
   const session = cleanId(input.session);
   const page = typeof input.page === 'string' ? input.page.slice(0, 120) : '/';
   const context = `Contexto de esta conversación: el visitante está en la página "${page}" y el sitio se muestra en ${lang === 'en' ? 'inglés' : 'español'}.`;
+  const system = (typeof input?.topic === 'string' && Object.hasOwn(PROFILE_PROMPTS, input.topic))
+    ? PROFILE_PROMPTS[input.topic]
+    : SYSTEM_PROMPT;
 
   // Free tier guard: reserve the worst case before calling Workers AI. If the
   // counter can't be reached, don't call the model at all (never risk a bill).
   let budget = null;
   const usage = {};
   const model = provider === 'workers-ai' ? workersAIModel(env) : '';
-  const inputChars = SYSTEM_PROMPT.length + context.length
+  const inputChars = system.length + context.length
     + messages.reduce((n, m) => n + m.content.length, 0);
   if (provider === 'workers-ai') {
     try {
@@ -118,7 +138,7 @@ async function handleChat(request, env, ctx, url) {
     let reply = '';
     try {
       for await (const chunk of streamReply(provider, env, {
-        system: SYSTEM_PROMPT, context, messages, signal: abort.signal, usage,
+        system, context, messages, signal: abort.signal, usage,
       })) {
         parser.push(chunk);
       }
@@ -196,12 +216,31 @@ async function handleFeedback(request, env, ctx, url) {
 function originAllowed(request, env, url) {
   const origin = request.headers.get('origin');
   if (!origin) return false;
-  if (origin === url.origin) return true;
+  return origin === url.origin || listedOrigin(origin, env);
+}
+
+function listedOrigin(origin, env) {
   return (env.ALLOWED_ORIGINS || '')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean)
     .includes(origin);
+}
+
+// The request's origin when it is another site that ALLOWED_ORIGINS lists.
+function crossOrigin(request, env, url) {
+  const origin = request.headers.get('origin');
+  return origin && origin !== url.origin && listedOrigin(origin, env) ? origin : '';
+}
+
+function corsHeaders(origin) {
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'content-type',
+    'access-control-max-age': '86400',
+    vary: 'origin',
+  };
 }
 
 async function readJson(request) {

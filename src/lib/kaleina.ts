@@ -8,7 +8,8 @@
 //   error → friendly error text
 //   fin   → end of the reply
 // The conversation lives in sessionStorage, so the phone and /faq show the
-// same one.
+// same one. The phones on /equipo keep their own (`store`) and send a `topic`,
+// so Kaleina answers about that team member (worker/profiles.js).
 
 export type ChatItem =
   | { role: 'user' | 'bot'; text: string; error?: boolean }
@@ -19,7 +20,15 @@ const STORE = 'hb-kaleina';
 const SID = 'hb-kaleina-sid';
 const WHATSAPP = 'https://wa.me/573508475497';
 
-export const cards: Record<string, { label: string; href: string; external?: boolean }> = {
+export type Card = { label: string; href: string; external?: boolean; download?: boolean };
+export interface ChatOptions {
+  /** sessionStorage key of the conversation. */
+  store?: string;
+  /** Team member Kaleina answers about. */
+  topic?: string;
+}
+
+export const cards: Record<string, Card> = {
   whatsapp: { label: 'Seguir por WhatsApp', href: WHATSAPP, external: true },
   agenda: { label: 'Agendar una llamada', href: 'https://cal.com/highbuilds/agenda', external: true },
   cotizar: { label: 'Pedir cotización', href: '/#contacto' },
@@ -45,8 +54,8 @@ function write(key: string, value: unknown) {
   }
 }
 
-export function loadItems(): ChatItem[] {
-  const items = read<ChatItem[]>(STORE, []);
+export function loadItems(store = STORE): ChatItem[] {
+  const items = read<ChatItem[]>(store, []);
   return Array.isArray(items) ? items : [];
 }
 
@@ -87,12 +96,16 @@ export function formatText(text: string) {
  * Sends `text` and streams the reply. `onChange` runs after every change with
  * the whole conversation (the last bot item may still be growing).
  */
-export async function send(text: string, onChange: (items: ChatItem[], busy: boolean) => void) {
+export async function send(
+  text: string,
+  onChange: (items: ChatItem[], busy: boolean) => void,
+  { store = STORE, topic }: ChatOptions = {},
+) {
   const msg = text.trim().slice(0, 1000);
   if (!msg) return;
-  const items = loadItems();
+  const items = loadItems(store);
   items.push({ role: 'user', text: msg });
-  write(STORE, items);
+  write(store, items);
   onChange(items, true);
 
   let current: { role: 'bot'; text: string } | null = null;
@@ -100,7 +113,7 @@ export async function send(text: string, onChange: (items: ChatItem[], busy: boo
     const res = await fetch(API, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ messages: historyForApi(items), lang: 'es', page: location.pathname, session: sessionId() }),
+      body: JSON.stringify({ messages: historyForApi(items), lang: 'es', page: location.pathname, session: sessionId(), topic }),
     });
     if (!res.ok || !res.body) throw new Error('http');
     const reader = res.body.getReader();
@@ -146,16 +159,16 @@ export async function send(text: string, onChange: (items: ChatItem[], busy: boo
   } catch {
     items.push({ role: 'bot', text: NETWORK_ERROR, error: true }, { role: 'card', card: 'whatsapp' });
   }
-  write(STORE, items);
+  write(store, items);
   onChange(items, false);
 }
 
-/** Markup for one item, for both chats. */
-export function itemHtml(item: ChatItem) {
+/** Markup for one item, for every chat. `extra` adds the cards only that chat has. */
+export function itemHtml(item: ChatItem, extra: Record<string, Card> = {}) {
   if (item.role === 'card') {
-    const c = cards[item.card];
+    const c = extra[item.card] ?? cards[item.card];
     if (!c) return '';
-    const ext = c.external ? ' target="_blank" rel="noopener"' : '';
+    const ext = (c.external ? ' target="_blank" rel="noopener"' : '') + (c.download ? ' download' : '');
     return `<a class="k-card" href="${c.href}"${ext}>${c.label} <span aria-hidden="true">→</span></a>`;
   }
   const cls = item.role === 'user' ? 'k-msg k-msg--user' : `k-msg k-msg--bot${'error' in item && item.error ? ' k-msg--error' : ''}`;

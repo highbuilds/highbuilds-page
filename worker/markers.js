@@ -1,13 +1,14 @@
 // Turns the model's raw text stream into chat events for the widget.
 // The prompt (knowledge.js) lets the model write inline markers:
 //   [[corte]]                → start a new message bubble
-//   [[whatsapp]] [[agenda]]  → action cards (also [[cotizar]], [[proyectos]])
+//   [[whatsapp]] [[agenda]]  → action cards (also [[cotizar]], [[proyectos]];
+//                              [[cv]], [[portfolio]], [[contacto]] in profiles.js)
 //   [[sug: a | b | c]]       → suggested replies
 // Markers can arrive split across chunks, so text that might be the start of
 // one is held back until it closes (or clearly isn't a marker). Whitespace
 // around markers is dropped so bubbles don't start or end with blank lines.
 
-export const CARDS = new Set(['whatsapp', 'agenda', 'cotizar', 'proyectos']);
+export const CARDS = new Set(['whatsapp', 'agenda', 'cotizar', 'proyectos', 'cv', 'portfolio', 'contacto']);
 const MAX_MARKER = 240;
 
 export function createMarkerParser(emit) {

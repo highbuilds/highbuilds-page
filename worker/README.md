@@ -33,6 +33,12 @@ src/css/chat.css
 - `CHAT_LIMITER`: 8 mensajes por minuto por IP.
 - El Durable Object entra en lo incluido del plan Paid (1 petición por mensaje).
 
+**Perfiles del equipo** (`profiles.js`): si la petición trae `topic: 'kevin'`, Kaleina responde
+sobre esa persona a partir de su hoja de vida, en vez de usar el prompt del sitio. Lo usan el
+celular de `/equipo` y el del portfolio (kevin.highbuilds.com, otro repo), que llama a esta API
+desde su dominio: por eso está en `ALLOWED_ORIGINS` y la API responde con cabeceras CORS. Si
+cambia el CV, actualiza el PDF en `public/cv/` y el texto en `profiles.js`.
+
 **Modelo** (`WORKERS_AI_MODEL`):
 
 | Modelo | Neuronas por mensaje (aprox.) | Mensajes/día con el tope |

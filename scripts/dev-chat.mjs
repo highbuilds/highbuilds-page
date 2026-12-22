@@ -16,7 +16,7 @@ export async function createChatHandler(root) {
   const worker = (await import(pathToFileURL(join(root, 'worker', 'index.js')).href)).default;
   // same default as wrangler.jsonc: free Workers AI (mocked here)
   const env = { CHAT_PROVIDER: 'workers-ai', ...(await readDevVars(root)), AI: mockAI };
-  for (const key of ['ANTHROPIC_API_KEY', 'CHAT_PROVIDER', 'CLAUDE_MODEL', 'CLAUDE_EFFORT']) {
+  for (const key of ['ANTHROPIC_API_KEY', 'CHAT_PROVIDER', 'CLAUDE_MODEL', 'CLAUDE_EFFORT', 'ALLOWED_ORIGINS']) {
     if (process.env[key]) env[key] = process.env[key];
   }
   const provider = env.ANTHROPIC_API_KEY && env.CHAT_PROVIDER !== 'workers-ai' ? 'Claude' : 'mock local de Workers AI';
