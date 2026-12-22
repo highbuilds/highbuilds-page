@@ -50,7 +50,8 @@ const appLabel = {
             <span><strong>Kaleina</strong><small>Asistente IA de HighBuilds</small></span>
           </div>
           <div class="svc-chat-log">
-            <div class="svc-chat-bot">
+            <div class="svc-chat-bot" data-svc-chat-bot>
+              <div class="svc-chat-bot-in" data-svc-chat-bot-in>
               <h2 id="svc-chat-title">Conoce nuestros servicios</h2>
               <p>
                 Cada negocio es distinto, así que no vendemos paquetes a ciegas. Antes de cualquier
@@ -68,10 +69,8 @@ const appLabel = {
                   ))
                 }
               </ol>
+              </div>
             </div>
-          </div>
-          <div class="svc-chat-sugs" aria-label="Servicios">
-            {services.map((sv) => <a href={`#${sv.id}`}>{sv.short}</a>)}
           </div>
         </div>
       </div>
@@ -368,17 +367,19 @@ const appLabel = {
 
     // The chat with Kaleina becomes the dock: the window itself shrinks, down
     // to the left, to the dock's size and place (read live, so it follows the
-    // dock while it is still in the flow and once it is sticky). Its content
-    // stays put and the window's edges close over it, as a window being
-    // resized; the words fade out on the way, Kaleina's picture in the top bar
-    // stays and slides to where the dock's own sits. At the end the window
+    // dock while it is still in the flow and once it is sticky). The message
+    // bubble shrinks with the window, keeping its margins inside it; its words
+    // stay put and go only where the bubble's edge reaches them. Kaleina's
+    // picture in the top bar stays and slides to where the dock's own sits. At the end the window
     // fades into the dock, which then types the line of the card in view.
     const slot = layout.parentElement?.querySelector<HTMLElement>('[data-svc-slot]');
     const chat = slot?.querySelector<HTMLElement>('[data-svc-chat]');
     const body = chat?.querySelector<HTMLElement>('[data-svc-chat-body]');
     const icon = chat?.querySelector<HTMLElement>('[data-svc-chat-icon]');
+    const bot = chat?.querySelector<HTMLElement>('[data-svc-chat-bot]');
+    const botIn = bot?.querySelector<HTMLElement>('[data-svc-chat-bot-in]');
     const dockIcon = dock.querySelector<HTMLElement>('.svc-dock-avatar');
-    if (slot && chat && body && icon && dockIcon && !reduce.matches) {
+    if (slot && chat && body && icon && bot && botIn && dockIcon && !reduce.matches) {
       layout.parentElement!.classList.add('has-chat-morph');
       let docked: boolean | null = null;
       let mq = false;
@@ -387,6 +388,9 @@ const appLabel = {
       let iconX = 0;
       let iconY = 0;
       let iconW = 1;
+      // The bubble's place inside the window at rest (its margin and its top).
+      let botX = 0;
+      let botY = 0;
       // Eased in and out: the window lands on the dock at rest, not still moving.
       const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
       const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -394,7 +398,14 @@ const appLabel = {
       const measure = () => {
         natW = slot.clientWidth;
         body.style.width = `${natW}px`;
+        bot.style.width = bot.style.height = botIn.style.width = '';
         natH = body.offsetHeight;
+        const br = bot.getBoundingClientRect();
+        const cr = body.getBoundingClientRect();
+        botX = br.left - cr.left;
+        botY = br.top - cr.top;
+        // The words keep the width they have at rest: no reflow as the bubble closes.
+        botIn.style.width = `${br.width}px`;
         slot.style.height = `${natH}px`;
         iconX = icon.offsetLeft;
         iconY = icon.offsetTop;
@@ -415,6 +426,16 @@ const appLabel = {
         chat.style.width = `${w}px`;
         chat.style.height = `${h}px`;
         slot.style.setProperty('--fade', String(1 - clamp01((e - 0.3) / 0.5)));
+        // The bubble follows the window, with the same margin all round.
+        if (t > 0) {
+          bot.style.width = `${Math.max(0, w - 2 * botX)}px`;
+          bot.style.height = `${Math.max(0, h - botY - botX)}px`;
+        } else {
+          bot.style.width = bot.style.height = '';
+        }
+        slot.style.setProperty('--edge', `${Math.min(24, 240 * e)}px`);
+        // What is left of the bubble goes before the window lands on the dock.
+        bot.style.opacity = String(1 - clamp01((t - 0.55) / 0.25));
         const ix = (ar.left - dr.left - iconX) * e;
         const iy = (ar.top - dr.top - iconY) * e;
         const is = 1 + (ar.width / iconW - 1) * e;
@@ -805,9 +826,7 @@ const appLabel = {
     padding: var(--space-m);
   }
   /* What fades on the way; Kaleina's picture stays. */
-  .svc-chat-head span,
-  .svc-chat-bot,
-  .svc-chat-sugs {
+  .svc-chat-head span {
     opacity: var(--fade);
   }
   .svc-chat-head {
@@ -837,10 +856,26 @@ const appLabel = {
     font-size: 0.8125rem;
     color: var(--paper-muted);
   }
+  /* The bubble shrinks with the window (sized by the script) and cuts its
+     words where its edge reaches them; they keep their place and width. */
   .svc-chat-bot {
-    padding: var(--space-m);
+    position: relative;
+    overflow: hidden;
     border-radius: var(--radius-l) var(--radius-l) var(--radius-l) var(--radius-s);
     background: var(--ink-soft);
+  }
+  .svc-chat-bot-in {
+    padding: var(--space-m);
+  }
+  /* The words soften into the bubble's right and bottom edges while it closes. */
+  .svc-chat-bot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to left, var(--ink-soft), transparent var(--edge, 0px)),
+      linear-gradient(to top, var(--ink-soft), transparent var(--edge, 0px));
   }
   .svc-chat-bot h2 {
     font-size: var(--step-3);
@@ -848,7 +883,7 @@ const appLabel = {
     line-height: 1.1;
     text-wrap: balance;
   }
-  .svc-chat-bot > p {
+  .svc-chat-bot-in > p {
     margin-top: var(--space-xs);
     color: var(--paper);
     line-height: 1.55;
@@ -878,41 +913,12 @@ const appLabel = {
     justify-content: center;
     min-width: 38px;
   }
-  .svc-chat-sugs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-  }
-  /* the guide's small glass button, on dark */
-  .svc-chat-sugs a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0.5rem 1rem;
-    border-radius: var(--radius-pill);
-    background: linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      inset 0 0 0 1px rgb(255 255 255 / 0.1);
-    color: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1;
-    text-decoration: none;
-    transition:
-      background-color var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out);
-  }
-  .svc-chat-sugs a:hover {
-    background-color: var(--violet);
-    color: var(--ink);
-  }
   @media (max-width: 560px) {
     .svc-chat-body {
       gap: var(--space-s);
       padding: var(--space-s);
     }
-    .svc-chat-bot {
+    .svc-chat-bot-in {
       padding: 1.25rem;
     }
     /* the slot is tall here: the shapes keep close to the window's top */
@@ -928,9 +934,6 @@ const appLabel = {
     }
     .svc-chat-shapes::after {
       bottom: -28px;
-    }
-    .svc-chat-sugs a {
-      min-height: 44px;
     }
   }
   /* The dock shows once the chat has become it. */
