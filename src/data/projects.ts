@@ -32,7 +32,7 @@ export const ownProjects: OwnProject[] = [
   own('highgo', 'HighGo', 'Domicilios de la tienda del barrio'),
   own('cuadre', 'Cuadre', 'Canchas y partidos abiertos'),
   own('brote', 'Brote', 'Terapia con psicólogos recién graduados'),
-  own('trufa', 'Trufa', 'Cuidado y adopción de mascotas'),
+  own('cads', 'CaDS', 'Cuidado, vacunas y adopción de mascotas'),
   own('segunda-mano', 'Segunda Mano', 'Compra y venta de ropa usada'),
   own('turnos', 'Turnos', 'Agenda para barberías y salones'),
   own('natillera', 'Natillera', 'Las cuentas de la natillera'),
