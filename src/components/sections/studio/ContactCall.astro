@@ -1,8 +1,9 @@
 ---
 // Closing contact section for /servicios and /otros (in place of the legacy
-// Contáctanos): a violet panel with the direct channels (WhatsApp, a call,
-// email) and the figure on the phone leaning on its bottom edge. Built with
-// the visual guide's tokens.
+// Contáctanos): a violet panel with the direct channels and the figure
+// leaning on its bottom edge. Two variants: 'project' (on the phone: WhatsApp
+// or a call) and 'partner' (thumbs up: an alliance or joining the team).
+// Built with the visual guide's tokens.
 import Container from '../../ui/Container.astro';
 import Button from '../../ui/Button.astro';
 import { contact } from '../../../data/site';
@@ -10,10 +11,31 @@ import { contact } from '../../../data/site';
 interface Props {
   /** Section background: the one the section above does not use. */
   surface?: 'base' | 'paper';
+  variant?: 'project' | 'partner';
 }
-const { surface = 'base' } = Astro.props;
+const { surface = 'base', variant = 'project' } = Astro.props;
 
 const CAL_URL = 'https://cal.com/highbuilds/agenda';
+const allianceUrl = `${contact.whatsapp}?text=${encodeURIComponent('Hola, quiero proponer una alianza con HighBuilds')}`;
+
+const variants = {
+  project: {
+    title: 'Cuéntanos qué necesitas',
+    lede: 'Te respondemos con un alcance, una fecha de entrega y un precio fijo en menos de 24 horas hábiles.',
+    primary: { label: 'Escríbenos por WhatsApp', href: contact.whatsapp, external: true },
+    secondary: { label: 'Agenda una llamada →', href: CAL_URL, external: true },
+    image: { src: '/images/contacto-llamada.webp', width: 815, height: 1026 },
+  },
+  partner: {
+    title: 'Hagamos equipo',
+    lede: 'Si quieres formar parte de HighBuilds o tienes una alianza en mente, escríbenos y vemos cómo trabajar juntos.',
+    primary: { label: 'Proponer una alianza', href: allianceUrl, external: true },
+    secondary: { label: 'Ver vacantes →', href: '/unetenos', external: false },
+    image: { src: '/images/contacto-alianza.webp', width: 820, height: 1026 },
+  },
+};
+const v = variants[variant];
+const ext = (on: boolean) => (on ? ({ target: '_blank', rel: 'noopener' } as const) : {});
 ---
 
 <section
@@ -24,17 +46,12 @@ const CAL_URL = 'https://cal.com/highbuilds/agenda';
   <Container>
     <div class="panel">
       <div class="copy">
-        <h2 id="contacto-title">Cuéntanos qué necesitas</h2>
-        <p class="lede">
-          Te respondemos con un alcance, una fecha de entrega y un precio fijo en menos de 24 horas
-          hábiles.
-        </p>
+        <h2 id="contacto-title">{v.title}</h2>
+        <p class="lede">{v.lede}</p>
         <div class="actions">
-          <Button href={contact.whatsapp} size="lg" target="_blank" rel="noopener">
-            Escríbenos por WhatsApp
-          </Button>
-          <Button href={CAL_URL} variant="secondary" size="lg" target="_blank" rel="noopener">
-            Agenda una llamada →
+          <Button href={v.primary.href} size="lg" {...ext(v.primary.external)}>{v.primary.label}</Button>
+          <Button href={v.secondary.href} variant="secondary" size="lg" {...ext(v.secondary.external)}>
+            {v.secondary.label}
           </Button>
         </div>
         <p class="meta">
@@ -45,10 +62,10 @@ const CAL_URL = 'https://cal.com/highbuilds/agenda';
       </div>
       <div class="figure" aria-hidden="true">
         <img
-          src="/images/contacto-llamada.webp"
+          src={v.image.src}
           alt=""
-          width="815"
-          height="1026"
+          width={v.image.width}
+          height={v.image.height}
           loading="lazy"
           decoding="async"
         />
