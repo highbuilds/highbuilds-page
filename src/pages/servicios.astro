@@ -1,6 +1,6 @@
 ---
 // /servicios: the studio's services one by one (what each covers and a way to
-// ask for it), how we work, the advisory options and the partner discounts.
+// ask for it), how we work and the advisory options.
 // Built with the visual guide (light surfaces, liquid glass over the brand
 // shapes, solid white cards, violet chips), starting on a white hero.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -8,7 +8,6 @@ import Container from '../components/ui/Container.astro';
 import Button from '../components/ui/Button.astro';
 import Process from '../components/sections/studio/Process.astro';
 import Advisory from '../components/sections/studio/Advisory.astro';
-import Alliances from '../components/sections/studio/Alliances.astro';
 import { services } from '../data/services';
 import { contact, cta } from '../data/site';
 
@@ -79,7 +78,6 @@ const ask = (title: string) =>
 
   <Process />
   <Advisory />
-  <Alliances />
 </BaseLayout>
 
 <style>

@@ -1,0 +1,20 @@
+---
+// /equipo: the team, one of the pages under "Nosotros" in the nav. The section
+// is the one /nosotros shows, ported from highbuilds.com.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Team from '../components/sections/about/Team.astro';
+import '../styles/legacy.css';
+---
+
+<BaseLayout title="Equipo · HighBuilds" description="Las personas detrás de HighBuilds: quiénes diseñan, construyen y acompañan cada proyecto.">
+  <div class="lg sub-page">
+    <Team />
+  </div>
+</BaseLayout>
+
+<style>
+  /* The page starts with the section: room for the floating nav above it. */
+  .sub-page :global(#equipo) {
+    padding-top: calc(clamp(80px, 12vh, 140px) + var(--nav-height));
+  }
+</style>

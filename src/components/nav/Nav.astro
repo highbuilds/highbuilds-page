@@ -18,7 +18,7 @@
 // Layers: the nav is at z-index 100. «¿Te suena?» passes under it (90);
 // Contáctanos (contact-stack, 105) passes over it.
 import Logo from '../ui/Logo.astro';
-import { navLinks, cta } from '../../data/site';
+import { navLinks, aboutPages, cta, type MenuLink } from '../../data/site';
 import { servicePages } from '../../data/service-pages';
 
 interface Props {
@@ -28,9 +28,15 @@ interface Props {
 const { start = 'pill' } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => current === href;
-// "Servicios" opens a menu with one page per service (hover or focus).
-const MENU = '/servicios';
-const inServices = current === MENU || current.startsWith(`${MENU}/`);
+// "Servicios" and "Nosotros" open a menu with their pages (hover or focus);
+// three small lines before the label say so.
+const menus: Record<string, MenuLink[]> = {
+  '/servicios': servicePages.map((p) => ({ label: p.label, href: `/servicios/${p.slug}`, hint: p.hint })),
+  '/nosotros': aboutPages,
+};
+/** On the link's page or on one of its menu's pages (/blog/<slug> counts as /blog). */
+const inMenu = (href: string) =>
+  [href, ...menus[href].map((m) => m.href)].some((h) => current === h || current.startsWith(`${h}/`));
 ---
 
 <header
@@ -52,21 +58,19 @@ const inServices = current === MENU || current.startsWith(`${MENU}/`);
       <ul role="list">
         {
           navLinks.map((link) =>
-            link.href === MENU ? (
+            menus[link.href] ? (
               <li class="nav__item--menu" data-nav-menu>
-                <a href={link.href} aria-current={inServices ? 'page' : undefined} aria-haspopup="true">
+                <a href={link.href} aria-current={inMenu(link.href) ? 'page' : undefined} aria-haspopup="true">
+                  <i class="nav__lines" aria-hidden="true" />
                   {link.label}
                 </a>
                 <div class="nav__drop">
                   <ul role="list">
-                    {servicePages.map((p) => (
+                    {menus[link.href].map((m) => (
                       <li>
-                        <a
-                          href={`${MENU}/${p.slug}`}
-                          aria-current={isCurrent(`${MENU}/${p.slug}`) ? 'page' : undefined}
-                        >
-                          <b>{p.label}</b>
-                          <small>{p.hint}</small>
+                        <a href={m.href} aria-current={isCurrent(m.href) ? 'page' : undefined}>
+                          <b>{m.label}</b>
+                          <small>{m.hint}</small>
                         </a>
                       </li>
                     ))}
@@ -108,15 +112,12 @@ const inServices = current === MENU || current.startsWith(`${MENU}/`);
                 <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
                   {link.label}
                 </a>
-                {link.href === MENU && (
+                {menus[link.href] && (
                   <ul class="nav__sub" role="list">
-                    {servicePages.map((p) => (
+                    {menus[link.href].map((m) => (
                       <li>
-                        <a
-                          href={`${MENU}/${p.slug}`}
-                          aria-current={isCurrent(`${MENU}/${p.slug}`) ? 'page' : undefined}
-                        >
-                          {p.label}
+                        <a href={m.href} aria-current={isCurrent(m.href) ? 'page' : undefined}>
+                          {m.label}
                         </a>
                       </li>
                     ))}
@@ -230,12 +231,13 @@ const inServices = current === MENU || current.startsWith(`${MENU}/`);
       el.removeAttribute('data-nav-toggle-label');
     });
     ghost.querySelector('.nav__panel')?.remove();
-    ghost.querySelector('.nav__drop')?.remove();
+    ghost.querySelectorAll('.nav__drop').forEach((el) => el.remove());
     nav.append(ghost);
-    // The services menu opening or closing changes whether the bar may split.
-    const menuItem = bar.querySelector('[data-nav-menu]');
-    for (const ev of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
-      menuItem?.addEventListener(ev, () => requestAnimationFrame(sampleTone));
+    // A menu opening or closing changes whether the bar may split.
+    for (const menuItem of bar.querySelectorAll('[data-nav-menu]')) {
+      for (const ev of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+        menuItem.addEventListener(ev, () => requestAnimationFrame(sampleTone));
+      }
     }
 
     const update = () => {
@@ -539,10 +541,26 @@ const inServices = current === MENU || current.startsWith(`${MENU}/`);
     background: var(--nav-link-active);
   }
 
-  /* "Servicios" menu: a light glass panel under the link, on hover or focus.
-     A transparent strip above it keeps the pointer inside on the way down. */
+  /* "Servicios" and "Nosotros" menus: a light glass panel under the link, on
+     hover or focus. A transparent strip above it keeps the pointer inside on
+     the way down. */
   .nav__item--menu {
     position: relative;
+  }
+  .nav__item--menu > a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  /* Three small lines before the label: this link opens a menu. */
+  .nav__lines {
+    flex: none;
+    width: 11px;
+    height: 8px;
+    background: linear-gradient(currentColor, currentColor) top / 100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) bottom / 100% 1.5px no-repeat;
+    opacity: 0.8;
   }
   .nav__drop {
     position: absolute;
@@ -609,7 +627,7 @@ const inServices = current === MENU || current.startsWith(`${MENU}/`);
     color: var(--ink);
     background: var(--glass-rim-low);
   }
-  /* Mobile panel: the services under "Servicios", indented */
+  /* Mobile panel: each menu's pages under its link, indented */
   .nav__sub {
     display: grid;
     margin: 0 0 var(--space-2xs) var(--space-s);

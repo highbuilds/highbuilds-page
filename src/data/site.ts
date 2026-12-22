@@ -5,6 +5,19 @@ export interface Link {
   href: string;
 }
 
+/** A page in one of the nav's menus: label and one line under it. */
+export interface MenuLink extends Link {
+  hint: string;
+}
+
+/** The "Nosotros" menu in the nav (in this order): one page each. */
+export const aboutPages: MenuLink[] = [
+  { label: 'Equipo', href: '/equipo', hint: 'Las personas detrás de HighBuilds' },
+  { label: 'Proyectos', href: '/proyectos', hint: 'Lo que hemos construido por cuenta propia' },
+  { label: 'Blog', href: '/blog', hint: 'Ideas sobre software, IA y automatización' },
+  { label: 'Alianzas', href: '/alianzas', hint: 'Descuentos de la mano de nuestros aliados' },
+];
+
 export const navLinks: Link[] = [
   { label: 'Inicio', href: '/' },
   { label: 'HighBOS', href: '/highbos' },

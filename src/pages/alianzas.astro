@@ -1,0 +1,21 @@
+---
+// /alianzas: the partner discounts, one of the pages under "Nosotros" in the nav.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Alliances from '../components/sections/studio/Alliances.astro';
+---
+
+<BaseLayout
+  title="Alianzas · HighBuilds"
+  description="Descuentos de HighBuilds para quienes llegan de la mano de nuestros aliados: empresas clientes, emprendedores y más."
+>
+  <div class="sub-page">
+    <Alliances />
+  </div>
+</BaseLayout>
+
+<style>
+  /* The page starts with the section: room for the floating nav above it. */
+  .sub-page {
+    padding-top: var(--nav-height);
+  }
+</style>

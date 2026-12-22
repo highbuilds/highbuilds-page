@@ -1,0 +1,20 @@
+---
+// /proyectos: HighBuilds' own projects, one of the pages under "Nosotros" in the nav. The section
+// is the one /nosotros shows, ported from highbuilds.com.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Showcase from '../components/sections/about/Showcase.astro';
+import '../styles/legacy.css';
+---
+
+<BaseLayout title="Proyectos · HighBuilds" description="Los proyectos propios de HighBuilds: productos que diseñamos y construimos por nuestra cuenta.">
+  <div class="lg sub-page">
+    <Showcase />
+  </div>
+</BaseLayout>
+
+<style>
+  /* The page starts with the section: room for the floating nav above it. */
+  .sub-page :global(#proyectos-hb) {
+    padding-top: calc(clamp(80px, 12vh, 140px) + var(--nav-height));
+  }
+</style>
