@@ -118,7 +118,7 @@ export const highbosPlans: HighbosPlan[] = [
     modules: BASICO,
     recommended: false,
     audience: 'Para independientes y negocios que solo necesitan cotizar y facturar.',
-    support: 'Correo',
+    support: 'Chat y correo',
   },
   {
     id: 'esencial',
@@ -144,7 +144,7 @@ export const highbosPlans: HighbosPlan[] = [
     modules: STARTUP,
     recommended: true,
     audience: 'Para equipos que necesitan toda la operación conectada.',
-    support: 'Chat, correo y WhatsApp',
+    support: 'Chat y correo',
   },
   {
     id: 'empresa',
@@ -157,7 +157,7 @@ export const highbosPlans: HighbosPlan[] = [
     modules: EMPRESA,
     recommended: false,
     audience: 'Para empresas con más gente, sedes e integraciones. Incluye HighPOS.',
-    support: 'Prioritario',
+    support: 'Prioritario por chat, correo y WhatsApp',
   },
   {
     id: 'personalizado',
