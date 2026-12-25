@@ -92,7 +92,7 @@ export const highbosBuilder: Builder = {
   baseIncludes: [
     'Cotizaciones',
     'Facturación electrónica DIAN',
-    '1 usuario, 1 sede y 100 facturas al mes',
+    '3 usuarios, 1 sede y 100 facturas al mes',
     'Plantilla para tu sector',
     'Página web en un subdominio de HighBuilds',
   ],
@@ -108,7 +108,7 @@ export const highbosBuilder: Builder = {
       id: 'users',
       name: 'Usuarios',
       hint: 'Cada persona entra con su propia cuenta.',
-      included: 1,
+      included: 3,
       max: 50,
       price: 14_900,
       unit: 'usuario',
