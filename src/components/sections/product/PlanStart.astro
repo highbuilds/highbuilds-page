@@ -84,6 +84,7 @@ const steps = [
     display: grid;
     align-content: start;
     padding: var(--space-xl);
+    container-type: inline-size;
   }
   .from {
     font-size: var(--step--1);
@@ -102,7 +103,8 @@ const steps = [
   }
   .price strong {
     font-family: var(--font-display);
-    font-size: var(--step-5);
+    /* A word, not a figure: sized to the card so it never overflows. */
+    font-size: min(var(--step-5), 12cqi);
     font-weight: 600;
     line-height: var(--leading-tight);
   }
