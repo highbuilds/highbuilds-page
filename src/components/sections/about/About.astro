@@ -1,8 +1,14 @@
 ---
-// Ported from highbuilds.com (repo highbuilds-preview, index.html #nosotros):
-// same markup, CSS and script, with the asset paths moved to /public/media.
-// Style rules are global on purpose (they are the original files, scoped by
-// their own class names) and lean on the tokens in src/styles/legacy.css.
+// The window of /nosotros: two one-minute videos, the company's and the
+// products' (HighBOS and HighPOS), one tab each. The shell (frame, window,
+// tabs, audio pill, Kaleina's bubble) is the one ported from highbuilds.com.
+// The videos have no sound of their own: the audio pill plays the music of
+// the former promo, looped. Style rules are global on purpose (the original
+// files, scoped by their own class names) and lean on src/styles/legacy.css.
+const videos = [
+  { label: 'HighBuilds', src: '/media/nosotros/general.mp4', poster: '/media/nosotros/general-poster.jpg' },
+  { label: 'HighBOS y HighPOS', src: '/media/nosotros/productos.mp4', poster: '/media/nosotros/productos-poster.jpg' },
+];
 ---
 <section class="section" id="nosotros">
   <div class="wrap">
@@ -14,12 +20,11 @@
         </h2>
       </div>
       <p class="lead">
-        Dale play y te contamos en un minuto quiénes somos: cuatro preguntas,
-        cuatro respuestas directas.
+        Dos videos de un minuto: quiénes somos y qué hace HighBOS y HighPOS.
       </p>
     </div>
 
-    <div class="ab" id="about" data-reveal>
+    <div class="ab is-intro" id="about" data-reveal>
       <div class="ab-frame">
         <div class="ab-bg" aria-hidden="true"></div>
         <div class="ab-grain" aria-hidden="true"></div>
@@ -32,70 +37,14 @@
             <span class="ab-url">highbuilds.com/nosotros</span>
           </header>
           <div class="ab-slides">
-            <article class="ab-slide is-active">
-              <div class="ab-copy">
-                <h3 class="ab-num">01 / Quiénes somos</h3>
-                <p class="ab-title">No somos una agencia digital cualquiera.</p>
-                <p>Somos un estudio que solo levanta grandes construcciones: arquitectura propia, código a medida y un equipo con nombre detrás de cada entrega. Nada de plantillas armadas en una tarde.</p>
-              </div>
-              <div class="ab-widget abw-time" aria-hidden="true">
-                <div class="abw-cal">
-                  <i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
-                  <i class="on"></i><i class="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><i></i><i></i><i></i>
-                </div>
-                <div class="abw-track"><i></i></div>
-              </div>
-            </article>
-
-            <article class="ab-slide">
-              <div class="ab-copy">
-                <h3 class="ab-num">02 / Qué hacemos</h3>
-                <p class="ab-title">Productos digitales que marcan la diferencia.</p>
-                <p>Sitios, aplicaciones, agentes de IA y automatizaciones, diseñados sobre tu operación real: lo que vendes, quién te escribe y qué te quita horas. Se entregan funcionando y listos para crecer.</p>
-              </div>
-              <div class="ab-widget abw-design" aria-hidden="true">
-                <span class="abw-aa">Aa</span>
-                <div class="abw-swatches"><i></i><i></i><i></i><i></i></div>
-                <span class="abw-btn"></span>
-              </div>
-            </article>
-
-            <article class="ab-slide">
-              <div class="ab-copy">
-                <h3 class="ab-num">03 / Por qué lo hacemos</h3>
-                <p class="ab-title">Estamos viviendo una revolución.</p>
-                <p>La IA cambió lo que un negocio puede hacer en un día. El que no innova y digitaliza queda mirando; construimos para que esa ventaja quede de tu lado.</p>
-              </div>
-              <div class="ab-widget abw-grow" aria-hidden="true">
-                <span class="abw-chip">+184%</span>
-                <div class="abw-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              </div>
-            </article>
-
-            <article class="ab-slide">
-              <div class="ab-copy">
-                <h3 class="ab-num">04 / Cuánto cobramos</h3>
-                <p class="ab-title">Cada caso es distinto y nos ajustamos a tu presupuesto.</p>
-                <p>Nada de paquetes cerrados. Miramos alcance, urgencia y lo que ya tienes andando, y armamos una propuesta por fases con precio fijo: empiezas por lo que mueve la aguja hoy.</p>
-              </div>
-              <div class="ab-widget abw-clear" aria-hidden="true">
-                <div class="abw-row"><b></b><i></i></div>
-                <div class="abw-row"><b></b><i></i></div>
-                <div class="abw-row"><b></b><i></i></div>
-                <div class="abw-total"><b></b><strong>$</strong></div>
-              </div>
-            </article>
-            <video class="ab-promo" id="abPromo" muted playsinline preload="auto" aria-hidden="true">
-              <source src="/media/nosotros/promo.mp4" type="video/mp4">
-            </video>
+            <video class="ab-promo" id="abPromo" src={videos[0].src} poster={videos[0].poster} muted playsinline preload="metadata" aria-label={`Video: ${videos[0].label}`}></video>
           </div>
         </div>
 
-        <!-- Audio toggle (skiper-ui "Music toggle btn"): the label lives here, so
-             the button is a pill while the take is silent. Pressing it turns the
-             sound on and rewinds the take to the start — the pill folds into the
-             round dial of bars, which ripple while the sound is on; pressing it
-             again only mutes and the label comes back (about-video.js). -->
+        <!-- Audio toggle (skiper-ui "Music toggle btn"): a pill with its label
+             while silent; with the music on it folds into the round dial of
+             bars, which ripple. Pressing it again mutes. -->
+        <audio id="abMusic" src="/media/nosotros/music.m4a" loop preload="none"></audio>
         <button type="button" class="ab-audio" id="abAudio" aria-pressed="false" aria-label="Toca aquí para el sonido">
           <span class="ab-audio-lbl">Toca</span>
           <span class="ab-audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -116,309 +65,138 @@
         </span>
       </div>
 
-      <div class="ab-tabs" role="tablist" aria-label="Principios">
-        <button type="button" role="tab" class="ab-tab is-active" aria-selected="true">
-          <span class="ab-tab-k">01 / Quiénes somos</span>
-          <span class="ab-tab-bar"><i></i></span>
-        </button>
-        <button type="button" role="tab" class="ab-tab" aria-selected="false">
-          <span class="ab-tab-k">02 / Qué hacemos</span>
-          <span class="ab-tab-bar"><i></i></span>
-        </button>
-        <button type="button" role="tab" class="ab-tab" aria-selected="false">
-          <span class="ab-tab-k">03 / Por qué lo hacemos</span>
-          <span class="ab-tab-bar"><i></i></span>
-        </button>
-        <button type="button" role="tab" class="ab-tab" aria-selected="false">
-          <span class="ab-tab-k">04 / Cuánto cobramos</span>
-          <span class="ab-tab-bar"><i></i></span>
-        </button>
+      <div class="ab-tabs" role="tablist" aria-label="Videos">
+        {
+          videos.map((v, i) => (
+            <button
+              type="button"
+              role="tab"
+              class:list={['ab-tab', { 'is-active': i === 0 }]}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              data-src={v.src}
+              data-poster={v.poster}
+              data-label={v.label}
+            >
+              <span class="ab-tab-k">{String(i + 1).padStart(2, '0')} / {v.label}</span>
+              <span class="ab-tab-bar"><i /></span>
+            </button>
+          ))
+        }
       </div>
     </div>
   </div>
 </section>
 
 <script>
-// The i18n table lived in highbuilds.com's shared scope; these are the two
-// labels the script reads from it.
-const i18n = {
-  'ab.soundOn': { es: 'Toca aquí para el sonido' },
-  'ab.soundOff': { es: 'Silenciar' },
-};
-  /* ============================================
-     Nosotros — promo + Kaleina
-     Once per visit, muted, from the moment the page loads, the promo plays
-     inside the window (in place of chapter 01) while the bubble loops
-     Kaleina's face. When it ends the window moves to 02 and the chapters
-     cycle on their own; Kaleina keeps looping. The audio button (and the
-     bubble) turns the sound on and plays the promo again from the top;
-     pressing again only mutes it. Coming back to 01 by its tab replays the
-     promo; the automatic cycle only does it until the promo has played once.
-     There is no founder take on this page.
-     */
+  // One <video> for both tabs: a tab loads its video and plays it, its bar is
+  // the video's progress (--p), and when one ends the other starts. Plays
+  // muted while the window is on screen; the audio pill and Kaleina's bubble
+  // turn the music on and off.
   const ab = document.getElementById('about');
-  if(ab){
-    const promo = document.getElementById('abPromo');
-    const intro = document.getElementById('abIntro');
-    const face = document.getElementById('abFace');
-    const timeEl = document.getElementById('abTime');
-    const audioBtn = document.getElementById('abAudio');
-    const slides = ab.querySelectorAll('.ab-slide');
-    const tabList = ab.querySelector('.ab-tabs');
-    const tabs = ab.querySelectorAll('.ab-tab');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const video = document.getElementById('abPromo') as HTMLVideoElement | null;
+  if (ab && video) {
+    const music = document.getElementById('abMusic') as HTMLAudioElement;
+    const intro = document.getElementById('abIntro') as HTMLVideoElement | null;
+    const face = document.getElementById('abFace')!;
+    const audioBtn = document.getElementById('abAudio')!;
+    const timeEl = document.getElementById('abTime')!;
+    const tabs = [...ab.querySelectorAll<HTMLElement>('.ab-tab')];
+    const bar = (k: number) => tabs[k].querySelector<HTMLElement>('.ab-tab-bar i')!;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    // No autoplay with reduced motion or data saver: the poster stays until a tab is pressed.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!conn?.saveData;
     let current = 0;
     let inView = false;
-    // 'intro' = promo in the window; 'take' = the chapters cycling on their own.
-    // Kaleina loops in the bubble the whole time (there is no founder take).
-    let phase = promo ? 'intro' : 'take';
-    if(phase === 'intro') ab.classList.add('is-intro');
-    const media = () => promo;
+    let wanted = !still;
 
-    /* ---- chapters ---- */
-    function showSlide(i, auto){
-      current = (i + slides.length) % slides.length;
-      // 01 is the promo's chapter: arriving there plays it again — by hand
-      // always, on the auto cycle only while the take has not run out
-      if(current === 0 && phase === 'take' && (!auto || !passDone)) startIntro(false);
-      slides.forEach((s, k) => s.classList.toggle('is-active', k === current));
-      tabs.forEach((t, k) => {
-        const on = k === current;
-        t.classList.toggle('is-active', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        // restart the progress animation on the newly active bar
-        if(on){ const bar = t.querySelector('.ab-tab-bar i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
-      });
-      // mobile: tabs are a horizontal strip — keep the active one visible
-      // without scrolling the page
-      if(inView && tabList.scrollWidth > tabList.clientWidth){
-        const pad = parseFloat(getComputedStyle(tabList).paddingLeft) || 0;
-        tabList.scrollTo({ left: tabs[current].offsetLeft - pad, behavior: 'smooth' });
-      }
-    }
-    tabs.forEach((t, k) => {
-      t.addEventListener('click', () => {
-        // a chapter picked during the promo cuts it short and starts the take there
-        if(phase === 'intro'){ if(k !== 0) endIntro(k); return; }
-        showSlide(k);
-      });
-      t.querySelector('.ab-tab-bar i').addEventListener('animationend', () => {
-        if(k === current) showSlide(current + 1, true);
-      });
-    });
-    if(!reduceMotion) ab.classList.add('is-auto');
-    // hold the chapter while the pointer is over the window
-    const win = ab.querySelector('.ab-window');
-    win.addEventListener('pointerenter', () => ab.classList.add('is-held'));
-    win.addEventListener('pointerleave', () => ab.classList.remove('is-held'));
-
-    /* ---- video ---- */
-    const markNoVideo = () => { ab.classList.add('no-video'); document.documentElement.classList.add('no-face-video'); };
-    if(!promo) markNoVideo();
-
-    const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-
-    const playIt = el => { const p = el.play(); if(p && p.catch) p.catch(() => {}); };
-    const tryPlay = () => {
-      if(phase === 'intro') playIt(promo);
-      if(intro) playIt(intro);
+    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const play = (el: HTMLMediaElement) => void el.play().catch(() => {});
+    const resume = () => {
+      if (!inView || !wanted) return;
+      play(video);
+      if (intro) play(intro);
+      if (ab.classList.contains('has-sound')) play(music);
     };
 
-    /* ---- act one: the promo ----
-       The 01 bar is the promo's progress bar (--p), not the 7s chapter clock. */
-    const introBar = tabs[0] && tabs[0].querySelector('.ab-tab-bar i');
-    if(promo){
-      promo.addEventListener('timeupdate', () => {
-        if(phase !== 'intro') return;
-        timeEl.textContent = fmt(promo.currentTime);
-        if(introBar && promo.duration) introBar.style.setProperty('--p', (promo.currentTime / promo.duration).toFixed(4));
+    function show(k: number) {
+      current = (k + tabs.length) % tabs.length;
+      tabs.forEach((t, i) => {
+        t.classList.toggle('is-active', i === current);
+        t.setAttribute('aria-selected', i === current ? 'true' : 'false');
+        bar(i).style.setProperty('--p', '0');
       });
-      // played through once: the chapter cycle no longer brings it back
-      promo.addEventListener('ended', () => { passDone = true; setSound(false); endIntro(1); });
-      const promoSources = promo.querySelectorAll('source');
-      const promoFail = () => { if(phase === 'intro') endIntro(0, true); };
-      if(promoSources.length) promoSources[promoSources.length - 1].addEventListener('error', promoFail);
-      promo.addEventListener('error', promoFail);
+      const t = tabs[current];
+      video.poster = t.dataset.poster!;
+      video.src = t.dataset.src!;
+      video.setAttribute('aria-label', `Video: ${t.dataset.label}`);
+      timeEl.textContent = '0:00';
+      resume();
     }
-    // promo allowed at all (off with reduced motion, a metered connection or
-    // no file — endIntro(…, true) clears it)
-    let introOk = !!promo;
-    function startIntro(loud){
-      if(!introOk || phase === 'intro' || !opened) return;
-      phase = 'intro';
-      ab.classList.add('is-intro');
-      promo.muted = !loud;
-      try{ promo.currentTime = 0; }catch(e){}
-      if(introBar) introBar.style.setProperty('--p', '0');
-      if(!away) tryPlay();
-    }
-    // hand over to the chapters: the window moves to chapter k and the sound
-    // goes with the promo. quiet = the promo never ran (reduced motion,
-    // metered connection, no file).
-    function endIntro(k, quiet){
-      if(phase !== 'intro') return;
-      if(quiet) introOk = false;
-      phase = 'take';
-      promo.pause();
-      if(!promo.muted) setSound(false);
-      ab.classList.remove('is-intro');
-      if(introBar) introBar.style.removeProperty('--p');
-      showSlide(k);
-    }
+    tabs.forEach((t, k) =>
+      t.addEventListener('click', () => {
+        wanted = true;
+        show(k);
+      }),
+    );
+    video.addEventListener('timeupdate', () => {
+      timeEl.textContent = fmt(video.currentTime);
+      if (video.duration) bar(current).style.setProperty('--p', (video.currentTime / video.duration).toFixed(4));
+    });
+    video.addEventListener('ended', () => show(current + 1));
 
-    /* ---- sound ----
-       One switch for the button under the window and for the bubble: both say
-       the same thing, so both carry the same pressed state and the same copy
-       (read off the i18n table by hand — this runs after applyLang, and the
-       data-i18n-label attribute keeps later language changes in sync). */
-    const waveBars = audioBtn ? audioBtn.querySelectorAll('.ab-audio-bars i') : [];
+    /* ---- sound: the music, on the pill and on the bubble ---- */
+    const waveBars = audioBtn.querySelectorAll<HTMLElement>('.ab-audio-bars i');
     let waveTimer = 0;
-    const ripple = () => waveBars.forEach(b => { b.style.height = (4 + Math.random() * 14).toFixed(1) + 'px'; });
-
-    /* The label folds by max-width, and a max-width wider than the text itself
-       animates nothing: each word carries its real width in --w so the whole
-       fold is visible from the first frame. Re-measured when the fonts land
-       and whenever the words change (the language switch rewrites them). */
-    const labels = audioBtn ? audioBtn.querySelectorAll('.ab-audio-lbl') : [];
-    function measureLabels(){
-      labels.forEach(l => {
+    const ripple = () => waveBars.forEach((b) => (b.style.height = `${(4 + Math.random() * 14).toFixed(1)}px`));
+    // The label folds by max-width: each word carries its real width in --w.
+    const labels = audioBtn.querySelectorAll<HTMLElement>('.ab-audio-lbl');
+    const measure = () =>
+      labels.forEach((l) => {
         l.style.removeProperty('--w');
-        // +1: scrollWidth rounds down and half a pixel of the last letter
-        // would sit outside the clip
-        l.style.setProperty('--w', (Math.ceil(l.scrollWidth) + 1) + 'px');
+        l.style.setProperty('--w', `${Math.ceil(l.scrollWidth) + 1}px`);
       });
-    }
-    if(labels.length){
-      measureLabels();
-      // rAF never fires in a background tab, and a timer does: either way the
-      // fold is only armed once the measured width is on the element
-      requestAnimationFrame(() => audioBtn.classList.add('is-ready'));
-      setTimeout(() => audioBtn.classList.add('is-ready'), 250);
-      if(document.fonts && document.fonts.ready) document.fonts.ready.then(measureLabels);
-      new MutationObserver(measureLabels).observe(audioBtn, { childList: true, subtree: true, characterData: true });
-    }
+    measure();
+    setTimeout(() => audioBtn.classList.add('is-ready'), 250);
+    document.fonts?.ready.then(measure);
 
-    function say(el, key){
-      el.dataset.i18nLabel = key;
-      const entry = (typeof i18n !== 'undefined' && i18n[key]) || null;
-      const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
-      if(entry && entry[lang]) el.setAttribute('aria-label', entry[lang]);
-    }
-
-    function setSound(on){
-      ab.classList.toggle('has-sound', on);
-      media().muted = !on;
-      face.setAttribute('aria-pressed', on ? 'true' : 'false');
-      say(face, on ? 'ab.soundOff' : 'ab.soundOn');
-      if(!audioBtn) return;
-      audioBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      // "Toca aquí para el sonido" carries the visible "Toca … aquí" inside it,
-      // so the spoken name stays true to the label while it shows — and still
-      // says something once the label folds away
-      say(audioBtn, on ? 'ab.soundOff' : 'ab.soundOn');
+    function setSound(on: boolean) {
+      ab!.classList.toggle('has-sound', on);
+      const label = on ? 'Silenciar' : 'Toca aquí para el sonido';
+      for (const el of [face, audioBtn]) {
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        el.setAttribute('aria-label', label);
+      }
       clearInterval(waveTimer);
-      if(on && !reduceMotion){ ripple(); waveTimer = setInterval(ripple, 240); }
-      else waveBars.forEach(b => { b.style.height = ''; });
-    }
-
-    function toggleSound(){
-      if(ab.classList.contains('no-video')) return;
-      const el = media();
-      // past the promo, sound means the promo again, from the top
-      if(phase === 'take'){
-        if(!introOk) return;
-        startIntro(true);
-        if(phase !== 'intro') return;
-        setSound(true);
-        showSlide(0);
-        return;
-      }
-      if(el.muted){
-        // sound on: the promo / the take starts over so nobody comes in
-        // halfway (the take begins at chapter 02). The fold
-        // starts on this frame and the heavy part (seek, decode, the chapter
-        // reset with its forced reflow) waits for the next one, so it does not
-        // land on top of the button's first frames.
-        setSound(true);
-        requestAnimationFrame(() => {
-          el.currentTime = 0;
-          showSlide(phase === 'intro' ? 0 : 1);
-          tryPlay();
-        });
+      if (on) {
+        wanted = true;
+        resume();
+        ripple();
+        waveTimer = window.setInterval(ripple, 240);
       } else {
-        setSound(false);   // just mute; the picture carries on
+        music.pause();
+        waveBars.forEach((b) => (b.style.height = ''));
       }
     }
-    face.addEventListener('click', toggleSound);
-    if(audioBtn) audioBtn.addEventListener('click', toggleSound);
+    const toggle = () => setSound(!ab.classList.contains('has-sound'));
+    face.addEventListener('click', toggle);
+    audioBtn.addEventListener('click', toggle);
 
-    let passDone = false;
-
-    /* ---- the silent pass, once per visit ----
-       Held back until the page has loaded (or 1.5s, whichever comes first) so
-       it does not race the hero for bandwidth; skipped on a metered connection
-       and with reduced motion, where the buttons still work. */
-    let away = false;   // the bubble has flown off to the Servicios dock
-    const conn = navigator.connection || null;
-    const thin = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));
-    let opened = false;
-    function openPass(){
-      if(opened) return;
-      opened = true;
-      if(reduceMotion || thin || ab.classList.contains('no-video')){ passDone = true; endIntro(0, true); return; }
-      if(phase === 'intro' && intro) playIt(intro);
-      const p = media().play();
-      // blocked (iOS low power mode): run it on the first gesture instead
-      if(p && p.catch) p.catch(() => { document.addEventListener('pointerdown', tryPlay, { once: true }); });
-    }
-    if(document.readyState === 'complete') openPass();
-    else { window.addEventListener('load', openPass, { once: true }); setTimeout(openPass, 1500); }
-    // a tab opened in the background gets its muted playback suspended, and the
-    // browser does not resume it on its own: pick the take back up on arrival
+    // Off screen nothing plays, the music included; back on screen it picks up.
+    new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        ab.classList.toggle('in-view', inView);
+        if (inView) return resume();
+        video.pause();
+        music.pause();
+        intro?.pause();
+      },
+      { threshold: 0 },
+    ).observe(ab);
     document.addEventListener('visibilitychange', () => {
-      if(document.hidden || !opened || away) return;
-      if((phase === 'intro' && promo.paused) || (intro && intro.paused)) tryPlay();
+      if (!document.hidden) resume();
     });
-
-    /* ---- the take belongs to this window ----
-       The bubble detaches into the Servicios dock (services.js) and what
-       travels is the poster, not the <video>: past that point there is no
-       window to read along with, so the picture freezes and the sound goes
-       with it. Scrolling back up picks the take up where it stopped. */
-    document.addEventListener('face:away', () => {
-      away = true;
-      if(!promo.muted) setSound(false);
-      promo.pause();
-      if(intro) intro.pause();
-    });
-    document.addEventListener('face:home', () => {
-      away = false;
-      if(!opened || !intro || !intro.paused) return;
-      // fade the picture back in over the portrait instead of snapping it on
-      const pic = intro;
-      if(!reduceMotion){
-        pic.classList.add('is-waking');
-        void pic.offsetWidth;
-      }
-      tryPlay();
-      requestAnimationFrame(() => pic.classList.remove('is-waking'));
-    });
-
-    // The take is not tied to how much of the section shows — it runs on its
-    // own clock from the moment the page loads — but the sound is: a voice
-    // coming from a bubble that left the screen makes no sense.
-    // threshold 0: any pixel of Nosotros still on screen means the bubble is
-    // there to be looked at. On the way down the detach gets here first, so
-    // this covers the ways out that skip it (a jump to another section, the
-    // narrow layout where the bubble never flies).
-    const abObs = new IntersectionObserver(([e]) => {
-      inView = e.isIntersecting;
-      ab.classList.toggle('in-view', inView);
-      if(!inView && !media().muted) setSound(false);
-    }, { threshold: 0 });
-    abObs.observe(ab);
   }
-
 </script>
 
 <style is:global>
@@ -527,21 +305,7 @@ const i18n = {
   .ab-url{ font-size: 12px; color: rgba(255,255,255,.55); }
 
   .ab-slides{ position: relative; flex: 1; }
-  .ab-slide{
-    position:absolute; inset: 0;
-    display:grid; grid-template-columns: 1.15fr 1fr;
-    align-items: center; gap: clamp(20px, 3vw, 44px);
-    padding: clamp(20px, 3.4vw, 48px);
-    opacity: 0; transform: translateY(14px);
-    transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1);
-    pointer-events: none;
-    color: var(--paper);
-  }
-  .ab-slide.is-active{ opacity: 1; transform: none; pointer-events: auto; }
-
-  /* Opening promo: it takes the place of chapter 01 inside the window while
-     .is-intro is on (about-video.js), then fades out as the window moves to 02
-     and the founder take starts in the bubble. */
+  /* The video fills the window. */
   .ab-promo{
     position:absolute; inset: 0; z-index: 2;
     display:block; width: 100%; height: 100%;
@@ -552,106 +316,6 @@ const i18n = {
     pointer-events: none;
   }
   .ab.is-intro .ab-promo{ opacity: 1; visibility: visible; transition: opacity .5s ease; }
-  .ab.is-intro .ab-slide:first-child{ opacity: 0; }
-  .ab-num{
-    margin: 0;
-    font-family: var(--display); font-style: normal; font-weight: 400;
-    font-size: clamp(16px, 1.5vw, 22px);
-    color: var(--violet-2);
-  }
-  .ab-copy .ab-title{
-    margin: 10px 0 12px;
-    font-size: clamp(20px, 2.1vw, 32px);
-    line-height: 1.08; letter-spacing: -0.02em; font-weight: 500;
-    text-wrap: balance;
-  }
-  .ab-copy p:not(.ab-title){
-    margin: 0;
-    font-size: clamp(13px, 1.05vw, 15px); line-height: 1.55;
-    color: #9a9a92;
-    max-width: 40ch;
-  }
-
-  /* widgets */
-  .ab-widget{
-    aspect-ratio: 1 / .82;
-    border-radius: 14px;
-    background: rgba(255,255,255,.03);
-    border: 1px solid rgba(255,255,255,.07);
-    padding: 8%;
-    display:flex; flex-direction:column; justify-content:center; gap: 10%;
-  }
-  .abw-cal{ display:grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
-  .abw-cal i{
-    aspect-ratio: 1; border-radius: 7px;
-    background: rgba(255,255,255,.06);
-    display:grid; place-items:center;
-  }
-  .abw-cal i.on{ background: rgba(177,156,248,.35); }
-  .abw-cal i.done{ background: var(--violet); color: #1f1f1e; }
-  .abw-cal i.done svg{ width: 60%; height: 60%; }
-  .abw-track{ height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
-  .abw-track i{
-    display:block; height: 100%; width: 100%;
-    background: linear-gradient(90deg, var(--violet), var(--violet-2));
-    transform-origin: 0 50%; transform: scaleX(.12);
-    transition: transform 1.6s cubic-bezier(.2,.7,.2,1) .2s;
-  }
-  .ab-slide.is-active .abw-track i{ transform: scaleX(.72); }
-
-  .abw-design{ align-items: flex-start; }
-  .abw-aa{
-    font-family: var(--display); font-style: normal;
-    font-size: clamp(40px, 5vw, 72px); line-height: .9;
-  }
-  .abw-swatches{ display:flex; gap: 8px; }
-  .abw-swatches i{ width: clamp(22px, 2.4vw, 34px); aspect-ratio: 1; border-radius: 50%; }
-  .abw-swatches i:nth-child(1){ background: var(--violet); }
-  .abw-swatches i:nth-child(2){ background: var(--amber); }
-  .abw-swatches i:nth-child(3){ background: var(--rust); }
-  .abw-swatches i:nth-child(4){ background: var(--paper); }
-  .abw-btn{ width: 58%; height: 14%; min-height: 20px; border-radius: 99px; background: var(--paper); }
-
-  .abw-clear{ gap: 0; justify-content: space-between; }
-  .abw-row, .abw-total{ display:flex; align-items:center; justify-content: space-between; gap: 12px; }
-  .abw-row b{ height: 7px; width: 58%; border-radius: 4px; background: rgba(255,255,255,.22); }
-  .abw-row:nth-child(2) b{ width: 44%; }
-  .abw-row i{
-    width: 18px; height: 18px; border-radius: 50%;
-    background: rgba(154,163,122,.9);
-    position: relative;
-  }
-  .abw-row i::after{
-    content:""; position:absolute; left: 6px; top: 4px;
-    width: 4px; height: 8px;
-    border: solid #1c1c1b; border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-  }
-  .abw-total{ padding-top: 12px; border-top: 1px dashed rgba(255,255,255,.18); }
-  .abw-total b{ height: 10px; width: 40%; border-radius: 4px; background: rgba(255,255,255,.5); }
-  .abw-total strong{ font-family: var(--display); font-style: normal; font-weight: 400; font-size: clamp(24px, 2.6vw, 38px); color: var(--amber); }
-
-  .abw-grow{ justify-content: flex-end; gap: 12px; position: relative; }
-  .abw-chip{
-    position:absolute; top: 10%; right: 8%;
-    font-size: 12px; font-weight: 600;
-    padding: 5px 10px; border-radius: 99px;
-    background: rgba(126,166,201,.2); color: #b9d3ea;
-  }
-  .abw-bars{ display:flex; align-items:flex-end; gap: 8%; height: 62%; }
-  .abw-bars i{
-    flex: 1; border-radius: 5px 5px 2px 2px;
-    background: linear-gradient(180deg, #7ea6c9, rgba(126,166,201,.25));
-    transform-origin: 50% 100%; transform: scaleY(.15);
-    transition: transform .9s cubic-bezier(.2,.7,.2,1);
-  }
-  .abw-bars i:nth-child(1){ height: 22%; }
-  .abw-bars i:nth-child(2){ height: 34%; transition-delay: .06s; }
-  .abw-bars i:nth-child(3){ height: 30%; transition-delay: .12s; }
-  .abw-bars i:nth-child(4){ height: 52%; transition-delay: .18s; }
-  .abw-bars i:nth-child(5){ height: 70%; transition-delay: .24s; }
-  .abw-bars i:nth-child(6){ height: 100%; transition-delay: .3s; }
-  .ab-slide.is-active .abw-bars i{ transform: none; }
 
   /* face bubble */
   .ab-face{
@@ -744,7 +408,7 @@ const i18n = {
 
   .ab-tabs{
     position: relative;  /* offsetParent for the tabs (about-video.js) */
-    display:grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    display:grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px; margin-top: 12px;
   }
   .ab-tab{
@@ -779,8 +443,6 @@ const i18n = {
 
   @media (max-width: 900px){
     .ab-window{ width: 78%; }
-    .ab-slide{ grid-template-columns: 1fr; }
-    .ab-widget{ display:none; }
     .ab-tag{ display:none; }
   }
   /* The window has to hold the four answers in one column (the widget is
