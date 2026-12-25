@@ -46,9 +46,9 @@ Módulos por plan (**decisión mía, provisional**; el encargo no dice cuáles):
 
 | Plan | Módulos | Usuarios | Facturas/mes |
 |---|---|---|---|
-| Básico | CRM, cotizaciones, facturación electrónica | 1 | 100 |
-| Esencial | + órdenes de trabajo, inventario | 3 | 300 |
-| Startup (recomendado) | todos (+ finanzas: cartera, gastos, caja) | 8 | 1.000 |
+| Básico | CRM, cotizaciones, facturación electrónica | 3 | 100 |
+| Esencial | + órdenes de trabajo, inventario | 5 | 300 |
+| Startup (recomendado) | todos (+ finanzas: cartera, gastos, caja) | 10 | 1.000 |
 | Empresa | todos | 20 | 2.000 |
 | Personalizado | todos, a medida | a medida | a medida |
 

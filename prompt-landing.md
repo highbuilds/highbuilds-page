@@ -82,7 +82,7 @@ En este orden. Los textos que no te doy los escribes tú con la voz descrita arr
 4. **Dos productos.** HighBOS y HighPOS lado a lado, HighBOS con más peso. Cada uno con una maqueta de interfaz hecha en HTML y CSS (no capturas), una frase, su precio «desde» y un enlace a su página.
 5. **Todo conectado.** El recorrido cotización → orden de trabajo → factura electrónica → cartera, mostrando que lo que se registra una vez aparece donde se necesita. Aquí van los módulos de HighBOS, resumidos.
 6. **Tu sector ya configurado.** Las cuatro plantillas. La de restaurantes lleva a HighPOS.
-7. **Planes de HighBOS.** Cinco planes: Básico, Esencial, Startup (recomendado), Empresa y Personalizado. Se diferencian por módulos, usuarios (1, 3, 8, 20) y facturas electrónicas al mes (100, 300, 1.000, 2.000). Al llegar al tope no se bloquea al cliente.
+7. **Planes de HighBOS.** Cinco planes: Básico, Esencial, Startup (recomendado), Empresa y Personalizado. Se diferencian por módulos, usuarios (3, 5, 10, 20) y facturas electrónicas al mes (100, 300, 1.000, 2.000). Al llegar al tope no se bloquea al cliente.
 8. **Servicios del estudio.** Compacta, con enlace a la página Servicios.
 9. **Asesoría.** Una franja con las tres modalidades y su botón.
 10. **Cómo trabajamos.** Diagnóstico, propuesta, implementación y acompañamiento; por fases y con precio fijo.
