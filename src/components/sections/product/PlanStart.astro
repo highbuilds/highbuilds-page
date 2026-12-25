@@ -1,12 +1,13 @@
 ---
-// "Planes" on /highbos and /highpos: one starting price and the way to the
-// page where the client builds their own plan (/<product>/armar).
+// "Planes" on /highbos and /highpos: what the base plan includes and what can
+// be added. Prices are not public yet (pricesSoon): it sends to a demo.
+// The plan builder (/<product>/armar) comes back with the prices.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
 import Button from '../../ui/Button.astro';
 import type { Builder } from '../../../data/plan-builder';
 import { cta } from '../../../data/site';
-import { formatCOP } from '../../../lib/format';
+import { pricesSoon } from '../../../data/pricing';
 
 interface Props {
   id: string;
@@ -29,16 +30,16 @@ const steps = [
     <SectionHeading id={`${id}-title`} title={title} lede={lede} tone="light" />
     <div class="grid">
       <article class="start hb-card--solid">
-        <p class="from">Desde</p>
+        <p class="from">Precios</p>
         <p class="price">
-          <strong>{formatCOP(b.base)}</strong>
-          <span>{b.baseUnit}</span>
+          <strong>{pricesSoon.label}</strong>
         </p>
+        <p class="soon">{pricesSoon.note}</p>
         <ul class="includes" role="list">
           {b.baseIncludes.map((it) => <li>{it}</li>)}
         </ul>
         <div class="actions">
-          <Button href={`/${b.product}/armar`} size="lg">Armar mi plan →</Button>
+          <Button href={cta.demo.href} size="lg">{cta.demo.label}</Button>
           <Button href={cta.call.href} variant="secondary" size="lg">{cta.call.label}</Button>
         </div>
       </article>
@@ -88,6 +89,10 @@ const steps = [
     font-size: var(--step--1);
     font-weight: 700;
     color: var(--ink-muted);
+  }
+  .soon {
+    margin-top: var(--space-2xs);
+    font-weight: 500;
   }
   .price {
     display: flex;

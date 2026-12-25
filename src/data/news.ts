@@ -20,7 +20,7 @@ export const news: NewsItem[] = [
     kind: 'Producto',
     title: 'Ahora armas tu propio plan de HighBOS y HighPOS',
     text: 'Partes de un precio base y sumas solo los módulos que necesitas. Puedes empezar con la plantilla de tu tipo de negocio y añadir extras de un solo pago.',
-    link: { label: 'Armar mi plan', href: '/highbos/armar' },
+    link: { label: 'Ver planes', href: '/highbos#planes' },
   },
   {
     date: '2026-12-22',

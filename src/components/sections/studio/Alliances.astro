@@ -1,5 +1,5 @@
 ---
-// Alianzas (/alianzas): the discounts HighBuilds gives through its partners,
+// Alianzas (/otros#alianzas): the discounts HighBuilds gives through its partners,
 // laid out as a mosaic (the reference Ángel sent, mirrored): a wide card and
 // two small ones on the left, a tall card on the right. Every "ask" opens
 // WhatsApp with the programme named; the code card sends the code typed in.
@@ -69,6 +69,10 @@ const ask = (what: string) =>
         </a>
       </article>
     </div>
+    <p class="more">
+      ¿Quieres una alianza para tu universidad?
+      <a href={`${contact.whatsapp}?text=${encodeURIComponent('Hola, quiero proponer una alianza para mi universidad')}`} target="_blank" rel="noopener">Contáctanos</a>.
+    </p>
   </Container>
 </section>
 
@@ -93,6 +97,17 @@ const ask = (what: string) =>
   }
 
   /* Wide card and two small ones on the left, the tall card on the right. */
+  /* A quiet line under the cards. */
+  .more {
+    margin-top: var(--space-m);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    text-align: center;
+  }
+  .more a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
   .mosaic {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;

@@ -4,11 +4,7 @@ import SectionHeading from '../../ui/SectionHeading.astro';
 import Button from '../../ui/Button.astro';
 import HighbosMock from './HighbosMock.astro';
 import HighposMock from './HighposMock.astro';
-import { highpos } from '../../../data/pricing';
-import { formatPrice, highbosFromPrice } from '../../../lib/format';
-
-const bosFrom = formatPrice(highbosFromPrice());
-const posFrom = formatPrice(highpos.price);
+import { pricesSoon } from '../../../data/pricing';
 ---
 
 <section id="productos" class="section products" aria-labelledby="productos-title">
@@ -31,7 +27,7 @@ const posFrom = formatPrice(highpos.price);
           finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto
           de venta HighPOS viene adentro desde el plan Empresa.
         </p>
-        <p class="from">Desde <strong>{bosFrom}</strong></p>
+        <p class="from">Precios: <strong>{pricesSoon.label}</strong></p>
         <Button href="/highbos" variant="primary" tone="light" size="lg" data-win-open="highbos">Conocer HighBOS</Button>
       </article>
       <article class="card card--side hb-card--solid" aria-labelledby="p-highpos">
@@ -42,7 +38,7 @@ const posFrom = formatPrice(highpos.price);
           El punto de venta para restaurantes y cafeterías. Es parte de HighBOS: misma cuenta,
           mismos datos. Si solo necesitas la caja, también lo tienes por separado.
         </p>
-        <p class="from">Desde <strong>{posFrom}</strong></p>
+        <p class="from">Precios: <strong>{pricesSoon.label}</strong></p>
         <Button href="/highpos" variant="secondary" tone="light" data-win-open="highpos">Conocer HighPOS</Button>
       </article>
     </div>

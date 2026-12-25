@@ -31,8 +31,8 @@
 /en/blog/whatsapp-business-automation /blog/automatizar-whatsapp-business/ 301
 /en/blog/wordpress-wix-or-custom/ /blog/wordpress-wix-o-a-medida/ 301
 /en/blog/wordpress-wix-or-custom /blog/wordpress-wix-o-a-medida/ 301
-/en/join-us/ /unetenos/ 301
-/en/join-us /unetenos/ 301
+/en/join-us/ /equipo/#unetenos 301
+/en/join-us /equipo/#unetenos 301
 /en/projects/ /nosotros/ 301
 /en/projects /nosotros/ 301
 /en/send/ /send/ 301
@@ -47,5 +47,15 @@
 # Kaleina's chat page became the FAQ
 /chat/ /faq/ 301
 /chat /faq/ 301
+# The open roles moved into /equipo and the partner discounts into /otros
+/unetenos/ /equipo/#unetenos 301
+/unetenos /equipo/#unetenos 301
+/alianzas/ /otros/#alianzas 301
+/alianzas /otros/#alianzas 301
+# Prices are not public yet: the plan builders wait (temporary, 302)
+/highbos/armar/ /highbos/#planes 302
+/highbos/armar /highbos/#planes 302
+/highpos/armar/ /highpos/#planes 302
+/highpos/armar /highpos/#planes 302
 # Anything else that was in English
 /en/* / 301

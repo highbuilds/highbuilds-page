@@ -52,13 +52,6 @@ const faqs = items;
     <div class="phone" data-phone>
       <img src="/images/faq/celular.webp" alt="" width="1100" height="790" loading="lazy" decoding="async" />
       <div class="screen" data-screen inert>
-        <a class="notif" href="/faq" data-notif aria-hidden="true" tabindex="-1">
-          <img src="/images/kaleina-bubble.webp" alt="" width="34" height="34" />
-          <span class="notif__body">
-            <span class="notif__top"><strong>Kaleina</strong><time>ahora</time></span>
-            <span class="notif__text" data-notif-text>Te respondí. Toca para seguir en el chat.</span>
-          </span>
-        </a>
         <div class="screen-head">
           <img src="/images/kaleina-bubble.webp" alt="" width="26" height="26" />
           <span>Kaleina</span>
@@ -113,7 +106,6 @@ const faqs = items;
     const log = screen.querySelector<HTMLElement>('[data-log]')!;
     const form = screen.querySelector<HTMLFormElement>('[data-ask]')!;
     const input = form.elements.namedItem('q') as HTMLInputElement;
-    const notif = screen.querySelector<HTMLElement>('[data-notif]')!;
 
     // matrix3d that maps the screen's own box (w x h) onto the quad: the chat
     // takes the phone's tilt and perspective.
@@ -210,64 +202,6 @@ const faqs = items;
     // Already chatted in this session: the phone is on from the start.
     if (loadItems().length) turnOn();
 
-    // "Kaleina te respondió": a phone banner that drops in from the top with a
-    // soft two-note chime when a reply lands, then slides back up.
-    const notifText = notif.querySelector<HTMLElement>('[data-notif-text]')!;
-    let audio: AudioContext | null = null;
-    function unlockSound() {
-      try {
-        audio ??= new AudioContext();
-        if (audio.state === 'suspended') void audio.resume();
-      } catch {
-        audio = null;
-      }
-    }
-    function chime() {
-      if (!audio || audio.state !== 'running') return;
-      const t0 = audio.currentTime + 0.02;
-      const out = audio.createGain();
-      out.gain.value = 0.11;
-      out.connect(audio.destination);
-      // two short bell-like notes, a fifth apart (E6 then B6)
-      [
-        [1318.5, 0],
-        [1975.5, 0.12],
-      ].forEach(([freq, at]) => {
-        const osc = audio!.createOscillator();
-        const env = audio!.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        env.gain.setValueAtTime(0, t0 + at);
-        env.gain.linearRampToValueAtTime(1, t0 + at + 0.012);
-        env.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.55);
-        osc.connect(env).connect(out);
-        osc.start(t0 + at);
-        osc.stop(t0 + at + 0.6);
-      });
-    }
-    let notifTimer = 0;
-    function notify(text: string) {
-      const plain = text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
-      notifText.textContent = plain || 'Te respondí. Toca para seguir en el chat.';
-      notif.classList.remove('is-shown');
-      void notif.offsetWidth; // restart the drop-in when replies come close together
-      notif.classList.add('is-shown');
-      notif.removeAttribute('aria-hidden');
-      notif.removeAttribute('tabindex');
-      chime();
-      clearTimeout(notifTimer);
-      notifTimer = window.setTimeout(hideNotif, 5500);
-    }
-    function hideNotif() {
-      if (notif.matches(':hover, :focus-visible')) {
-        notifTimer = window.setTimeout(hideNotif, 1500);
-        return;
-      }
-      notif.classList.remove('is-shown');
-      notif.setAttribute('aria-hidden', 'true');
-      notif.setAttribute('tabindex', '-1');
-    }
-
     let busy = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -275,15 +209,8 @@ const faqs = items;
       busy = true;
       const text = input.value;
       input.value = '';
-      unlockSound(); // inside the submit gesture, so the browser lets it play later
-      const before = loadItems().length;
       await send(text, (items, b) => render(items, b));
       busy = false;
-      const reply = loadItems()
-        .slice(before)
-        .filter((i): i is Extract<ChatItem, { role: 'bot' }> => i.role === 'bot')
-        .pop();
-      if (reply) notify(reply.text);
     });
   }
 </script>
@@ -363,8 +290,7 @@ const faqs = items;
     font-weight: 700;
     border-bottom: 1px solid rgb(31 31 30 / 0.08);
   }
-  .screen-head img,
-  .notif img {
+  .screen-head img {
     border-radius: 50%;
     object-fit: cover;
   }
@@ -453,9 +379,6 @@ const faqs = items;
     font-size: 16px;
     cursor: pointer;
   }
-  /* "Kaleina te respondió": a banner like a phone's own. Hidden above the
-     screen's top edge; drops in with a little overshoot when a reply lands
-     (notify() in the script) and slides back up a few seconds later. */
   /* Section banner (iOS notification): above everything in the section,
      centred under the nav; drops in with a little overshoot and stays. */
   /* Where it shows (last section of the page), the section starts lower so
@@ -576,76 +499,6 @@ const faqs = items;
     }
   }
 
-  .notif {
-    position: absolute;
-    top: calc(12px * var(--u));
-    left: 7px;
-    right: 7px;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 9px 11px;
-    border-radius: calc(20px * var(--u));
-    background: rgb(246 245 242 / 0.86);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
-    box-shadow:
-      0 0 0 0.5px rgb(31 31 30 / 0.08),
-      0 10px 24px -6px rgb(31 31 30 / 0.28);
-    color: var(--ink);
-    text-decoration: none;
-    font-size: 12px;
-    line-height: 1.3;
-    opacity: 0;
-    transform: translateY(-130%) scale(0.96);
-    pointer-events: none;
-    transition:
-      transform 0.42s cubic-bezier(0.4, 0, 0.6, 1),
-      opacity 0.3s ease;
-  }
-  .notif.is-shown {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-    transition:
-      transform 0.6s cubic-bezier(0.18, 1.35, 0.4, 1),
-      opacity 0.18s ease;
-  }
-  .notif img {
-    flex: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-  }
-  .notif__body {
-    min-width: 0;
-    display: grid;
-    gap: 1px;
-  }
-  .notif__top {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .notif__top time {
-    color: rgb(31 31 30 / 0.5);
-    font-size: 11px;
-  }
-  .notif__text {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    color: rgb(31 31 30 / 0.8);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .notif,
-    .notif.is-shown {
-      transform: none;
-      transition: opacity 0.2s ease;
-    }
-  }
   @media (max-width: 860px) {
     .layout {
       grid-template-columns: 1fr;

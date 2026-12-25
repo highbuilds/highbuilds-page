@@ -5,7 +5,8 @@ import type { APIRoute } from 'astro';
 import { blogPosts } from '../data/legacy-pages';
 import { servicePages } from '../data/service-pages';
 
-const EXCLUDE = new Set(['/404/', '/send/']);
+// The plan builders redirect while prices are not public (public/_redirects).
+const EXCLUDE = new Set(['/404/', '/send/', '/highbos/armar/', '/highpos/armar/']);
 
 export const GET: APIRoute = ({ site }) => {
   const pages = Object.keys(import.meta.glob('./**/*.astro'))

@@ -104,6 +104,9 @@ const networks = [
         </div>
         <i class="hchat__off" aria-hidden="true"></i>
       </div>
+      <!-- What the hand's owner says once the mail is sent: a speech bubble
+           by the thumb, outside the phone. -->
+      <p class="hsay" data-hero-say aria-hidden="true">¡Así de fácil!</p>
     </section>
 
     <section id="software" class="hero__software panel" aria-labelledby="software-title" data-software>
@@ -189,9 +192,11 @@ const networks = [
     // A demo: allowing only shows the sent state, no mail goes out.
     const done = chat.querySelector<HTMLElement>('[data-done]')!;
     const actions = chat.querySelector<HTMLElement>('.hchat__actions')!;
+    const say = document.querySelector<HTMLElement>('[data-hero-say]');
     chat.querySelector('[data-allow]')?.addEventListener('click', () => {
       actions.hidden = true;
       done.hidden = false;
+      say?.classList.add('is-in');
     });
     chat.querySelector('[data-deny]')?.addEventListener('click', () => {
       actions.hidden = true;
@@ -206,6 +211,7 @@ const networks = [
       const y = window.scrollY;
       chat.classList.toggle('is-off', y > 8);
       chat.classList.toggle('is-away', y > window.innerHeight * OFF_LEAD * 0.85);
+      say?.classList.toggle('is-off', y > 8);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
@@ -458,6 +464,48 @@ const networks = [
   .hchat.is-off {
     pointer-events: none;
   }
+  /* The speech bubble: same source coordinates as the chat, its tail towards
+     the thumb (about 1130, 450 on frame 0). Kept inside the panel on narrow screens. */
+  .hsay {
+    position: absolute;
+    left: min(calc(50cqw - var(--k) * 935 + var(--k) * 1150), calc(100cqw - var(--k) * 230 - 10px));
+    top: calc(100cqh - var(--k) * 1076 + var(--k) * 300);
+    z-index: 3;
+    margin: 0;
+    padding: calc(var(--k) * 13) calc(var(--k) * 20);
+    border-radius: calc(var(--k) * 24);
+    border-bottom-left-radius: calc(var(--k) * 6);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: calc(var(--k) * 27);
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+    box-shadow: var(--shadow-m);
+    opacity: 0;
+    transform: translateY(40%) scale(0.6);
+    transform-origin: 0 100%;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .hsay.is-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.25s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .hsay.is-in.is-off {
+    opacity: 0;
+    transform: translateY(20%) scale(0.8);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hsay,
+    .hsay.is-in {
+      transform: none;
+      transition: opacity 0.2s ease;
+    }
+  }
   .hchat__head {
     display: flex;
     align-items: center;
@@ -487,7 +535,8 @@ const networks = [
     flex-direction: column;
     justify-content: flex-end;
     gap: calc(var(--u) * 8);
-    padding: calc(var(--u) * 12);
+    /* More room at the bottom: the last message does not touch the field. */
+    padding: calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 26);
     overflow: hidden;
   }
   .hchat__log > * {

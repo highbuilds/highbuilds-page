@@ -11,7 +11,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   contact={false}
 >
   <section class="chat-page" aria-labelledby="chat-title">
-    <div class="chat">
+    <!-- `.talk`, not `.chat`: the bubble's widget owns a global `.chat` that is hidden until opened. -->
+    <div class="talk">
       <header class="chat-head">
         <img src="/images/kaleina-bubble.webp" alt="" width="44" height="44" />
         <div>
@@ -148,7 +149,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     display: grid;
     place-items: start center;
   }
-  .chat {
+  .talk {
     width: min(100%, 44rem);
     height: calc(100dvh - var(--nav-height) - 2 * var(--space-l) - 1.5rem);
     min-height: 28rem;

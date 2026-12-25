@@ -260,3 +260,14 @@ export const advisory: AdvisoryOption[] = [
     price: { kind: 'from-monthly', amount: 1_500_000 },
   },
 ];
+
+/**
+ * HighBOS and HighPOS prices are not public yet (Kevin, 2026-12-25): where a
+ * price would show, the site says this and sends to a demo. The amounts stay
+ * in the data for when they are confirmed; the plan builders
+ * (/<product>/armar) redirect to the plans section meanwhile (public/_redirects).
+ */
+export const pricesSoon = {
+  label: 'Próximamente',
+  note: 'Por ahora solo con demo. Contáctanos.',
+} as const;

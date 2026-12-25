@@ -15,7 +15,8 @@ import Steps from '../components/sections/product/features/Steps.astro';
 import BlogPreview from '../components/sections/product/features/BlogPreview.astro';
 import PlanStart from '../components/sections/product/PlanStart.astro';
 import { highbosBuilder } from '../data/plan-builder';
-import { formatPrice, highbosFromPrice } from '../lib/format';
+import { pricesSoon } from '../data/pricing';
+import { cta } from '../data/site';
 
 ---
 
@@ -30,8 +31,8 @@ import { formatPrice, highbosFromPrice } from '../lib/format';
     kicker="HighBOS · el sistema de gestión de HighBuilds"
     title="Cotiza, trabaja, factura y cobra en un solo lugar"
     summary="Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto de venta HighPOS se suma como un módulo más."
-    trust={[`Desde ${formatPrice(highbosFromPrice())}`, 'Prueba gratis 14 días', 'Sin permanencia']}
-    secondary={{ label: 'Armar mi plan', href: '/highbos/armar' }}
+    trust={[`Precios: ${pricesSoon.label.toLowerCase()}`, 'Por ahora solo con demo', 'Sin permanencia']}
+    secondary={cta.call}
   />
   <TrustStrip
     items={[
@@ -167,7 +168,7 @@ import { formatPrice, highbosFromPrice } from '../lib/format';
   <PlanStart
     id="planes"
     title="Empieza con lo básico y arma tu plan"
-    lede="Partes de un precio base y sumas solo los módulos que tu negocio necesita."
+    lede="Partes de un plan base y sumas solo los módulos que tu negocio necesita."
     builder={highbosBuilder}
   />
   <BlogPreview
