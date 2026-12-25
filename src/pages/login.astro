@@ -1,0 +1,210 @@
+---
+// /login: choose which product to enter. On the home page «Ingresar» zooms into
+// the hero phone's black screen (components/hero/enter-login.ts) and lands here,
+// so this page starts on that same black and its cards light up over it.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import { accesses } from '../data/access';
+---
+
+<BaseLayout
+  title="Ingresar · HighBuilds"
+  description="Entra a tu cuenta de HighBuilds: HighBOS, HighPOS, fidelización y sistemas a medida."
+  contact={false}
+>
+  <section class="login" aria-labelledby="login-title">
+    <Container width="wide">
+      <h1 id="login-title">¿A dónde quieres entrar?</h1>
+      <ul class="grid" role="list">
+        {
+          accesses.map((a, i) => {
+            const Tag = a.href ? 'a' : 'div';
+            const external = a.href?.startsWith('http');
+            return (
+              <li style={`--i: ${i}`}>
+                <Tag
+                  class="card hb-glass hb-glass--dark"
+                  href={a.href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener' : undefined}
+                >
+                  <span class="icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d={a.icon} /></svg>
+                  </span>
+                  <span class="copy">
+                    <strong>{a.name}</strong>
+                    <span class="text">{a.text}</span>
+                  </span>
+                  <span class="action">
+                    {a.href ? (a.action ?? 'Entrar') : 'Próximamente'}
+                    {a.href && <i aria-hidden="true">→</i>}
+                  </span>
+                </Tag>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </Container>
+  </section>
+</BaseLayout>
+
+<style>
+  .login {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding-block: calc(var(--nav-height) + var(--space-xl)) var(--space-2xl);
+    /* The phone's screen when it is off, not the brand ink. */
+    background: radial-gradient(60% 50% at 50% 62%, rgb(177 156 248 / 0.2), transparent 70%) #000;
+    color: var(--paper);
+    --focus-ring: var(--lavender);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-xl);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    height: 100%;
+    min-height: 320px;
+    padding: var(--space-m);
+    text-decoration: none;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  a.card:hover {
+    transform: translateY(-4px);
+  }
+  /* Nothing behind the cards to blur: the fill and the rim are enough. */
+  .card::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-m);
+    background: var(--violet);
+    color: var(--on-violet);
+  }
+  div.card .icon {
+    background: var(--ink-soft);
+    color: var(--violet);
+  }
+  .icon svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: auto;
+  }
+  strong {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+  }
+  .text {
+    color: var(--paper-muted);
+    font-size: var(--step-0);
+    line-height: 1.45;
+  }
+  .action {
+    font-weight: 500;
+    color: var(--violet);
+  }
+  div.card .action {
+    color: var(--paper-muted);
+  }
+  .action i {
+    display: inline-block;
+    margin-left: 0.35em;
+    font-style: normal;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  a.card:hover .action i {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 1023px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .card {
+      min-height: 260px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .login {
+      padding-block: calc(var(--nav-height) + var(--space-l)) var(--space-xl);
+    }
+    h1 {
+      margin-bottom: var(--space-l);
+    }
+    .grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-xs);
+    }
+    .card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-2xs) var(--space-s);
+      min-height: 0;
+      padding: var(--space-s);
+      border-radius: var(--radius-l);
+    }
+    .icon {
+      grid-row: span 2;
+    }
+    .copy {
+      margin: 0;
+      gap: var(--space-3xs);
+    }
+  }
+
+  /* The screen lights up: title first, then the cards one by one. */
+  @media (prefers-reduced-motion: no-preference) {
+    h1,
+    li {
+      animation: light-up 0.6s var(--ease-out) backwards;
+      animation-delay: calc(0.12s + var(--i, -1) * 0.07s + 0.07s);
+    }
+    @keyframes light-up {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+      }
+    }
+  }
+</style>

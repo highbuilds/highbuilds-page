@@ -152,9 +152,13 @@ const networks = [
 
 <script>
   import { initHeroScene, OFF_LEAD } from './hero-scene';
+  import { initEnterLogin } from './enter-login';
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (hero) initHeroScene(hero);
+  if (hero) {
+    initHeroScene(hero);
+    initEnterLogin(hero);
+  }
 
   // Kaleina's chat on the phone: greeting, the typed message goes out, she
   // answers and shows the mail card. With reduced motion it starts finished.
@@ -452,17 +456,24 @@ const networks = [
   .hchat > :not(.hchat__off) {
     transition: filter 0.22s ease-out, transform 0.22s ease-out;
   }
-  .hchat.is-off .hchat__off {
+  /* .is-off follows the scroll; .is-locked is set by enter-login.ts. */
+  .hchat:is(.is-off, .is-locked) .hchat__off {
     opacity: 1;
     transition: opacity 0.42s cubic-bezier(0.55, 0, 0.75, 0.2);
   }
-  .hchat.is-off > :not(.hchat__off) {
+  .hchat:is(.is-off, .is-locked) > :not(.hchat__off) {
     filter: brightness(0.55);
     transform: scale(0.985);
     transition: filter 0.35s ease-in, transform 0.42s ease-in;
   }
-  .hchat.is-off {
+  .hchat:is(.is-off, .is-locked) {
     pointer-events: none;
+  }
+  /* Once dark, its white must not show as a hairline around the black when
+     the camera zooms into it. */
+  .hchat.is-locked {
+    background: #000;
+    transition: background-color 0s 0.42s;
   }
   /* The speech bubble: same source coordinates as the chat, its tail towards
      the thumb (about 1130, 450 on frame 0). Kept inside the panel on narrow screens. */
