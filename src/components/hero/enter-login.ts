@@ -1,42 +1,54 @@
-// «Ingresar» on the home page: the page goes up to the hero, the phone locks
-// (its screen goes black) and the camera pushes into that screen until the black
-// covers everything; /login starts on the same black.
+// «Ingresar» on the home page: the page goes up to the hero and the camera pushes
+// into the phone's screen until its black covers everything; /login starts on the
+// same black. The screen is off for the whole trip: a visitor already on the hero
+// sees it lock as the push begins, one coming from below finds it off.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cta } from '../../data/site';
+import { OFF_LEAD } from './hero-scene';
 
-/** Seconds: the trip up (by distance, within these), the lit phone, the lock (.hchat__off) and the zoom. */
-const RISE = { min: 0.5, max: 1.1 };
-const LIT = 0.25;
-const LOCK = 0.45;
+/** Seconds the trip up takes: by distance (viewports per second), within these. */
+const RISE = { min: 0.6, max: 2.2, pace: 4.5 };
 const ZOOM = 1.1;
-/** Longest wait for the hero's scrubbed timeline to come to rest at the top. */
-const SETTLE_MS = 900;
 /** The screen ends this much larger than the viewport, so its round corners stay outside. */
 const COVER = 1.25;
 
-const wait = (s: number) => new Promise<void>((done) => setTimeout(done, s * 1000));
+/**
+ * Leaves quickly and spends most of its time slowing down: what is below the hero
+ * goes by fast, and the hero's own sequence (its last stretch) plays softly.
+ */
+const riseEase = (t: number) => 1 - (1 - t ** 1.4) ** 1.9;
 
-async function rise() {
-  const from = window.scrollY;
-  if (from < 1) return;
-  const pos = { y: from };
-  await gsap.to(pos, {
-    y: 0,
-    duration: gsap.utils.clamp(RISE.min, RISE.max, from / 3000),
-    ease: 'power2.inOut',
-    onUpdate: () => window.scrollTo({ top: pos.y, behavior: 'instant' }),
-  });
+async function rise(hero: HTMLElement) {
+  const st = ScrollTrigger.getAll().find((trigger) => trigger.trigger === hero);
+  const root = document.documentElement;
+  const go = (y: number) => {
+    if (!st) return window.scrollTo({ top: y, behavior: 'instant' });
+    // The hero follows the scroll with scrub smoothing. Here the ease is the
+    // smoothing: catch up at once, so it arrives with the page and not after it.
+    st.scroll(y);
+    st.update();
+    st.getTween()?.progress(1);
+  };
+  // st.scroll() has no `behavior`: the page's smooth scrolling would delay it.
+  root.style.scrollBehavior = 'auto';
+  // Nothing on the hero moves over its first OFF_LEAD viewports: the trip ends
+  // where they start, and that still stretch is skipped.
+  const still = window.innerHeight * OFF_LEAD;
+  const pos = { y: window.scrollY };
+  if (pos.y > still) {
+    await gsap.to(pos, {
+      y: still,
+      duration: gsap.utils.clamp(RISE.min, RISE.max, (pos.y - still) / window.innerHeight / RISE.pace),
+      ease: riseEase,
+      onUpdate: () => go(pos.y),
+    });
+  }
+  go(0);
+  root.style.scrollBehavior = '';
 }
 
-/** The hero follows the scroll with scrub smoothing: let its first frame arrive. */
-async function settle(hero: HTMLElement) {
-  const timeline = ScrollTrigger.getAll().find((st) => st.trigger === hero)?.animation;
-  const limit = performance.now() + SETTLE_MS;
-  while (timeline && timeline.progress() > 0.001 && performance.now() < limit) await wait(0.03);
-}
-
-async function zoom(hero: HTMLElement, screen: HTMLElement, nav: HTMLElement | null) {
+async function zoom(hero: HTMLElement, screen: HTMLElement) {
   const s = screen.getBoundingClientRect();
   const h = hero.getBoundingClientRect();
   const vw = window.innerWidth;
@@ -50,13 +62,13 @@ async function zoom(hero: HTMLElement, screen: HTMLElement, nav: HTMLElement | n
   // The scaled hero must not widen the page. On <main>, so the scrollbar stays put.
   hero.closest('main')?.style.setProperty('overflow', 'clip');
   hero.style.transformOrigin = `${x}px ${y}px`;
-  if (nav) gsap.to(nav, { autoAlpha: 0, y: -24, duration: 0.35, ease: 'power2.in' });
 
   const cam = { t: 0 };
   await gsap.to(cam, {
     t: 1,
     duration: ZOOM,
-    ease: 'power1.in',
+    // Starts gently but at once: the trip up has just slowed down to nothing.
+    ease: (t) => t ** 1.5,
     // Exponential: a linear scale would rush at first and crawl at the end.
     onUpdate: () => {
       hero.style.transform = `scale(${scale ** cam.t})`;
@@ -92,13 +104,11 @@ export function initEnterLogin(hero: HTMLElement) {
     prefetch.href = href;
     document.head.append(prefetch);
     try {
-      await rise();
-      await settle(hero);
-      await wait(LIT);
       chat.classList.add('is-locked');
-      say?.classList.add('is-off');
-      await wait(LOCK);
-      await zoom(hero, chat, nav);
+      say?.classList.add('is-locked');
+      if (nav) gsap.to(nav, { autoAlpha: 0, y: -24, duration: 0.3, ease: 'power2.in' });
+      await rise(hero);
+      await zoom(hero, chat);
     } finally {
       // Whatever happens to the animation, the link still works.
       window.location.assign(href);
@@ -120,7 +130,7 @@ export function initEnterLogin(hero: HTMLElement) {
     trip.abort();
     trip = null;
     chat.classList.remove('is-locked');
-    say?.classList.remove('is-off');
+    say?.classList.remove('is-locked');
     hero.style.transform = '';
     hero.style.transformOrigin = '';
     hero.closest('main')?.style.removeProperty('overflow');
