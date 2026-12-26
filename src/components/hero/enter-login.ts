@@ -104,11 +104,12 @@ export function initEnterLogin(hero: HTMLElement) {
     prefetch.href = href;
     document.head.append(prefetch);
     try {
+      // From the click: coming from below, the title never shows on the way up.
+      hero.classList.add('is-entering');
       chat.classList.add('is-locked');
       say?.classList.add('is-locked');
       if (nav) gsap.to(nav, { autoAlpha: 0, y: -24, duration: 0.3, ease: 'power2.in' });
       await rise(hero);
-      hero.classList.add('is-entering');
       await zoom(hero, chat);
     } finally {
       // Whatever happens to the animation, the link still works.
