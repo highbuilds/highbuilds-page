@@ -10,7 +10,7 @@ import { team } from '../../../data/team';
 // and lean on src/styles/legacy.css.
 const narrator = (slug: string) => {
   const m = team.find((t) => t.slug === slug)!;
-  return { photo: `/images/${slug}-bubble.webp`, who: `${m.name[0]} · ${m.badge}` };
+  return { photo: `/images/${slug}-narrator.webp`, who: `${m.name[0]} · ${m.badge}` };
 };
 const videos = [
   {
@@ -187,6 +187,8 @@ const videos = [
       clearInterval(waveTimer);
       if (on) {
         wanted = true;
+        // With sound the video starts over, so the voice is heard from its first word.
+        video!.currentTime = 0;
         ripple();
         waveTimer = window.setInterval(ripple, 240);
       } else {
