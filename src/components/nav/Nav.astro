@@ -23,9 +23,12 @@ import { servicePages } from '../../data/service-pages';
 
 interface Props {
   start?: 'tab' | 'pill';
+  /** 'black' = the guide's fixed black pill, from the first paint, for pages that are black throughout; 'auto' = by what is behind. */
+  tone?: 'auto' | 'black';
 }
 
-const { start = 'pill' } = Astro.props;
+const { start = 'pill', tone = 'auto' } = Astro.props;
+const black = tone === 'black';
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => current === href;
 // "Servicios", "Nosotros" and "Otros" open a menu with their pages (hover or focus);
@@ -41,13 +44,13 @@ const inMenu = (href: string) =>
 ---
 
 <header
-  class:list={['nav', { 'is-glass': start === 'pill' }]}
+  class:list={['nav', { 'is-glass': start === 'pill', 'is-black': black }]}
   data-nav
   data-start={start}
   data-nav-state={start}
   style={`--p: ${start === 'pill' ? 1 : 0}`}
 >
-  <div class="nav__bar">
+  <div class:list={['nav__bar', { 'is-dark': black }]}>
     <span class="nav__tab" aria-hidden="true"></span>
     <span class="nav__flare nav__flare--l" aria-hidden="true"></span>
     <span class="nav__flare nav__flare--r" aria-hidden="true"></span>
@@ -200,6 +203,7 @@ const inMenu = (href: string) =>
       }
     };
     const sampleTone = () => {
+      if (nav.classList.contains('is-black')) return;
       if (!nav.classList.contains('is-glass')) return setSplit(false, null, false);
       const r = bar.getBoundingClientRect();
       const x = r.left + r.width / 2;
@@ -466,6 +470,11 @@ const inMenu = (href: string) =>
   }
   .nav.is-glass .nav__bar.is-dark::after {
     opacity: 0.35;
+  }
+  .nav.is-black .nav__bar.is-dark::before {
+    background: var(--ink);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   /* The glass layers only show once the tab has peeled off. */
   .nav:not(.is-glass) .nav__bar::before,

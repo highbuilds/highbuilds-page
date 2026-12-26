@@ -108,6 +108,7 @@ export function initEnterLogin(hero: HTMLElement) {
       say?.classList.add('is-locked');
       if (nav) gsap.to(nav, { autoAlpha: 0, y: -24, duration: 0.3, ease: 'power2.in' });
       await rise(hero);
+      hero.classList.add('is-entering');
       await zoom(hero, chat);
     } finally {
       // Whatever happens to the animation, the link still works.
@@ -129,6 +130,7 @@ export function initEnterLogin(hero: HTMLElement) {
     if (!e.persisted || !trip) return;
     trip.abort();
     trip = null;
+    hero.classList.remove('is-entering');
     chat.classList.remove('is-locked');
     say?.classList.remove('is-locked');
     hero.style.transform = '';

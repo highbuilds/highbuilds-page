@@ -266,6 +266,8 @@ const networks = [
   .hero {
     padding: var(--frame);
     background: var(--ink);
+    /* «Ingresar» (enter-login.ts): the phone locks and the title leaves together. */
+    --lock: 0.18s;
   }
 
   .hero__stage {
@@ -327,6 +329,12 @@ const networks = [
     display: grid;
     place-items: center;
     padding-inline: var(--gutter);
+  }
+
+  /* On the wrapper: the title's own opacity belongs to the scroll timeline. */
+  .hero.is-entering .intro__head {
+    opacity: 0;
+    transition: opacity var(--lock) ease-out;
   }
 
   .intro__title {
@@ -473,11 +481,11 @@ const networks = [
      lock: the camera is already moving in. Once dark, its white must not show
      as a hairline around the black. */
   .hchat.is-locked .hchat__off {
-    transition: opacity 0.18s ease-out;
+    transition: opacity var(--lock) ease-out;
   }
   .hchat.is-locked {
     background: #000;
-    transition: background-color 0s 0.18s;
+    transition: background-color 0s var(--lock);
   }
   /* The speech bubble: same source coordinates as the chat, its tail towards
      the thumb (about 1130, 450 on frame 0). Kept inside the panel on narrow screens. */
