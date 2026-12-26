@@ -1,13 +1,30 @@
 ---
+import { team } from '../../../data/team';
+
 // The window of /nosotros: two one-minute videos, the company's and the
 // products' (HighBOS and HighPOS), one tab each. The shell (frame, window,
-// tabs, audio pill, Kaleina's bubble) is the one ported from highbuilds.com.
-// The videos have no sound of their own: the audio pill plays the music of
-// the former promo, looped. Style rules are global on purpose (the original
-// files, scoped by their own class names) and lean on src/styles/legacy.css.
+// tabs, audio pill, face bubble) is the one ported from highbuilds.com. Each
+// video carries its own voice and music, and starts muted: the audio pill
+// unmutes it. The bubble shows who narrates the video on screen. Style rules
+// are global on purpose (the original files, scoped by their own class names)
+// and lean on src/styles/legacy.css.
+const narrator = (slug: string) => {
+  const m = team.find((t) => t.slug === slug)!;
+  return { photo: `/images/${slug}-bubble.webp`, who: `${m.name[0]} · ${m.badge}` };
+};
 const videos = [
-  { label: 'HighBuilds', src: '/media/nosotros/general.mp4', poster: '/media/nosotros/general-poster.jpg' },
-  { label: 'HighBOS y HighPOS', src: '/media/nosotros/productos.mp4', poster: '/media/nosotros/productos-poster.jpg' },
+  {
+    label: 'HighBuilds',
+    src: '/media/nosotros/highbuilds-general.mp4',
+    poster: '/media/nosotros/highbuilds-general-poster.jpg',
+    ...narrator('kaleina'),
+  },
+  {
+    label: 'HighBOS y HighPOS',
+    src: '/media/nosotros/highbos-highpos.mp4',
+    poster: '/media/nosotros/highbos-highpos-poster.jpg',
+    ...narrator('kevin'),
+  },
 ];
 ---
 <section class="section" id="nosotros">
@@ -42,9 +59,8 @@ const videos = [
         </div>
 
         <!-- Audio toggle (skiper-ui "Music toggle btn"): a pill with its label
-             while silent; with the music on it folds into the round dial of
+             while silent; with the sound on it folds into the round dial of
              bars, which ripple. Pressing it again mutes. -->
-        <audio id="abMusic" src="/media/nosotros/music.m4a" loop preload="none"></audio>
         <button type="button" class="ab-audio" id="abAudio" aria-pressed="false" aria-label="Toca aquí para el sonido">
           <span class="ab-audio-lbl">Toca</span>
           <span class="ab-audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -52,16 +68,14 @@ const videos = [
         </button>
 
         <button type="button" class="ab-face" id="abFace" aria-pressed="false" aria-label="Toca aquí para el sonido">
-          <span class="face-avatar ab-bubble" id="abBubble">
-            <video class="ab-intro" id="abIntro" muted playsinline loop preload="auto" poster="/media/nosotros/hero-face-frame0.jpg" aria-hidden="true">
-              <source src="/media/nosotros/hero-face.mp4" type="video/mp4">
-            </video>
+          <span class="ab-bubble">
+            {videos.map((v, i) => <img class:list={['ab-photo', { 'is-active': i === 0 }]} src={v.photo} alt="" width="330" height="330" decoding="async" />)}
           </span>
         </button>
 
         <span class="ab-tag">
           <img src="/images/logo-icon.svg" alt="" width="16" height="16" decoding="async">
-          <span>Kaleina · <span>Mascota</span></span>
+          <span id="abWho">{videos[0].who}</span>
         </span>
       </div>
 
@@ -76,6 +90,7 @@ const videos = [
               data-src={v.src}
               data-poster={v.poster}
               data-label={v.label}
+              data-who={v.who}
             >
               <span class="ab-tab-k">{String(i + 1).padStart(2, '0')} / {v.label}</span>
               <span class="ab-tab-bar"><i /></span>
@@ -90,13 +105,13 @@ const videos = [
 <script>
   // One <video> for both tabs: a tab loads its video and plays it, its bar is
   // the video's progress (--p), and when one ends the other starts. Plays
-  // muted while the window is on screen; the audio pill and Kaleina's bubble
-  // turn the music on and off.
+  // muted while the window is on screen; the audio pill and the face
+  // bubble turn its sound on and off.
   const ab = document.getElementById('about');
   const video = document.getElementById('abPromo') as HTMLVideoElement | null;
   if (ab && video) {
-    const music = document.getElementById('abMusic') as HTMLAudioElement;
-    const intro = document.getElementById('abIntro') as HTMLVideoElement | null;
+    const photos = [...ab.querySelectorAll<HTMLElement>('.ab-photo')];
+    const who = document.getElementById('abWho')!;
     const face = document.getElementById('abFace')!;
     const audioBtn = document.getElementById('abAudio')!;
     const timeEl = document.getElementById('abTime')!;
@@ -110,12 +125,12 @@ const videos = [
     let wanted = !still;
 
     const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-    const play = (el: HTMLMediaElement) => void el.play().catch(() => {});
     const resume = () => {
       if (!inView || !wanted) return;
-      play(video);
-      if (intro) play(intro);
-      if (ab.classList.contains('has-sound')) play(music);
+      video.play().catch((err: DOMException) => {
+        // The browser refused to play with sound: carry on muted, pill back on.
+        if (err.name === 'NotAllowedError' && !video.muted) setSound(false);
+      });
     };
 
     function show(k: number) {
@@ -126,6 +141,8 @@ const videos = [
         bar(i).style.setProperty('--p', '0');
       });
       const t = tabs[current];
+      photos.forEach((p, i) => p.classList.toggle('is-active', i === current));
+      who.textContent = t.dataset.who!;
       video.poster = t.dataset.poster!;
       video.src = t.dataset.src!;
       video.setAttribute('aria-label', `Video: ${t.dataset.label}`);
@@ -144,7 +161,7 @@ const videos = [
     });
     video.addEventListener('ended', () => show(current + 1));
 
-    /* ---- sound: the music, on the pill and on the bubble ---- */
+    /* ---- sound: the video's own, on the pill and on the bubble ---- */
     const waveBars = audioBtn.querySelectorAll<HTMLElement>('.ab-audio-bars i');
     let waveTimer = 0;
     const ripple = () => waveBars.forEach((b) => (b.style.height = `${(4 + Math.random() * 14).toFixed(1)}px`));
@@ -160,6 +177,7 @@ const videos = [
     document.fonts?.ready.then(measure);
 
     function setSound(on: boolean) {
+      video!.muted = !on;
       ab!.classList.toggle('has-sound', on);
       const label = on ? 'Silenciar' : 'Toca aquí para el sonido';
       for (const el of [face, audioBtn]) {
@@ -169,27 +187,24 @@ const videos = [
       clearInterval(waveTimer);
       if (on) {
         wanted = true;
-        resume();
         ripple();
         waveTimer = window.setInterval(ripple, 240);
       } else {
-        music.pause();
         waveBars.forEach((b) => (b.style.height = ''));
       }
+      resume();
     }
-    const toggle = () => setSound(!ab.classList.contains('has-sound'));
+    const toggle = () => setSound(video.muted);
     face.addEventListener('click', toggle);
     audioBtn.addEventListener('click', toggle);
 
-    // Off screen nothing plays, the music included; back on screen it picks up.
+    // Off screen nothing plays, the sound included; back on screen it picks up.
     new IntersectionObserver(
       ([e]) => {
         inView = e.isIntersecting;
         ab.classList.toggle('in-view', inView);
         if (inView) return resume();
         video.pause();
-        music.pause();
-        intro?.pause();
       },
       { threshold: 0 },
     ).observe(ab);
@@ -201,10 +216,7 @@ const videos = [
 
 <style is:global>
   /* ============================================
-     Nosotros — founder video
-     A "screen recording" frame: app window in the middle cycling through
-     the four principles, the founder's face in a bubble at the bottom-left,
-     chapter tabs underneath (src/js/about-video.js).
+     Nosotros: window, face bubble, sound pill and tabs
      ============================================ */
   .ab-frame{
     position: relative;
@@ -267,9 +279,6 @@ const videos = [
   .ab-tag img{ width: 16px; height: 16px; border-radius: 4px; }
   /* the clock belongs to the promo: hidden once the chapters take over */
   .ab:not(.is-intro) .ab-rec{ visibility: hidden; }
-  .ab.no-video .ab-rec,
-  .ab.no-video .ab-audio{ display: none; }
-  .ab.no-video .ab-face{ cursor: default; }
 
   /* app window */
   .ab-frame{ --ab-win-top: 11%; --ab-win-h: 76%; }
@@ -336,18 +345,13 @@ const videos = [
     transition: width .5s cubic-bezier(.2,.7,.2,1), height .5s cubic-bezier(.2,.7,.2,1);
   }
   .ab-face:hover .ab-bubble{ --size: clamp(98px, 11.6vw, 158px); }
-  /* the bubble keeps its size with the sound on: the promo in the window is
-     what there is to watch */
-  /* Every face container carries Kaleina, the same portrait the chat uses;
-     the looping <video> covers it once it paints, and fades back in over it
-     when it resumes (.is-waking). */
-  .face-avatar{
-    background: #2a2a28 url("/images/kaleina-bubble.webp") 50% 50% / cover no-repeat;
+  /* One photo per video, stacked: the active one fades in. */
+  .ab-photo{
+    position:absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transition: opacity .42s ease;
   }
-  .ab-bubble video{ transition: opacity .42s ease; }
-  .ab-bubble .ab-intro{ position:absolute; inset: 0; object-position: 50% 50%; }
-  .ab-bubble .ab-intro.is-waking{ opacity: 0; transition: none; }
-  .ab-face.is-away{ visibility: hidden; }
+  .ab-photo.is-active{ opacity: 1; }
   .ab-face:focus-visible .ab-bubble{ outline: 2px solid var(--violet-2); outline-offset: 3px; }
 
   /* chapter tabs */
@@ -362,16 +366,14 @@ const videos = [
     left: 50%;
     top: calc((var(--ab-win-top) + var(--ab-win-h) + 100%) / 2);
     transform: translate(-50%, -50%);
-    display: flex; align-items: center; gap: 10px;
-    padding: clamp(10px, 1.1vw, 14px) clamp(16px, 1.7vw, 20px);
+    display: flex; align-items: center; gap: 12px;
+    padding: clamp(14px, 1.4vw, 18px) clamp(22px, 2.2vw, 30px);
     border-radius: 999px;
-    background: #1F1F1E;
-    border: 1px solid rgba(255,255,255,.1);
-    box-shadow: 0 10px 24px -10px rgba(0,0,0,.7);
-    color: #fff;
-    font-size: 13px; font-weight: 600; letter-spacing: -.01em; line-height: 1;
+    box-shadow: 0 14px 34px -10px rgba(0,0,0,.75);
+    font-size: clamp(16px, 1.4vw, 19px); font-weight: 700; letter-spacing: -.01em; line-height: 1;
     white-space: nowrap;
     transition: transform .35s cubic-bezier(.34,1.56,.64,1), border-color .25s ease,
+                background .4s ease, color .4s ease,
                 padding var(--fold) cubic-bezier(.2,.8,.2,1), gap var(--fold) cubic-bezier(.2,.8,.2,1);
   }
   /* --w is the label's own width, measured in about-video.js. It matters: a
@@ -388,9 +390,36 @@ const videos = [
   .ab-audio.is-ready .ab-audio-lbl{
     transition: max-width var(--fold) cubic-bezier(.2,.8,.2,1), opacity calc(var(--fold) * .6) ease;
   }
-  .ab.has-sound .ab-audio{ padding: clamp(10px, 1.1vw, 14px); gap: 0; }
+  /* .ab first: it has to beat the `.lg button` reset in legacy.css, which
+     strips background, border and colour. */
+  .ab .ab-audio{
+    background: var(--violet);
+    border: 1px solid rgba(255,255,255,.35);
+    color: var(--on-violet);
+  }
+  .ab.has-sound .ab-audio{
+    padding: clamp(12px, 1.2vw, 16px); gap: 0;
+    background: #1F1F1E; color: #fff; border-color: rgba(255,255,255,.1);
+  }
+  /* While silent it calls for the tap: a ring that spreads and bars that move. */
+  .ab-audio::before{
+    content: ""; position: absolute; inset: -1px; z-index: -1;
+    border-radius: inherit; border: 2px solid var(--violet);
+    opacity: 0; pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference){
+  .ab.in-view:not(.has-sound) .ab-audio::before{ animation: abCall 2.2s ease-out infinite; }
+  @keyframes abCall{
+    0%{ opacity: .9; transform: scale(1); }
+    70%, 100%{ opacity: 0; transform: scale(1.22, 1.6); }
+  }
+  .ab.in-view:not(.has-sound) .ab-audio-bars i{ animation: abBars 1.1s ease-in-out infinite alternate; }
+  .ab.in-view:not(.has-sound) .ab-audio-bars i:nth-child(2n){ animation-delay: -.45s; }
+  .ab.in-view:not(.has-sound) .ab-audio-bars i:nth-child(3n){ animation-delay: -.8s; }
+  }
+  @keyframes abBars{ from{ transform: scaleY(1); } to{ transform: scaleY(3.2); } }
   .ab.has-sound .ab-audio-lbl{ max-width: 0; opacity: 0; }
-  .ab-audio:hover{ transform: translate(-50%, -50%) scale(1.08); border-color: rgba(255,255,255,.2); }
+  .ab-audio:hover{ transform: translate(-50%, -50%) scale(1.08); }
   .ab-audio:active{ transform: translate(-50%, -50%) scale(.94); }
   .ab-audio:focus-visible{ outline: 2px solid var(--violet-2); outline-offset: 3px; }
   /* square box so the collapsed pill is a circle and not an egg */
@@ -400,9 +429,9 @@ const videos = [
   }
   .ab-audio-bars i{
     display: block;
-    width: 1px; height: 4px;
+    width: 2px; height: 5px;
     border-radius: 1px;
-    background: #fff;
+    background: currentColor;
     transition: height .28s cubic-bezier(.34,1.56,.64,1);
   }
 
