@@ -1,7 +1,7 @@
-// Single source of truth for every price on the site.
-// Prices are provisional, in Colombian pesos. Render them only through src/lib/format.ts.
-// Plans, limits and the module split follow the product (repo highbuilds/highbos,
-// src/core/tenancy/plans.ts and plan-info.ts); keep them in step with it.
+// Single source of truth for every price on the site, in Colombian pesos.
+// Render them only through src/lib/format.ts.
+// HighBOS is modular (no plans): its monthly fee comes from `highbosPricing`
+// below. `highbosPlans` is the former fixed-plan table and is not shown.
 
 export type Price =
   | { kind: 'monthly'; amount: number }
@@ -99,6 +99,91 @@ export const highbosModules: HighbosModule[] = [
     summary: 'Ayuda para redactar cotizaciones y mensajes, y un resumen de tu día.',
   },
 ];
+
+/* ---------------- HighBOS: modular pricing ---------------- */
+
+export interface HighbosDocumentBag {
+  /** Electronic documents per month. */
+  documents: number;
+  /** Per month, on top of the e-invoicing module. */
+  amount: number;
+}
+
+export interface HighbosStartingPoint {
+  id: string;
+  name: string;
+  /** Modules on top of the base. Not a plan: any of them can be removed or added. */
+  modules: HighbosModuleId[];
+}
+
+/**
+ * Every HighBOS amount, per month. The only place where these figures are
+ * written: sections, the builder (/highbos/armar) and the totals of the
+ * starting points all read from here.
+ */
+export const highbosPricing = {
+  base: { amount: 19_900, users: 2, locations: 1 },
+  modules: {
+    crm: 9_900,
+    quotes: 9_900,
+    team: 9_900,
+    integrations: 9_900,
+    'e-invoicing': 9_900,
+    inventory: 19_900,
+    finance: 19_900,
+    'work-orders': 29_900,
+    pos: 29_900,
+    assistant: 29_900,
+  } satisfies Record<HighbosModuleId, number>,
+  /** Modules that only work with others active. */
+  requires: { pos: ['inventory', 'e-invoicing'] } as Partial<Record<HighbosModuleId, HighbosModuleId[]>>,
+  extraUser: 7_900,
+  extraLocation: 19_900,
+  /** Electronic documents, on the e-invoicing module. Going over never blocks invoicing. */
+  documents: {
+    module: 'e-invoicing' as HighbosModuleId,
+    included: 100,
+    warnAtPercent: 80,
+    bags: [
+      { documents: 300, amount: 15_000 },
+      { documents: 1_000, amount: 55_000 },
+      { documents: 2_000, amount: 105_000 },
+    ] as HighbosDocumentBag[],
+  },
+  // A third one, "Comercio", exists and is not shown yet.
+  startingPoints: [
+    { id: 'servicios', name: 'Servicios', modules: ['crm', 'quotes', 'e-invoicing'] },
+    { id: 'taller', name: 'Taller', modules: ['crm', 'quotes', 'e-invoicing', 'work-orders'] },
+  ] as HighbosStartingPoint[],
+};
+
+const highbosModuleName = (id: HighbosModuleId) => highbosModules.find((m) => m.id === id)!.name;
+
+/** `modules` plus the ones they need, without repeats. */
+export function withRequiredModules(modules: HighbosModuleId[]): HighbosModuleId[] {
+  return [...new Set(modules.flatMap((m) => [m, ...(highbosPricing.requires[m] ?? [])]))];
+}
+
+/** Monthly fee: the base plus each module (and the ones it needs). */
+export function highbosMonthly(modules: HighbosModuleId[]): number {
+  return withRequiredModules(modules).reduce(
+    (sum, m) => sum + highbosPricing.modules[m],
+    highbosPricing.base.amount,
+  );
+}
+
+/** What a module brings or needs beyond its summary, or undefined. */
+export function highbosModuleNote(id: HighbosModuleId): string | undefined {
+  const needs = highbosPricing.requires[id];
+  if (needs) return `Necesita ${needs.map(highbosModuleName).join(' y ')}.`;
+  if (id === 'crm') return 'Incluye Networking.';
+  if (id === highbosPricing.documents.module)
+    return `Incluye ${highbosPricing.documents.included} documentos al mes.`;
+  if (id === 'assistant') return 'Con tope de uso mensual.';
+  return undefined;
+}
+
+/* ---------------- Former fixed plans (not shown) ---------------- */
 
 const ALL_MODULES: HighbosModuleId[] = highbosModules.map((m) => m.id);
 const BASICO: HighbosModuleId[] = ['quotes', 'e-invoicing'];
@@ -262,10 +347,10 @@ export const advisory: AdvisoryOption[] = [
 ];
 
 /**
- * HighBOS and HighPOS prices are not public yet (Kevin, 2026-12-25): where a
- * price would show, the site says this and sends to a demo. The amounts stay
- * in the data for when they are confirmed; the plan builders
- * (/<product>/armar) redirect to the plans section meanwhile (public/_redirects).
+ * HighPOS prices are not public yet (Kevin, 2026-12-25): where a price would
+ * show, the site says this and sends to a demo, and /highpos/armar redirects
+ * to the plans section meanwhile (public/_redirects). The home page still
+ * uses it for HighBOS; /highbos shows `highbosPricing`.
  */
 export const pricesSoon = {
   label: 'Próximamente',

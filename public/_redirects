@@ -52,9 +52,7 @@
 /unetenos /equipo/#unetenos 301
 /alianzas/ /otros/#alianzas 301
 /alianzas /otros/#alianzas 301
-# Prices are not public yet: the plan builders wait (temporary, 302)
-/highbos/armar/ /highbos/#planes 302
-/highbos/armar /highbos/#planes 302
+# HighPOS prices are not public yet: its plan builder waits (temporary, 302)
 /highpos/armar/ /highpos/#planes 302
 /highpos/armar /highpos/#planes 302
 # Anything else that was in English

@@ -2,7 +2,7 @@
 // /highbos: the management system, laid out like traffic.doctor (structure
 // only): centred hero over the window the home card zooms open, a trust
 // strip, one row per capability with its own small window, "Y además",
-// three steps, the starting price that leads to the plan builder (/highbos/armar), questions and two articles. No Contact section: the
+// three steps, the prices (modular, no plans) that lead to the builder (/highbos/armar) and two articles. No Contact section: the
 // footer closes the page.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductHero from '../components/sections/product/ProductHero.astro';
@@ -13,10 +13,12 @@ import BosMock from '../components/sections/product/features/BosMock.astro';
 import FeatureGrid from '../components/sections/product/features/FeatureGrid.astro';
 import Steps from '../components/sections/product/features/Steps.astro';
 import BlogPreview from '../components/sections/product/features/BlogPreview.astro';
-import PlanStart from '../components/sections/product/PlanStart.astro';
-import { highbosBuilder } from '../data/plan-builder';
-import { pricesSoon } from '../data/pricing';
+import HighbosPricing from '../components/sections/product/HighbosPricing.astro';
+import { highbosPricing } from '../data/pricing';
 import { cta } from '../data/site';
+import { formatCOP, formatCount } from '../lib/format';
+
+const documentsIncluded = formatCount(highbosPricing.documents.included);
 
 ---
 
@@ -27,11 +29,11 @@ import { cta } from '../data/site';
 >
   <ProductHero
     product="highbos"
-    pill="Facturación electrónica DIAN en todos los planes"
+    pill="Sin planes: pagas por los módulos que activas"
     kicker="HighBOS · el sistema de gestión de HighBuilds"
     title="Cotiza, trabaja, factura y cobra en un solo lugar"
     summary="Clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica y finanzas en un solo sistema, configurado para tu sector. Y si vendes en local, el punto de venta HighPOS se suma como un módulo más."
-    trust={[`Precios: ${pricesSoon.label.toLowerCase()}`, 'Por ahora solo con demo', 'Sin permanencia']}
+    trust={[`Desde ${formatCOP(highbosPricing.base.amount)} al mes`, 'Sin planes', 'Agregas o quitas módulos']}
     secondary={cta.call}
   />
   <TrustStrip
@@ -69,9 +71,9 @@ import { cta } from '../data/site';
       title="Factura desde la orden, validada ante la DIAN"
       text="Cuando entregas, facturas desde la misma orden o la venta. La factura se valida ante la DIAN a través de un proveedor tercerizado."
       bullets={[
-        'Incluida en todos los planes',
+        `Un módulo más, con ${documentsIncluded} documentos al mes`,
         'Desde la orden de trabajo o la venta',
-        'Si llegas al tope de facturas, no te bloqueamos',
+        'Si pasas el cupo de documentos, no se bloquea',
       ]}
     >
       <BosMock slot="mock" kind="invoice" />
@@ -142,7 +144,7 @@ import { cta } from '../data/site';
       {
         icon: 'globe',
         title: 'Página web incluida',
-        text: 'Todos los planes traen una página web en un subdominio de HighBuilds.',
+        text: 'Una página web en un subdominio de HighBuilds.',
       },
     ]}
   />
@@ -156,7 +158,7 @@ import { cta } from '../data/site';
       },
       {
         title: 'Lo dejamos listo para tu sector',
-        text: 'Con la plantilla de tu tipo de negocio. Desde Startup, con sesión de arranque e importación de datos.',
+        text: 'Con la plantilla de tu tipo de negocio.',
       },
       {
         title: 'Empiezas a trabajar',
@@ -165,12 +167,7 @@ import { cta } from '../data/site';
     ]}
   />
 
-  <PlanStart
-    id="planes"
-    title="Empieza con lo básico y arma tu plan"
-    lede="Partes de un plan base y sumas solo los módulos que tu negocio necesita."
-    builder={highbosBuilder}
-  />
+  <HighbosPricing id="precios" />
   <BlogPreview
     title="Para leer antes de decidir"
     posts={[

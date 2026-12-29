@@ -1,11 +1,11 @@
 // "Arma tu plan" (/highbos/armar and /highpos/armar): a base price, modules
 // added one by one, sizes, a template per business type and one-time extras.
 //
-// PROVISIONAL: every amount here was derived from the former fixed plans
-// (src/data/pricing.ts) to build the page, and none has been confirmed by
-// Kevin. Replace them before this is published.
-import { highbosModules, type HighbosModuleId } from './pricing';
-import { businesses } from './businesses';
+// HighBOS: every amount comes from `highbosPricing` (src/data/pricing.ts);
+// none is written here. HighPOS: still PROVISIONAL, derived from the former
+// fixed plans and not confirmed by Kevin; replace before it is published.
+import { highbosModules, highbosModuleNote, highbosPricing } from './pricing';
+import { formatCount } from '../lib/format';
 
 export type BuilderProduct = 'highbos' | 'highpos';
 
@@ -16,6 +16,8 @@ export interface BuilderModule {
   /** Per month. 0 with `included` = part of the base. */
   price: number;
   included: boolean;
+  /** Ids of the modules this one needs: marked with it, and unmarking one unmarks it. */
+  requires?: string[];
 }
 
 /** Something counted: users, sites, registers. */
@@ -36,10 +38,14 @@ export interface BuilderTier {
   id: string;
   name: string;
   hint: string;
+  /** Id of the module this choice belongs to: locked on its first option without it. */
+  needs?: string;
   options: { label: string; price: number }[];
 }
 
 export interface BuilderTemplate {
+  /** Selects it from the URL: /<product>/armar/?desde=<id>. */
+  id?: string;
   name: string;
   group: string;
   modules: string[];
@@ -51,6 +57,20 @@ export interface BuilderExtra {
   summary: string;
   /** One-time. */
   price: number;
+}
+
+/** The words of the page that change with the product. */
+export interface BuilderCopy {
+  title: string;
+  steps: string[];
+  template: { title: string; lede: string; label: string; none: string };
+  summaryTitle: string;
+  barLink: string;
+  cta: string;
+  /** Under the button: what happens after asking for it. */
+  small: string;
+  /** First line of the WhatsApp message. */
+  message: string;
 }
 
 export interface Builder {
@@ -66,101 +86,83 @@ export interface Builder {
   tiers: BuilderTier[];
   templates: BuilderTemplate[];
   extras: BuilderExtra[];
+  copy: BuilderCopy;
 }
 
 /* ---------------- HighBOS ---------------- */
 
-const BOS_INCLUDED: HighbosModuleId[] = ['quotes', 'e-invoicing'];
-const BOS_PRICE: Record<HighbosModuleId, number> = {
-  quotes: 0,
-  'e-invoicing': 0,
-  crm: 49_900,
-  'work-orders': 49_900,
-  inventory: 59_900,
-  finance: 59_900,
-  team: 39_900,
-  pos: 119_900,
-  integrations: 39_900,
-  assistant: 59_900,
-};
+const { base, documents } = highbosPricing;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const highbosBuilder: Builder = {
   product: 'highbos',
   name: 'HighBOS',
-  base: 89_900,
+  base: base.amount,
   baseUnit: '/ mes',
-  baseIncludes: [
-    'Cotizaciones',
-    'Facturación electrónica DIAN',
-    '1 usuario, 1 sede y 100 facturas al mes',
-    'Plantilla para tu sector',
-    'Página web en un subdominio de HighBuilds',
-  ],
+  baseIncludes: [plural(base.users, 'usuario', 'usuarios'), plural(base.locations, 'sede', 'sedes')],
   modules: highbosModules.map((m) => ({
     id: m.id,
     name: m.name,
-    summary: m.summary,
-    price: BOS_PRICE[m.id],
-    included: BOS_INCLUDED.includes(m.id),
+    summary: [m.summary, highbosModuleNote(m.id)].filter(Boolean).join(' '),
+    price: highbosPricing.modules[m.id],
+    included: false,
+    requires: highbosPricing.requires[m.id],
   })),
   counters: [
     {
       id: 'users',
       name: 'Usuarios',
       hint: 'Cada persona entra con su propia cuenta.',
-      included: 1,
+      included: base.users,
       max: 50,
-      price: 14_900,
+      price: highbosPricing.extraUser,
       unit: 'usuario',
     },
     {
       id: 'locations',
       name: 'Sedes',
       hint: 'Locales o bodegas con su propio inventario y caja.',
-      included: 1,
+      included: base.locations,
       max: 20,
-      price: 59_900,
+      price: highbosPricing.extraLocation,
       unit: 'sede',
     },
   ],
   tiers: [
     {
-      id: 'invoices',
-      name: 'Facturas electrónicas al mes',
-      hint: 'Si llegas al tope no te bloqueamos: te avisamos para ajustar.',
+      id: 'documents',
+      name: 'Documentos electrónicos al mes',
+      hint: `Van con el módulo de facturación electrónica. Si pasas el cupo no se bloquea: te avisamos al ${documents.warnAtPercent} % y te ofrecemos una bolsa mayor.`,
+      needs: documents.module,
       options: [
-        { label: '100', price: 0 },
-        { label: '300', price: 19_900 },
-        { label: '1.000', price: 49_900 },
-        { label: '2.000', price: 89_900 },
+        { label: formatCount(documents.included), price: 0 },
+        ...documents.bags.map((bag) => ({ label: formatCount(bag.documents), price: bag.amount })),
       ],
     },
   ],
-  templates: businesses.map((b) => ({
-    name: b.name,
-    group: b.group,
-    modules: b.pos ? [...b.modules, 'pos'] : b.modules,
+  templates: highbosPricing.startingPoints.map((p) => ({
+    id: p.id,
+    name: p.name,
+    group: 'Puntos de partida',
+    modules: p.modules,
   })),
-  extras: [
-    {
-      id: 'import',
-      name: 'Importación de tus datos',
-      summary: 'Pasamos tus clientes, productos y saldos desde Excel o tu sistema anterior.',
-      price: 290_000,
+  extras: [],
+  copy: {
+    title: 'Arma tu HighBOS',
+    steps: ['Elige tus módulos', 'Lo confirmamos contigo', 'Entras a tu HighBOS'],
+    template: {
+      title: 'Empieza con un punto de partida',
+      lede: 'No son planes: marcan unos módulos y después quitas o agregas los que quieras.',
+      label: 'Punto de partida',
+      none: 'Ninguno, lo armo yo',
     },
-    {
-      id: 'training',
-      name: 'Capacitación para tu equipo',
-      summary: 'Una sesión en vivo de dos horas con tu equipo, sobre tu propia cuenta.',
-      price: 190_000,
-    },
-    {
-      id: 'launch',
-      name: 'Puesta en marcha acompañada',
-      summary: 'Configuramos contigo campos, estados y documentos, y te acompañamos el primer mes.',
-      price: 490_000,
-    },
-  ],
+    summaryTitle: 'Tu mensualidad',
+    barLink: 'Ver el detalle',
+    cta: 'Solicitar estos módulos',
+    small:
+      'Nos llega tu selección por WhatsApp y la confirmamos contigo. Ves el total antes de confirmar, y después puedes agregar o quitar módulos.',
+    message: 'Hola, quiero HighBOS con esto:',
+  },
 };
 
 /* ---------------- HighPOS ---------------- */
@@ -276,4 +278,20 @@ export const highposBuilder: Builder = {
       price: 190_000,
     },
   ],
+  copy: {
+    title: 'Arma tu plan de HighPOS',
+    steps: ['Arma tu plan', 'Paga', 'Personaliza y entra'],
+    template: {
+      title: 'Empieza con una plantilla',
+      lede: 'Elige tu tipo de negocio y marcamos los módulos que solemos proponer. Después los ajustas.',
+      label: 'Tipo de negocio',
+      none: 'Sin plantilla, lo armo yo',
+    },
+    summaryTitle: 'Tu plan',
+    barLink: 'Ver mi plan',
+    cta: 'Solicitar este plan',
+    small:
+      'El pago en línea estará disponible pronto. Por ahora nos llega tu plan por WhatsApp, lo confirmamos contigo y activamos tu cuenta.',
+    message: 'Hola, quiero este plan de HighPOS:',
+  },
 };

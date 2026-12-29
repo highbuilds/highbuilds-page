@@ -1,4 +1,4 @@
-import { highbosPlans, type Price } from '../data/pricing';
+import { highbosPricing, type Price } from '../data/pricing';
 
 /** 89900 -> "$89.900" (Colombian grouping with dots, no decimals). */
 export function formatCOP(amount: number): string {
@@ -24,10 +24,12 @@ export function formatPrice(p: Price): string {
   }
 }
 
-/** Cheapest monthly HighBOS plan, for "desde" labels. */
+/** 1000 -> "1.000" (a count, not money). */
+export function formatCount(n: number): string {
+  return formatCOP(n).slice(1);
+}
+
+/** What HighBOS starts at: its base, for "desde" labels. */
 export function highbosFromPrice(): Price {
-  const amounts = highbosPlans.flatMap((plan) =>
-    plan.price.kind === 'monthly' ? [plan.price.amount] : [],
-  );
-  return { kind: 'monthly', amount: Math.min(...amounts) };
+  return { kind: 'monthly', amount: highbosPricing.base.amount };
 }

@@ -1,9 +1,9 @@
 ---
 // "Arma tu plan": the page where a client builds their own HighBOS or HighPOS
-// plan (src/data/plan-builder.ts). A template per business type preselects
-// modules; modules, sizes and one-time extras add to the totals on the right.
-// It ends, for now, in a WhatsApp message with the plan: online payment
-// (Wompi) and the account set-up after it are still to come.
+// plan (src/data/plan-builder.ts). A template preselects modules; modules,
+// sizes and one-time extras (when the product has them) add to the totals on
+// the right. A module can need others, and a size can belong to a module.
+// It ends, for now, in a WhatsApp message with the selection.
 import Container from '../../ui/Container.astro';
 import type { Builder } from '../../../data/plan-builder';
 import { contact } from '../../../data/site';
@@ -16,7 +16,8 @@ const { builder: b } = Astro.props;
 
 const groups = [...new Set(b.templates.map((t) => t.group))];
 const perMonth = (n: number) => `+${formatCOP(n)} / mes`;
-const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
+const { copy } = b;
+const hasExtras = b.extras.length > 0;
 ---
 
 <section
@@ -26,17 +27,18 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
   data-product={b.name}
   data-base={b.base}
   data-whatsapp={contact.whatsapp}
+  data-message={copy.message}
 >
   <Container>
     <header class="head">
-      <h1 id="builder-title">Arma tu plan de {b.name}</h1>
+      <h1 id="builder-title">{copy.title}</h1>
       <p class="lede">
         Empiezas desde {formatCOP(b.base)} {b.baseUnit} y sumas solo lo que tu negocio necesita. Puedes
         cambiarlo cuando quieras.
       </p>
       <ol class="steps" role="list">
         {
-          steps.map((s, i) => (
+          copy.steps.map((s, i) => (
             <li class:list={{ 'is-current': i === 0 }} aria-current={i === 0 ? 'step' : undefined}>
               <span class="steps__n">{i + 1}</span>
               {s}
@@ -49,21 +51,19 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
     <div class="layout">
       <div class="main">
         <section class="card hb-card--solid" aria-labelledby="b-template">
-          <h2 id="b-template">Empieza con una plantilla</h2>
-          <p class="card__lede">
-            Elige tu tipo de negocio y marcamos los módulos que solemos proponer. Después los ajustas.
-          </p>
+          <h2 id="b-template">{copy.template.title}</h2>
+          <p class="card__lede">{copy.template.lede}</p>
           <label class="field">
-            <span class="field__label">Tipo de negocio</span>
+            <span class="field__label">{copy.template.label}</span>
             <select data-template>
-              <option value="">Sin plantilla, lo armo yo</option>
+              <option value="">{copy.template.none}</option>
               {
                 groups.map((g) => (
                   <optgroup label={g}>
                     {b.templates
                       .filter((t) => t.group === g)
                       .map((t) => (
-                        <option value={t.modules.join(',')} data-name={t.name}>
+                        <option value={t.modules.join(',')} data-id={t.id} data-name={t.name}>
                           {t.name}
                         </option>
                       ))}
@@ -88,6 +88,7 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
                       data-module={m.id}
                       data-name={m.name}
                       data-price={m.price}
+                      data-requires={m.requires?.join(',')}
                     />
                     <span class="opt__text">
                       <strong>{m.name}</strong>
@@ -140,7 +141,7 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
                     <strong>{t.name}</strong>
                     <span>{t.hint}</span>
                   </span>
-                  <select data-tier={t.id} data-name={t.name} aria-label={t.name}>
+                  <select data-tier={t.id} data-name={t.name} data-needs={t.needs} aria-label={t.name}>
                     {t.options.map((o) => (
                       <option value={o.price} data-label={o.label}>
                         {o.label}
@@ -154,30 +155,34 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
           </ul>
         </section>
 
-        <section class="card hb-card--solid" aria-labelledby="b-extras">
-          <h2 id="b-extras">Extras de un solo pago</h2>
-          <p class="card__lede">Se pagan una vez, junto con tu primera mensualidad.</p>
-          <ul class="opts" role="list">
-            {
-              b.extras.map((x) => (
-                <li>
-                  <label class="opt">
-                    <input type="checkbox" data-extra={x.id} data-name={x.name} data-price={x.price} />
-                    <span class="opt__text">
-                      <strong>{x.name}</strong>
-                      <span>{x.summary}</span>
-                    </span>
-                    <span class="opt__price">{formatCOP(x.price)}</span>
-                  </label>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
+        {
+          hasExtras && (
+            <section class="card hb-card--solid" aria-labelledby="b-extras">
+              <h2 id="b-extras">Extras de un solo pago</h2>
+              <p class="card__lede">Se pagan una vez, junto con tu primera mensualidad.</p>
+              <ul class="opts" role="list">
+                {
+                  b.extras.map((x) => (
+                    <li>
+                      <label class="opt">
+                        <input type="checkbox" data-extra={x.id} data-name={x.name} data-price={x.price} />
+                        <span class="opt__text">
+                          <strong>{x.name}</strong>
+                          <span>{x.summary}</span>
+                        </span>
+                        <span class="opt__price">{formatCOP(x.price)}</span>
+                      </label>
+                    </li>
+                  ))
+                }
+              </ul>
+            </section>
+          )
+        }
       </div>
 
       <aside class="summary hb-card--solid" id="resumen" aria-labelledby="b-summary">
-        <h2 id="b-summary">Tu plan</h2>
+        <h2 id="b-summary">{copy.summaryTitle}</h2>
         <ul class="lines" role="list" data-lines>
           <li>
             <span>{b.name} base</span>
@@ -185,30 +190,37 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
           </li>
         </ul>
         <dl class="totals">
-          <div>
-            <dt>Mensualidad</dt>
-            <dd data-monthly>{formatCOP(b.base)}</dd>
+          <div class:list={{ totals__first: !hasExtras }}>
+            <dt>{hasExtras ? 'Mensualidad' : 'Total al mes'}</dt>
+            <dd data-monthly aria-live={hasExtras ? undefined : 'polite'}>{formatCOP(b.base)}</dd>
           </div>
-          <div>
-            <dt>Pago único</dt>
-            <dd data-once>{formatCOP(0)}</dd>
-          </div>
-          <div class="totals__first">
-            <dt>Primer pago</dt>
-            <dd data-first>{formatCOP(b.base)}</dd>
-          </div>
+          {
+            hasExtras && (
+              <>
+                <div>
+                  <dt>Pago único</dt>
+                  <dd data-once>{formatCOP(0)}</dd>
+                </div>
+                <div class="totals__first">
+                  <dt>Primer pago</dt>
+                  <dd data-first>{formatCOP(b.base)}</dd>
+                </div>
+              </>
+            )
+          }
         </dl>
-        <p class="summary__note" aria-live="polite" data-after>
-          Después pagas {formatCOP(b.base)} cada mes, sin permanencia.
-        </p>
+        {
+          hasExtras && (
+            <p class="summary__note" aria-live="polite" data-after>
+              Después pagas {formatCOP(b.base)} cada mes, sin permanencia.
+            </p>
+          )
+        }
         <a class="go" href={contact.whatsapp} target="_blank" rel="noopener" data-go>
-          Solicitar este plan <span aria-hidden="true">→</span>
+          {copy.cta} <span aria-hidden="true">→</span>
         </a>
-        <p class="summary__small">
-          El pago en línea estará disponible pronto. Por ahora nos llega tu plan por WhatsApp, lo
-          confirmamos contigo y activamos tu cuenta.
-        </p>
-        <noscript><p class="summary__small">Activa JavaScript para ver el total de tu plan.</p></noscript>
+        <p class="summary__small">{copy.small}</p>
+        <noscript><p class="summary__small">Activa JavaScript para ver el total.</p></noscript>
       </aside>
     </div>
   </Container>
@@ -216,7 +228,7 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
   <!-- Narrow screens: the total stays in sight while the options are picked. -->
   <div class="bar" data-bar>
     <span class="bar__total"><strong data-monthly>{formatCOP(b.base)}</strong> / mes</span>
-    <a href="#resumen">Ver mi plan</a>
+    <a href="#resumen">{copy.barLink}</a>
   </div>
 </section>
 
@@ -228,18 +240,34 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
     const base = Number(root.dataset.base);
     const product = root.dataset.product ?? '';
     const whatsapp = root.dataset.whatsapp ?? '';
+    const message = root.dataset.message ?? '';
     const modules = [...root.querySelectorAll<HTMLInputElement>('[data-module]')];
     const extras = [...root.querySelectorAll<HTMLInputElement>('[data-extra]')];
     const counters = [...root.querySelectorAll<HTMLElement>('[data-counter]')];
     const tiers = [...root.querySelectorAll<HTMLSelectElement>('[data-tier]')];
     const template = root.querySelector<HTMLSelectElement>('[data-template]');
     const lines = root.querySelector<HTMLElement>('[data-lines]')!;
-    const after = root.querySelector<HTMLElement>('[data-after]')!;
+    // Only on products with one-time extras.
+    const after = root.querySelector<HTMLElement>('[data-after]');
     const go = root.querySelector<HTMLAnchorElement>('[data-go]')!;
     const fill = (sel: string, text: string) =>
       root.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text));
 
     const count = new Map(counters.map((c) => [c, Number(c.dataset.included)]));
+    const needs = (m: HTMLInputElement) => (m.dataset.requires ? m.dataset.requires.split(',') : []);
+    const isOn = (id: string) => modules.some((m) => m.dataset.module === id && m.checked);
+    /** Marks what the marked modules need. */
+    const markRequired = () =>
+      modules
+        .filter((m) => m.checked)
+        .flatMap(needs)
+        .forEach((id) => modules.filter((m) => m.dataset.module === id).forEach((m) => (m.checked = true)));
+    const applyTemplate = () => {
+      if (!template || template.value === '') return;
+      const wanted = template.value.split(',');
+      modules.filter((m) => !m.disabled).forEach((m) => (m.checked = wanted.includes(m.dataset.module!)));
+      markRequired();
+    };
 
     const render = () => {
       // [label, monthly amount] and [label, one-time amount], in the order of the page.
@@ -257,6 +285,10 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
         if (extra > 0) monthly.push([`${c.dataset.name}: ${n}`, extra * Number(c.dataset.price)]);
       });
       tiers.forEach((t) => {
+        // A size that belongs to a module stays on what the module includes without it.
+        const locked = !!t.dataset.needs && !isOn(t.dataset.needs);
+        if (locked) t.selectedIndex = 0;
+        t.disabled = locked;
         const price = Number(t.value);
         if (price > 0) monthly.push([`${t.dataset.name}: ${t.selectedOptions[0].dataset.label}`, price]);
       });
@@ -280,26 +312,30 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
       fill('[data-monthly]', formatCOP(perMonth));
       fill('[data-once]', formatCOP(oneTime));
       fill('[data-first]', formatCOP(perMonth + oneTime));
-      after.textContent = `Después pagas ${formatCOP(perMonth)} cada mes, sin permanencia.`;
+      if (after) after.textContent = `Después pagas ${formatCOP(perMonth)} cada mes, sin permanencia.`;
 
       const chosen = template?.selectedOptions[0]?.dataset.name;
       const text = [
-        `Hola, quiero este plan de ${product}:`,
+        message,
         ...(chosen ? [`Plantilla: ${chosen}`] : []),
         ...monthly.map(([label, amount]) => `- ${label}: ${formatCOP(amount)} / mes`),
         ...once.map(([label, amount]) => `- ${label}: ${formatCOP(amount)} (pago único)`),
         `Mensualidad: ${formatCOP(perMonth)}`,
-        `Pago único: ${formatCOP(oneTime)}`,
-        `Primer pago: ${formatCOP(perMonth + oneTime)}`,
+        ...(extras.length
+          ? [`Pago único: ${formatCOP(oneTime)}`, `Primer pago: ${formatCOP(perMonth + oneTime)}`]
+          : []),
       ].join('\n');
       go.href = `${whatsapp}?text=${encodeURIComponent(text)}`;
     };
 
     root.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement;
       // A template marks its modules and clears the rest; the included ones stay.
-      if (e.target === template && template.value !== '') {
-        const wanted = template.value.split(',');
-        modules.filter((m) => !m.disabled).forEach((m) => (m.checked = wanted.includes(m.dataset.module!)));
+      if (e.target === template) applyTemplate();
+      else if (target.dataset?.module) {
+        if (target.checked) markRequired();
+        // Without a module, the ones that need it go too.
+        else modules.filter((m) => needs(m).includes(target.dataset.module!)).forEach((m) => (m.checked = false));
       }
       render();
     });
@@ -312,6 +348,13 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
         render();
       }),
     );
+    // /<product>/armar/?desde=<template id> opens with that template applied.
+    const from = new URLSearchParams(location.search).get('desde');
+    const option = from && template ? [...template.options].find((o) => o.dataset.id === from) : undefined;
+    if (option) {
+      template!.value = option.value;
+      applyTemplate();
+    }
     render();
   }
 </script>
@@ -417,6 +460,10 @@ const steps = ['Arma tu plan', 'Paga', 'Personaliza y entra'];
     background: var(--surface-raised);
     color: var(--ink);
     font: inherit;
+  }
+  select:disabled {
+    color: var(--ink-muted);
+    cursor: default;
   }
 
   .opts,
