@@ -43,32 +43,34 @@ const appLabel = {
          itself, laid over the slot, towards the dock. -->
     <div class="svc-chat-slot" data-svc-slot>
       <div class="svc-chat-shapes hb-stage__shapes" aria-hidden="true"><i></i><i></i></div>
-      <div class="svc-chat hb-glass hb-glass--dark" data-svc-chat>
-        <div class="svc-chat-body" data-svc-chat-body>
-          <div class="svc-chat-head">
-            <img src="/images/kaleina-bubble.webp" alt="" width="44" height="44" data-svc-chat-icon />
-            <span><strong>Kaleina</strong><small>Asistente IA de HighBuilds</small></span>
-          </div>
-          <div class="svc-chat-log">
-            <div class="svc-chat-bot" data-svc-chat-bot>
-              <div class="svc-chat-bot-in" data-svc-chat-bot-in>
-              <h2 id="svc-chat-title">Conoce nuestros servicios</h2>
-              <p>
-                Cada negocio es distinto, así que no vendemos paquetes a ciegas. Antes de cualquier
-                implementación seguimos un proceso claro para construir lo que de verdad necesitas:
-              </p>
-              <ol class="svc-steps" role="list">
-                {
-                  steps.map((st, i) => (
-                    <li>
-                      <span class="svc-step-n hb-chip hb-chip--violet">{String(i + 1).padStart(2, '0')}</span>
-                      <span>
-                        <b>{st.name}.</b> {st.text}
-                      </span>
-                    </li>
-                  ))
-                }
-              </ol>
+      <div class="svc-chat-pin" data-svc-pin>
+        <div class="svc-chat hb-glass hb-glass--dark" data-svc-chat>
+          <div class="svc-chat-body" data-svc-chat-body>
+            <div class="svc-chat-head">
+              <img src="/images/kaleina-bubble.webp" alt="" width="44" height="44" data-svc-chat-icon />
+              <span><strong>Kaleina</strong><small>Asistente IA de HighBuilds</small></span>
+            </div>
+            <div class="svc-chat-log">
+              <div class="svc-chat-bot" data-svc-chat-bot>
+                <div class="svc-chat-bot-in" data-svc-chat-bot-in>
+                <h2 id="svc-chat-title">Conoce nuestros servicios</h2>
+                <p>
+                  Cada negocio es distinto, así que no vendemos paquetes a ciegas. Antes de cualquier
+                  implementación seguimos un proceso claro para construir lo que de verdad necesitas:
+                </p>
+                <ol class="svc-steps" role="list">
+                  {
+                    steps.map((st, i) => (
+                      <li>
+                        <span class="svc-step-n hb-chip hb-chip--violet">{String(i + 1).padStart(2, '0')}</span>
+                        <span>
+                          <b>{st.name}.</b> {st.text}
+                        </span>
+                      </li>
+                    ))
+                  }
+                </ol>
+                </div>
               </div>
             </div>
           </div>
@@ -261,6 +263,8 @@ const appLabel = {
 </section>
 
 <script>
+  import { smoothstep } from '../../hero/geometry';
+
   const layout = document.querySelector<HTMLElement>('[data-svc]');
   const dock = layout?.querySelector<HTMLElement>('[data-svc-dock]');
 
@@ -372,17 +376,34 @@ const appLabel = {
     // stay put and go only where the bubble's edge reaches them. Kaleina's
     // picture in the top bar stays and slides to where the dock's own sits. At the end the window
     // fades into the dock, which then types the line of the card in view.
+    //
+    // Narrow layouts (phones): browsers there scroll the page before the script
+    // runs, so a window that holds its place by undoing the scroll shakes. It
+    // is pinned (sticky) for the whole way instead, and the script only moves
+    // it from there to the dock. Its progress also trails the scroll a little,
+    // so a flick plays as a movement and not as three or four jumps.
     const slot = layout.parentElement?.querySelector<HTMLElement>('[data-svc-slot]');
-    const chat = slot?.querySelector<HTMLElement>('[data-svc-chat]');
+    const pin = slot?.querySelector<HTMLElement>('[data-svc-pin]');
+    const chat = pin?.querySelector<HTMLElement>('[data-svc-chat]');
     const body = chat?.querySelector<HTMLElement>('[data-svc-chat-body]');
     const icon = chat?.querySelector<HTMLElement>('[data-svc-chat-icon]');
     const bot = chat?.querySelector<HTMLElement>('[data-svc-chat-bot]');
     const botIn = bot?.querySelector<HTMLElement>('[data-svc-chat-bot-in]');
     const dockIcon = dock.querySelector<HTMLElement>('.svc-dock-avatar');
-    if (slot && chat && body && icon && bot && botIn && dockIcon && !reduce.matches) {
+    if (slot && pin && chat && body && icon && bot && botIn && dockIcon && !reduce.matches) {
       layout.parentElement!.classList.add('has-chat-morph');
+      const narrow = window.matchMedia('(max-width: 900px)'); // the CSS's cut
       let docked: boolean | null = null;
       let mq = false;
+      let last = 0;
+      /** Progress on screen, and the last one drawn (-1: draw again, with no trail). */
+      let t = 0;
+      let drawn = -1;
+      let screenW = 0;
+      /** Where on the screen the chat's top is when the morph starts (narrow: and pins). */
+      let startTop = 0;
+      /** Narrow: the dock's margin to the screen's bottom. */
+      let dockBottom = 0;
       let natW = 0;
       let natH = 0;
       let iconX = 0;
@@ -410,19 +431,49 @@ const appLabel = {
         iconX = icon.offsetLeft;
         iconY = icon.offsetTop;
         iconW = icon.offsetWidth || 1;
+        screenW = window.innerWidth;
+        const vh = window.innerHeight;
+        startTop = vh * 0.18;
+        // Narrow: a window taller than the screen is read to its end first.
+        if (narrow.matches) startTop = Math.min(startTop, vh - natH - 16);
+        pin.style.top = `${startTop}px`;
+        dockBottom = parseFloat(getComputedStyle(dock).bottom) || 0;
+        drawn = -1;
       };
-      const morph = () => {
+      const morph = (now = 0) => {
         mq = false;
+        const soft = narrow.matches;
         const sr = slot.getBoundingClientRect();
+        // From there, over 70 % of the chat's height.
+        const goal = clamp01((startTop - sr.top) / Math.max(natH * 0.7, 1));
+        if (soft && drawn >= 0) {
+          const dt = last ? Math.min(now - last, 50) : 16;
+          t += (goal - t) * (1 - Math.exp(-dt / 70));
+          if (Math.abs(goal - t) < 0.002) t = goal;
+        } else {
+          t = goal;
+        }
+        last = t === goal ? 0 : now;
+        if (t !== goal) ask();
+        // At rest at either end there is nothing to redraw.
+        if (t === drawn && (t === 0 || t === 1)) return;
+        drawn = t;
+        const pr = pin.getBoundingClientRect();
         const dr = dock.getBoundingClientRect();
         const ar = dockIcon.getBoundingClientRect();
-        const vh = window.innerHeight;
-        // From the chat's top at 18 % of the screen, over 70 % of its height.
-        const t = clamp01((vh * 0.18 - sr.top) / Math.max(natH * 0.7, 1));
-        const e = ease(t);
+        // When the bubble starts to go, and the window to fade into the dock.
+        const [leave, hold] = soft ? [0.4, 0.76] : [0.55, 0.85];
+        // Narrow: a gentler pace, as the short way made it leap, and all landed
+        // by the hand-over, or the dock's own picture would show beside this one.
+        const e = soft ? smoothstep(0, hold, t) : ease(t);
         const w = natW + (dr.width - natW) * e;
         const h = natH + (dr.height - natH) * e;
-        chat.style.transform = `translate(${(dr.left - sr.left) * e}px, ${(dr.top - sr.top) * e}px)`;
+        // Narrow: from the pin to where the dock will stick, both still on the
+        // screen (the dock itself may still be on its way up with the page).
+        const from = soft ? Math.max(pr.top, startTop) : pr.top;
+        const to = soft ? Math.min(dr.top, window.innerHeight - dockBottom - dr.height) : dr.top;
+        const y = from - pr.top + (to - from) * e;
+        chat.style.transform = `translate(${(dr.left - pr.left) * e}px, ${y}px)`;
         chat.style.width = `${w}px`;
         chat.style.height = `${h}px`;
         slot.style.setProperty('--fade', String(1 - clamp01((e - 0.3) / 0.5)));
@@ -435,13 +486,15 @@ const appLabel = {
         }
         slot.style.setProperty('--edge', `${Math.min(24, 240 * e)}px`);
         // What is left of the bubble goes before the window lands on the dock.
-        bot.style.opacity = String(1 - clamp01((t - 0.55) / 0.25));
-        const ix = (ar.left - dr.left - iconX) * e;
-        const iy = (ar.top - dr.top - iconY) * e;
-        const is = 1 + (ar.width / iconW - 1) * e;
+        bot.style.opacity = String(1 - clamp01((t - leave) / 0.25));
+        // Narrow: the picture waits for the bubble to go, or it would cross its title.
+        const ie = soft ? smoothstep(0.54, hold, t) : e;
+        const ix = (ar.left - dr.left - iconX) * ie;
+        const iy = (ar.top - dr.top - iconY) * ie;
+        const is = 1 + (ar.width / iconW - 1) * ie;
         icon.style.transform = `translate(${ix}px, ${iy}px) scale(${is})`;
         // Hand-over: the dock shows under the window, which fades into it.
-        const hand = clamp01((t - 0.85) / 0.15);
+        const hand = clamp01((t - hold) / (1 - hold));
         chat.style.opacity = String(1 - hand);
         const isDocked = t >= 1;
         if (isDocked !== docked) {
@@ -464,7 +517,9 @@ const appLabel = {
       };
       window.addEventListener('scroll', ask, { passive: true });
       window.addEventListener('resize', () => {
-        measure();
+        // A phone's toolbar folding also fires this, in the middle of the
+        // scroll: there, only a new width measures again.
+        if (!narrow.matches || window.innerWidth !== screenW) measure();
         ask();
       });
       // The content's height can change once the fonts are in.
@@ -815,7 +870,7 @@ const appLabel = {
     top: 0;
     left: 0;
     transform-origin: 0 0;
-    will-change: transform, width, height;
+    will-change: transform;
   }
   .svc-chat-body {
     position: relative;
@@ -1402,6 +1457,12 @@ const appLabel = {
 
   /* ---- Narrow: the dock rides at the bottom of the screen over the cards ---- */
   @media (max-width: 900px) {
+    /* Holds the chat still on the screen while it becomes the dock (the
+       script sets its top). */
+    .has-chat-morph .svc-chat-pin {
+      position: sticky;
+      height: 0;
+    }
     .svc-layout {
       grid-template-columns: minmax(0, 1fr);
       gap: 40px;
