@@ -15,6 +15,7 @@ import {
   clamp,
   computeLayout,
   coverBox,
+  frameUrl,
   introBox,
   lerpBox,
   morphShape,
@@ -85,8 +86,31 @@ const KALEINA_URL = 'https://kaleina.highbuilds.com';
 /** Timeline progress at which the panel has become the card. */
 const MORPH_END = 0.72;
 
-const framePath = (i: number) => `/images/hero/frames/kaleina-${String(i).padStart(3, '0')}.webp`;
-const swipePath = (i: number) => `/images/hero/swipe/swipe-${String(i).padStart(3, '0')}.webp`;
+/** A set of files for both sequences. */
+interface FrameSet {
+  /** Folder suffix. */
+  suffix: string;
+  /** Every step-th frame exists, plus the last one of each sequence. */
+  step: number;
+  /** First source column each file holds: they run from it to the right edge, full height. */
+  cropX: number;
+}
+const FULL_SET: FrameSet = { suffix: '', step: 1, cropX: 0 };
+/** Phones: cropped, smaller and half the frames (scripts/hero-mobile-frames.py). */
+const PHONE_SET: FrameSet = { suffix: '-m', step: 2, cropX: 690 };
+const phoneQuery = window.matchMedia('(max-width: 720px)');
+
+const framePath = (set: FrameSet, folder: string, name: string) => (i: number) =>
+  frameUrl(folder + set.suffix, `${name}-${String(i).padStart(3, '0')}`);
+
+/** Frames downloading at once: enough to fill the connection, few enough to keep the order. */
+const PARALLEL = 12;
+
+/** Data saver on, or a 2G-like connection (not reported by Safari or Firefox). */
+function lowData() {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!conn && (!!conn.saveData || /2g$/.test(conn.effectiveType ?? ''));
+}
 
 interface Refs {
   hero: HTMLElement;
@@ -198,39 +222,48 @@ function clearInline(r: Refs) {
 }
 
 /**
- * Loads the sequence in passes of decreasing stride (every 8th frame, then every
- * 4th...), so a fast scroll always has a nearby frame to show. Frame 0 is the
- * hero's own <img>, already loading with high priority.
+ * One sequence. Its frames load in passes of decreasing stride (every 8th file,
+ * then every 4th...), so a fast scroll always has a nearby frame to show.
+ * `first` is frame 0 when the page already has it: the hero's own <img>.
  */
 function frameLoader(
   count: number,
+  step: number,
   path: (i: number) => string,
   first: HTMLImageElement | null,
   onLoad: (i: number) => void,
 ) {
   const images: (HTMLImageElement | null)[] = Array.from({ length: count }, () => null);
-  const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
-  let started = false;
 
   if (first) {
-    if (ready(first)) images[0] = first;
+    if (first.complete && first.naturalWidth > 0) images[0] = first;
     else first.addEventListener('load', () => ((images[0] = first), onLoad(0)), { once: true });
   }
 
-  const start = () => {
-    if (started) return;
-    started = true;
-    const order: number[] = [];
-    for (const stride of [8, 4, 2, 1]) {
-      for (let i = first ? 1 : 0; i < count; i += stride) if (!order.includes(i)) order.push(i);
-    }
-    if (!order.includes(count - 1)) order.splice(1, 0, count - 1);
-    for (const i of order) {
+  // Both ends first: the last frame is held until the next sequence is in.
+  const order = new Set([0, count - 1]);
+  for (const stride of [8, 4, 2, 1]) {
+    for (let i = 0; i < count; i += stride * step) order.add(i);
+  }
+  if (first) order.delete(0);
+  const queue = [...order];
+
+  /** Starts the next download, or returns null when all have been asked for. */
+  const loadNext = (): Promise<void> | null => {
+    const i = queue.shift();
+    if (i === undefined) return null;
+    return new Promise((resolve) => {
       const img = new Image();
       img.decoding = 'async';
-      img.addEventListener('load', () => ((images[i] = img), onLoad(i)), { once: true });
+      img.onload = () => {
+        images[i] = img;
+        onLoad(i);
+        resolve();
+      };
+      // A lost frame is covered by its neighbours.
+      img.onerror = () => resolve();
       img.src = path(i);
-    }
+    });
   };
 
   /** Loaded frame closest to `i`, or null if none is in yet. */
@@ -244,7 +277,7 @@ function frameLoader(
     return null;
   };
 
-  return { start, nearest };
+  return { loadNext, nearest };
 }
 
 /** Pinned, scroll-driven transition. */
@@ -275,12 +308,17 @@ function setupMotion(r: Refs) {
   const wanted = () => (state.q > 0 ? swipeBase + Math.round(state.q) : frameIndex(state.p));
 
   // A frame closer to the one wanted than the one on screen: draw it.
+  let stopped = false;
   const onFrame = (i: number) => {
+    if (stopped) return;
     const want = wanted();
     if (Math.abs(i - want) < Math.abs(drawn.index - want)) render(true);
   };
-  const loader = frameLoader(FRAME.count, framePath, r.introFrame, onFrame);
-  const swipeLoader = frameLoader(SWIPE_COUNT, swipePath, null, (i) => onFrame(swipeBase + i));
+  const set = phoneQuery.matches ? PHONE_SET : FULL_SET;
+  const loader = frameLoader(FRAME.count, set.step, framePath(set, 'frames', 'kaleina'), r.introFrame, onFrame);
+  const swipeLoader = frameLoader(SWIPE_COUNT, set.step, framePath(set, 'swipe', 'swipe'), null, (i) =>
+    onFrame(swipeBase + i),
+  );
 
   const frameIndex = (p: number) => Math.round(clamp(p / FRAMES_END, 0, 1) * (FRAME.count - 1));
 
@@ -303,15 +341,19 @@ function setupMotion(r: Refs) {
     ctx.clearRect(0, 0, r.canvas.width, r.canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, edge * dpr, edge * dpr);
     ctx.imageSmoothingQuality = 'high';
+    // The hero's own <img> (frame 0) is the full source in every set.
+    const { cropX } = found.img === r.introFrame ? FULL_SET : set;
+    const left = Math.max(inset, cropX);
+    const scale = found.img.naturalWidth / (FRAME.w - cropX);
     ctx.drawImage(
       found.img,
-      inset,
-      inset,
-      right - inset,
-      bottom - inset,
-      box.x + inset * k,
+      (left - cropX) * scale,
+      inset * scale,
+      (right - left) * scale,
+      (bottom - inset) * scale,
+      box.x + left * k,
       box.y + inset * k,
-      (right - inset) * k,
+      (right - left) * k,
       (bottom - inset) * k,
     );
 
@@ -601,10 +643,18 @@ function setupMotion(r: Refs) {
   window.addEventListener('scroll', onScrollHover, { passive: true });
   r.hero.addEventListener('click', onClick);
 
-  // Rest of the sequence once the page is in, so it never competes with the first paint.
+  // Rest of the frames once the page is in, so they never compete with the first
+  // paint. The swipe waits for the first sequence, unless it is already on screen.
+  const pump = async () => {
+    while (!stopped) {
+      const [now, later] = state.q > 0 ? [swipeLoader, loader] : [loader, swipeLoader];
+      const load = now.loadNext() ?? later.loadNext();
+      if (!load) return;
+      await load;
+    }
+  };
   const startLoading = () => {
-    loader.start();
-    swipeLoader.start();
+    for (let i = 0; i < PARALLEL; i++) void pump();
   };
   if (document.readyState === 'complete') startLoading();
   else window.addEventListener('load', startLoading, { once: true });
@@ -621,6 +671,7 @@ function setupMotion(r: Refs) {
 
   return () => {
     ScrollTrigger.removeEventListener('refresh', relayout);
+    stopped = true;
     window.removeEventListener('load', startLoading);
     r.card.removeEventListener('focusin', onFocusIn);
     root.classList.remove('has-hero-hold');
@@ -686,10 +737,15 @@ export function initHeroScene(hero: HTMLElement) {
   const refs = getRefs(hero);
   if (!refs) return;
 
-  const mm = gsap.matchMedia();
-  // Pinned transition needs motion allowed and enough height for the card.
-  mm.add('(prefers-reduced-motion: no-preference) and (min-height: 540px)', () => setupMotion(refs));
-  mm.add('(prefers-reduced-motion: reduce), (max-height: 539px)', () => setupStatic(refs));
+  if (lowData()) {
+    // No frames to download: hero and card in their final state.
+    setupStatic(refs);
+  } else {
+    const mm = gsap.matchMedia();
+    // Pinned transition needs motion allowed and enough height for the card.
+    mm.add('(prefers-reduced-motion: no-preference) and (min-height: 540px)', () => setupMotion(refs));
+    mm.add('(prefers-reduced-motion: reduce), (max-height: 539px)', () => setupStatic(refs));
+  }
 
   // Web fonts change the text height: re-measure once they are in.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

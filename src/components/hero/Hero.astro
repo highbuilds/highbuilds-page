@@ -8,8 +8,8 @@ import Button from '../ui/Button.astro';
 import ClientRotator from './ClientRotator.astro';
 import { cta, contact } from '../../data/site';
 import { brandIcons } from '../../data/brand-icons';
+import { frameUrl } from './geometry';
 
-const FRAMES = '/images/hero/frames';
 // The mail card in the phone's chat lists the company's networks, as app
 // icons (brand colour and mark) like the attachments of a mail.
 const networks = [
@@ -43,7 +43,7 @@ const networks = [
            in the same place and takes over. -->
       <img
         class="intro-frame"
-        src={`${FRAMES}/kaleina-000.webp`}
+        src={frameUrl('frames', 'kaleina-000')}
         alt=""
         width="1920"
         height="1080"
@@ -137,7 +137,7 @@ const networks = [
 
       <div class="character" data-character aria-hidden="true">
         <img
-          src={`${FRAMES}/kaleina-105.webp`}
+          src={frameUrl('frames', 'kaleina-105')}
           alt=""
           width="1920"
           height="1080"

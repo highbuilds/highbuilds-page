@@ -7,6 +7,15 @@
 // it grows. The sequence is drawn in one box that moves from the hero position
 // (introBox) to the final one (Layout.character).
 
+/**
+ * The sequences are cached for a year (public/_headers): bump this whenever a
+ * file in public/images/hero/{frames,swipe}[-m] changes.
+ */
+const FRAMES_VERSION = 1;
+
+/** URL of a sequence frame, e.g. frameUrl('frames', 'kaleina-000'). */
+export const frameUrl = (folder: string, name: string) => `/images/hero/${folder}/${name}.webp?v=${FRAMES_VERSION}`;
+
 /** Image sequence, measured on the 1920x1080 sources. */
 export const FRAME = {
   w: 1920,
