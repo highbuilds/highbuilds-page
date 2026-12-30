@@ -1,13 +1,18 @@
 ---
-// "Precios" on /highbos. HighBOS has no plans: a base, modules priced one by
-// one, extra users and sites, and document bags on e-invoicing. Every amount
-// comes from highbosPricing (src/data/pricing.ts); the totals of the starting
-// points are added up here, never written. The builder (/highbos/armar) does
-// the sum for any other mix.
+// "Precios" on /highbos: the configurator. HighBOS has no plans: a base,
+// modules priced one by one, extra users and sites, and document bags on
+// e-invoicing. The visitor starts from a starting point (or from the base),
+// adds or removes, sees the monthly total at once and asks for a quote by
+// WhatsApp or through the contact form, with the selection already written.
+// No online payment.
+//
+// Every amount comes from highbosPricing (src/data/pricing.ts); none is
+// written here. Modules in `comingSoon` show as «Próximamente»: they cannot
+// be selected and never add to the total.
 import Container from '../../ui/Container.astro';
 import SectionHeading from '../../ui/SectionHeading.astro';
-import Button from '../../ui/Button.astro';
 import {
+  highbosAvailable,
   highbosModules,
   highbosModuleName,
   highbosModuleNote,
@@ -15,7 +20,7 @@ import {
   highbosPricing as pricing,
   withRequiredModules,
 } from '../../../data/pricing';
-import { cta } from '../../../data/site';
+import { contact } from '../../../data/site';
 import { formatCOP, formatCount } from '../../../lib/format';
 
 interface Props {
@@ -23,144 +28,273 @@ interface Props {
 }
 const { id } = Astro.props;
 
-const BUILDER = '/highbos/armar/';
 const { base, documents } = pricing;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const perMonth = (n: number) => `${formatCOP(n)} / mes`;
 
-// Modules grouped by what they cost, cheapest first.
-const amounts = [...new Set(Object.values(pricing.modules))].sort((a, b) => a - b);
-const groups = amounts.map((amount) => ({
-  amount,
-  modules: highbosModules.filter((m) => pricing.modules[m.id] === amount),
-}));
+const starts = [
+  ...pricing.startingPoints.map((p) => {
+    const modules = withRequiredModules(p.modules).filter(highbosAvailable);
+    return { id: p.id, name: p.name, modules, total: highbosMonthly(modules), text: modules.map(highbosModuleName).join(', ') };
+  }),
+  { id: 'base', name: 'Desde la base', modules: [], total: base.amount, text: 'Solo la base, y sumas lo que quieras.' },
+];
+const first = starts[0];
 
-const starts = pricing.startingPoints.map((p) => ({
-  ...p,
-  total: highbosMonthly(p.modules),
-  parts: ['Base', ...withRequiredModules(p.modules).map(highbosModuleName)],
+const modules = highbosModules.map((m) => ({
+  ...m,
+  price: pricing.modules[m.id],
+  available: highbosAvailable(m.id),
+  // What it needs is only said while it can be had.
+  note: highbosModuleNote(m.id),
+  requires: (pricing.requires[m.id] ?? []).join(','),
 }));
+const available = modules.filter((m) => m.available);
+const soon = modules.filter((m) => !m.available);
+const docsAvailable = highbosAvailable(documents.module);
+
+const counters = [
+  {
+    id: 'users',
+    name: 'Usuarios',
+    unit: 'usuario',
+    hint: `La base incluye ${base.users}. Cada usuario adicional, ${perMonth(pricing.extraUser)}.`,
+    included: base.users,
+    max: 50,
+    price: pricing.extraUser,
+  },
+  {
+    id: 'locations',
+    name: 'Sedes',
+    unit: 'sede',
+    hint: `La base incluye ${base.locations}. Cada sede adicional, ${perMonth(pricing.extraLocation)}.`,
+    included: base.locations,
+    max: 20,
+    price: pricing.extraLocation,
+  },
+];
 
 const facts = [
   {
     title: 'Conservas tus precios',
-    text: 'Tu empresa mantiene los precios con los que entró, aunque la lista suba.',
+    text: 'Tu empresa mantiene los precios con los que entró, aunque la lista cambie después.',
   },
   {
-    title: 'Agregas o quitas módulos',
-    text: 'Cambias lo que tienes activo y ves el total antes de confirmar.',
+    title: 'Agregas o quitas cuando quieras',
+    text: 'Cambias lo que tienes activo y ves el nuevo total antes de confirmar.',
   },
   {
     title: 'Un precio por módulo',
-    text: 'Cada módulo cuesta lo mismo, actives uno o todos.',
+    text: 'Cada módulo cuesta lo mismo, actives uno o todos. Sin permanencia.',
   },
 ];
 ---
 
-<section id={id} class="section pricing" aria-labelledby={`${id}-title`}>
+<section
+  id={id}
+  class="section pricing"
+  aria-labelledby={`${id}-title`}
+  data-configurator
+  data-base={base.amount}
+  data-whatsapp={contact.whatsapp}
+  data-docs-module={documents.module}
+>
   <Container>
     <SectionHeading
       id={`${id}-title`}
-      title="Pagas por lo que activas"
+      title="Arma tu HighBOS y mira cuánto pagas"
       lede="HighBOS no tiene planes. Partes de la base, activas los módulos que usa tu negocio y de ahí sale tu mensualidad."
     />
 
-    <div class="top">
-      <article class="base hb-card--solid" aria-labelledby={`${id}-base`}>
-        <h3 id={`${id}-base`} class="label">Base</h3>
-        <p class="price">
-          <strong>{formatCOP(base.amount)}</strong>
-          <span>/ mes</span>
-        </p>
-        <p class="base__text">
-          Incluye {plural(base.users, 'usuario', 'usuarios')} y {plural(base.locations, 'sede', 'sedes')}.
-        </p>
-        <dl class="rows">
-          <div>
-            <dt>Usuario adicional</dt>
-            <dd>+{formatCOP(pricing.extraUser)} / mes</dd>
+    <div class="layout">
+      <div class="main">
+        <fieldset class="card hb-card--solid">
+          <legend class="card__title">1. ¿De dónde partes?</legend>
+          <p class="card__lede">No son planes: marcan unos módulos y después quitas o agregas los que quieras.</p>
+          <div class="starts">
+            {
+              starts.map((s) => (
+                <label class="start">
+                  <input
+                    type="radio"
+                    name="hb-start"
+                    value={s.id}
+                    checked={s.id === first.id}
+                    data-start={s.modules.join(',')}
+                    data-name={s.name}
+                  />
+                  <span class="start__name">{s.name}</span>
+                  <span class="start__price">
+                    <strong>{formatCOP(s.total)}</strong> / mes
+                  </span>
+                  <span class="start__text">{s.text}</span>
+                </label>
+              ))
+            }
           </div>
-          <div>
-            <dt>Sede adicional</dt>
-            <dd>+{formatCOP(pricing.extraLocation)} / mes</dd>
-          </div>
-        </dl>
-        <div class="actions">
-          <Button href={cta.demo.href} size="lg">{cta.demo.label}</Button>
-          <Button href={BUILDER} variant="secondary" size="lg">Calcula tu mensualidad</Button>
-        </div>
-      </article>
+        </fieldset>
 
-      <article class="mods hb-card--solid" aria-labelledby={`${id}-mods`}>
-        <h3 id={`${id}-mods`} class="label">Módulos</h3>
-        {
-          groups.map((g) => (
-            <div class="group">
-              <p class="group__price">
-                <strong>{formatCOP(g.amount)}</strong>
-                <span>/ mes cada uno</span>
-              </p>
-              <ul class="group__list" role="list">
-                {g.modules.map((m) => (
-                  <li>
-                    <span class="mod__name">{m.name}</span>
-                    {highbosModuleNote(m.id) && <span class="mod__note">{highbosModuleNote(m.id)}</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-      </article>
-    </div>
-
-    <div class="bottom">
-      <div class="panel" aria-labelledby={`${id}-starts`} role="group">
-        <h3 id={`${id}-starts`}>Puntos de partida</h3>
-        <p class="panel__lede">No son planes: a cada uno le quitas o le agregas módulos.</p>
-        <ul class="starts" role="list">
+        <fieldset class="card hb-card--solid">
+          <legend class="card__title">2. Módulos</legend>
+          <ul class="opts" role="list">
+            <li class="opt opt--fixed">
+              <span class="opt__mark" aria-hidden="true">✓</span>
+              <span class="opt__text">
+                <strong>Base</strong>
+                <span>
+                  La cuenta de tu empresa, con {plural(base.users, 'usuario', 'usuarios')} y {plural(base.locations, 'sede', 'sedes')}. Siempre va.
+                </span>
+              </span>
+              <span class="opt__price">{perMonth(base.amount)}</span>
+            </li>
+            {
+              available.map((m) => (
+                <li>
+                  <label class="opt">
+                    <input
+                      type="checkbox"
+                      checked={first.modules.includes(m.id)}
+                      data-module={m.id}
+                      data-name={m.name}
+                      data-price={m.price}
+                      data-requires={m.requires || undefined}
+                    />
+                    <span class="opt__text">
+                      <strong>{m.name}</strong>
+                      <span>
+                        {m.summary} {m.note}
+                      </span>
+                    </span>
+                    <span class="opt__price">+{perMonth(m.price)}</span>
+                  </label>
+                </li>
+              ))
+            }
+          </ul>
           {
-            starts.map((s) => (
-              <li class="start">
-                <p class="start__name">{s.name}</p>
-                <p class="start__price">
-                  <strong>{formatCOP(s.total)}</strong>
-                  <span>/ mes</span>
-                </p>
-                <ul class="chips" role="list" aria-label={`Lo que suma ${s.name}`}>
-                  {s.parts.map((part) => (
-                    <li class="hb-chip hb-chip--soft">{part}</li>
+            soon.length > 0 && (
+              <>
+                <h3 class="soon__title">Próximamente</h3>
+                <p class="card__lede">Todavía no se pueden contratar, así que no suman a tu total.</p>
+                <ul class="opts" role="list">
+                  {soon.map((m) => (
+                    <li class="opt opt--soon">
+                      <span class="hb-chip hb-chip--soft">Próximamente</span>
+                      <span class="opt__text">
+                        <strong>{m.name}</strong>
+                        <span>{m.summary}</span>
+                      </span>
+                    </li>
                   ))}
                 </ul>
-                <a class="more" href={`${BUILDER}?desde=${s.id}`}>
-                  Partir de {s.name} <span aria-hidden="true">→</span>
-                </a>
+              </>
+            )
+          }
+        </fieldset>
+
+        <fieldset class="card hb-card--solid">
+          <legend class="card__title">3. Usuarios, sedes y documentos</legend>
+          <ul class="opts" role="list">
+            {
+              counters.map((c) => (
+                <li
+                  class="size"
+                  data-counter={c.id}
+                  data-name={c.name}
+                  data-unit={c.unit}
+                  data-price={c.price}
+                  data-included={c.included}
+                  data-max={c.max}
+                >
+                  <span class="opt__text">
+                    <strong id={`${id}-c-${c.id}`}>{c.name}</strong>
+                    <span>{c.hint}</span>
+                  </span>
+                  <span class="stepper" role="group" aria-labelledby={`${id}-c-${c.id}`}>
+                    <button type="button" data-step="-1" aria-label={`Quitar un ${c.unit}`}>
+                      −
+                    </button>
+                    <output aria-live="polite">{c.included}</output>
+                    <button type="button" data-step="1" aria-label={`Agregar un ${c.unit}`}>
+                      +
+                    </button>
+                  </span>
+                </li>
+              ))
+            }
+            {
+              docsAvailable && (
+                <li class="size size--select">
+                  <label class="opt__text" for={`${id}-docs`}>
+                    <strong>Documentos electrónicos al mes</strong>
+                    <span>
+                      El módulo de facturación electrónica incluye {formatCount(documents.included)}. Si emites más,
+                      le sumas una bolsa. Tu facturación nunca se bloquea por pasar el cupo: te avisamos al{' '}
+                      {documents.warnAtPercent} % y te ofrecemos una bolsa mayor.
+                    </span>
+                  </label>
+                  <select id={`${id}-docs`} data-docs>
+                    <option value="0" data-label={formatCount(documents.included)}>
+                      {formatCount(documents.included)} (los del módulo)
+                    </option>
+                    {documents.bags.map((bag) => (
+                      <option value={bag.amount} data-label={formatCount(bag.documents)}>
+                        {formatCount(bag.documents)} (+{perMonth(bag.amount)})
+                      </option>
+                    ))}
+                  </select>
+                  <p class="size__lock" data-docs-lock hidden>
+                    Activa Facturación electrónica para elegir una bolsa.
+                  </p>
+                </li>
+              )
+            }
+          </ul>
+        </fieldset>
+      </div>
+
+      <aside class="summary hb-card--solid" id={`${id}-resumen`} aria-labelledby={`${id}-summary`}>
+        <h3 id={`${id}-summary`} class="card__title">Tu mensualidad</h3>
+        <ul class="lines" role="list" data-lines>
+          <li>
+            <span>Base</span>
+            <span>{formatCOP(base.amount)}</span>
+          </li>
+          {
+            first.modules.map((m) => (
+              <li>
+                <span>{highbosModuleName(m)}</span>
+                <span>{formatCOP(pricing.modules[m])}</span>
               </li>
             ))
           }
         </ul>
-      </div>
+        <p class="total">
+          <span>Total al mes</span>
+          <strong data-total aria-live="polite">{formatCOP(first.total)}</strong>
+        </p>
+        <p class="summary__small">
+          Precios mensuales en pesos colombianos (COP). Pueden cambiar para clientes nuevos; quien ya es cliente
+          conserva los suyos.
+        </p>
 
-      <div class="panel" aria-labelledby={`${id}-docs`} role="group">
-        <h3 id={`${id}-docs`}>Documentos electrónicos</h3>
-        <p class="panel__lede">
-          El módulo de facturación electrónica incluye {formatCount(documents.included)} documentos al mes.
-          Si emites más, le sumas una bolsa.
+        <label class="field">
+          <span class="field__label">Tu tipo de negocio <span class="field__opt">(opcional)</span></span>
+          <input type="text" maxlength="80" autocomplete="off" placeholder="Por ejemplo: taller de motos" data-business />
+        </label>
+
+        <a class="go" href={contact.whatsapp} target="_blank" rel="noopener" data-go>
+          Cotizar <span aria-hidden="true">→</span>
+        </a>
+        <p class="summary__small">
+          Se abre el WhatsApp de HighBuilds con tu selección ya escrita. La revisamos contigo y te confirmamos el
+          total. Por ahora no hay pago en línea.
         </p>
-        <dl class="rows rows--panel">
-          {
-            documents.bags.map((bag) => (
-              <div>
-                <dt>{formatCount(bag.documents)} al mes</dt>
-                <dd>+{formatCOP(bag.amount)} / mes</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <p class="panel__note">
-          La facturación nunca se bloquea por pasar el cupo: te avisamos al {documents.warnAtPercent} % y te
-          ofrecemos una bolsa mayor.
-        </p>
-      </div>
+        <a class="alt" href="/?intent=cotizacion#contacto" data-form>Prefiero el formulario de contacto</a>
+        <noscript>
+          <p class="summary__small">Activa JavaScript para armar tu HighBOS y ver el total.</p>
+        </noscript>
+      </aside>
     </div>
 
     <ul class="facts" role="list">
@@ -174,7 +308,164 @@ const facts = [
       }
     </ul>
   </Container>
+
+  <!-- Narrow screens: the total stays in sight while the options are picked. -->
+  <div class="bar" data-bar hidden>
+    <span class="bar__total"><strong data-total>{formatCOP(first.total)}</strong> / mes</span>
+    <a href={`#${id}-resumen`}>Cotizar</a>
+  </div>
 </section>
+
+<script>
+  import { formatCOP } from '../../../lib/format';
+  import { QUOTE_KEY, quoteLines, type HighbosQuote } from '../../../lib/highbos-quote';
+
+  const root = document.querySelector<HTMLElement>('[data-configurator]');
+  if (root) {
+    const base = Number(root.dataset.base);
+    const whatsapp = root.dataset.whatsapp ?? '';
+    const docsModule = root.dataset.docsModule ?? '';
+    const starts = [...root.querySelectorAll<HTMLInputElement>('[data-start]')];
+    const modules = [...root.querySelectorAll<HTMLInputElement>('[data-module]')];
+    const counters = [...root.querySelectorAll<HTMLElement>('[data-counter]')];
+    const docs = root.querySelector<HTMLSelectElement>('[data-docs]');
+    const docsLock = root.querySelector<HTMLElement>('[data-docs-lock]');
+    const business = root.querySelector<HTMLInputElement>('[data-business]')!;
+    const lines = root.querySelector<HTMLElement>('[data-lines]')!;
+    const go = root.querySelector<HTMLAnchorElement>('[data-go]')!;
+    const form = root.querySelector<HTMLAnchorElement>('[data-form]')!;
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    const summary = root.querySelector<HTMLElement>('.summary')!;
+
+    const count = new Map(counters.map((c) => [c, Number(c.dataset.included)]));
+    const needs = (m: HTMLInputElement) => (m.dataset.requires ? m.dataset.requires.split(',') : []);
+    const byId = (id: string) => modules.find((m) => m.dataset.module === id);
+    /** Marks what the marked modules need. */
+    const markRequired = () =>
+      modules
+        .filter((m) => m.checked)
+        .flatMap(needs)
+        .forEach((id) => {
+          const needed = byId(id);
+          if (needed) needed.checked = true;
+        });
+    const applyStart = (start: HTMLInputElement) => {
+      const wanted = start.dataset.start ? start.dataset.start.split(',') : [];
+      modules.forEach((m) => (m.checked = wanted.includes(m.dataset.module!)));
+      markRequired();
+    };
+
+    let quote: HighbosQuote | null = null;
+
+    const render = () => {
+      const rows: [string, number][] = [['Base', base]];
+      const chosen = modules.filter((m) => m.checked);
+      chosen.forEach((m) => rows.push([m.dataset.name!, Number(m.dataset.price)]));
+
+      const sizes: Record<string, number> = {};
+      counters.forEach((c) => {
+        const n = count.get(c)!;
+        const extra = n - Number(c.dataset.included);
+        sizes[c.dataset.counter!] = n;
+        c.querySelector('output')!.textContent = String(n);
+        c.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = extra <= 0;
+        c.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = n >= Number(c.dataset.max);
+        if (extra > 0) {
+          const unit = c.dataset.unit!;
+          rows.push([`${extra} ${unit}${extra === 1 ? '' : unit.endsWith('s') ? '' : 's'} ${extra === 1 ? 'adicional' : 'adicionales'}`, extra * Number(c.dataset.price)]);
+        }
+      });
+
+      let documents: string | null = null;
+      if (docs) {
+        // The bags belong to e-invoicing: without it the choice stays on what the module includes.
+        const locked = !byId(docsModule)?.checked;
+        if (locked) docs.selectedIndex = 0;
+        docs.disabled = locked;
+        if (docsLock) docsLock.hidden = !locked;
+        if (!locked) {
+          documents = docs.selectedOptions[0].dataset.label ?? null;
+          const price = Number(docs.value);
+          if (price > 0) rows.push([`Bolsa de ${documents} documentos`, price]);
+        }
+      }
+
+      const total = rows.reduce((sum, [, amount]) => sum + amount, 0);
+      lines.replaceChildren(
+        ...rows.map(([label, amount]) => {
+          const li = document.createElement('li');
+          const name = document.createElement('span');
+          const price = document.createElement('span');
+          name.textContent = label;
+          price.textContent = formatCOP(amount);
+          li.append(name, price);
+          return li;
+        }),
+      );
+      root.querySelectorAll<HTMLElement>('[data-total]').forEach((el) => (el.textContent = formatCOP(total)));
+
+      const start = starts.find((s) => s.checked);
+      quote = {
+        business: business.value.trim(),
+        start: start?.dataset.name ?? '',
+        modules: chosen.map((m) => m.dataset.name!),
+        users: sizes.users ?? 0,
+        locations: sizes.locations ?? 0,
+        documents,
+        total: formatCOP(total),
+      };
+      const text = ['Hola, quiero cotizar HighBOS con esto:', ...quoteLines(quote).map((line) => `- ${line}`)].join('\n');
+      go.href = `${whatsapp}?text=${encodeURIComponent(text)}`;
+    };
+
+    root.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement;
+      if (target.dataset?.start !== undefined) applyStart(target);
+      else if (target.dataset?.module) {
+        if (target.checked) markRequired();
+        // Without a module, the ones that need it go too.
+        else modules.filter((m) => needs(m).includes(target.dataset.module!)).forEach((m) => (m.checked = false));
+      }
+      render();
+    });
+    business.addEventListener('input', render);
+    counters.forEach((c) =>
+      c.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-step]');
+        if (!btn) return;
+        const next = count.get(c)! + Number(btn.dataset.step);
+        count.set(c, Math.min(Number(c.dataset.max), Math.max(Number(c.dataset.included), next)));
+        render();
+      }),
+    );
+    // The contact form (home page) reads the selection from this tab's storage: nothing goes in the URL.
+    form.addEventListener('click', () => {
+      try {
+        if (quote) sessionStorage.setItem(QUOTE_KEY, JSON.stringify(quote));
+      } catch {
+        // Storage blocked: the form opens without the selection.
+      }
+    });
+
+    // /highbos/?desde=<starting point>#precios opens with that starting point.
+    const from = new URLSearchParams(location.search).get('desde');
+    const wanted = from ? starts.find((s) => s.value === from) : undefined;
+    if (wanted) {
+      wanted.checked = true;
+      applyStart(wanted);
+    }
+    render();
+
+    // The bar shows only while the section is on screen and the summary is not.
+    if ('IntersectionObserver' in window) {
+      let inSection = false;
+      let inSummary = false;
+      const sync = () => (bar.hidden = !inSection || inSummary);
+      new IntersectionObserver(([entry]) => ((inSection = entry.isIntersecting), sync())).observe(root);
+      new IntersectionObserver(([entry]) => ((inSummary = entry.isIntersecting), sync())).observe(summary);
+    }
+  }
+</script>
 
 <style>
   .pricing {
@@ -182,212 +473,305 @@ const facts = [
     color: var(--ink);
   }
 
-  .top,
-  .bottom {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+    align-items: start;
+    gap: var(--space-l);
+  }
+  .main {
     display: grid;
     gap: var(--space-m);
-    align-items: stretch;
   }
-  .top {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  .card,
+  .summary {
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-l);
+    border: 0;
   }
-  .bottom {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    margin-top: var(--space-m);
+  .card__title {
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: var(--leading-snug);
+  }
+  /* A legend sits on the fieldset's border: float it so it flows like a heading. */
+  legend.card__title {
+    float: left;
+    width: 100%;
+    /* The cleared block after it loses its top margin: the gap lives here. */
+    padding-bottom: var(--space-2xs);
+  }
+  legend.card__title + * {
+    clear: both;
+  }
+  .card__lede {
+    padding-top: var(--space-2xs);
+    color: var(--ink-muted);
   }
 
-  /* ---- Base and modules: the two solid cards ---- */
-  .base,
-  .mods {
+  /* ---- Starting points ---- */
+  .starts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+  .start {
+    position: relative;
     display: grid;
     align-content: start;
-    padding: var(--space-xl);
+    gap: var(--space-3xs);
+    padding: var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    cursor: pointer;
+    transition: box-shadow var(--duration-fast) var(--ease-out);
   }
-  .base {
-    /* The buttons sit at the bottom when the modules card is taller. */
-    grid-template-rows: repeat(4, auto) 1fr;
-    container-type: inline-size;
+  .start input {
+    position: absolute;
+    top: var(--space-s);
+    right: var(--space-s);
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--violet-strong);
   }
-  .label {
-    font-family: var(--font-body);
-    font-size: var(--step--1);
+  .start:has(input:checked) {
+    box-shadow: inset 0 0 0 2px var(--violet-strong);
+  }
+  .start:has(input:focus-visible) {
+    outline: 2px solid var(--violet-strong);
+    outline-offset: 2px;
+  }
+  .start__name {
+    padding-right: 1.75rem;
     font-weight: 700;
+  }
+  .start__price {
     color: var(--ink-muted);
   }
-  .price,
-  .group__price,
-  .start__price {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2xs);
-  }
-  .price strong,
-  .group__price strong,
   .start__price strong {
     font-family: var(--font-display);
+    font-size: var(--step-2);
     font-weight: 600;
     line-height: var(--leading-tight);
+    color: var(--ink);
   }
-  .price span,
-  .group__price span,
-  .start__price span {
+  .start__text {
+    font-size: var(--step--1);
     color: var(--ink-muted);
   }
-  .price {
-    margin-top: var(--space-2xs);
-  }
-  .price strong {
-    /* Sized to the card so the figure never overflows it. */
-    font-size: min(var(--step-5), 17cqi);
-  }
-  .price span {
-    font-size: var(--step-1);
-  }
-  .base__text {
-    margin-top: var(--space-s);
-    font-size: var(--step-1);
-    font-weight: 500;
-  }
 
-  .rows {
+  /* ---- Modules and sizes ---- */
+  .opts,
+  .lines {
     display: grid;
+    gap: var(--space-2xs);
     margin-top: var(--space-m);
-  }
-  .rows div {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-3xs) var(--space-s);
-    padding-block: var(--space-xs);
-    border-top: 1px solid var(--line-light);
-  }
-  .rows dd {
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-    align-self: end;
-    margin-top: var(--space-l);
-  }
-
-  .group {
-    display: grid;
-    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
-    gap: var(--space-2xs) var(--space-m);
-    align-items: start;
-    padding-block: var(--space-m);
-    border-top: 1px solid var(--line-light);
-  }
-  .group:first-of-type {
-    margin-top: var(--space-s);
-  }
-  .group:last-of-type {
-    padding-bottom: 0;
-  }
-  .group__price strong {
-    font-size: var(--step-2);
-  }
-  .group__price span {
-    font-size: var(--step--1);
-  }
-  .group__list {
-    display: grid;
-    gap: var(--space-xs);
     padding: 0;
     list-style: none;
   }
-  .group__list li {
+  .opt,
+  .size {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+  }
+  .size {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  label.opt {
+    cursor: pointer;
+    transition: box-shadow var(--duration-fast) var(--ease-out);
+  }
+  .opt:has(input:checked) {
+    box-shadow: inset 0 0 0 2px var(--violet-strong);
+  }
+  .opt input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--violet-strong);
+  }
+  .opt__mark {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 0.8rem;
+    line-height: 1;
+  }
+  .opt__text {
     display: grid;
     gap: var(--space-3xs);
   }
-  .mod__name {
+  .opt__text span {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .opt__price {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .soon__title {
+    margin-top: var(--space-l);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
     font-weight: 700;
   }
-  .mod__note {
+  .opt--soon {
+    grid-template-columns: auto minmax(0, 1fr);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line-light);
+  }
+  .opt--soon strong {
+    color: var(--ink-muted);
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+  .stepper button {
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--step-1);
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .stepper button:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .stepper button:disabled {
+    border-color: var(--line-light);
+    color: var(--ink-muted);
+    cursor: default;
+  }
+  .stepper output {
+    min-width: 2ch;
+    font-weight: 700;
+    text-align: center;
+  }
+  select,
+  .field input {
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0 var(--space-s);
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius-m);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: inherit;
+  }
+  select:disabled {
+    color: var(--ink-muted);
+    cursor: default;
+  }
+  .size__lock {
+    grid-column: 1 / -1;
     font-size: var(--step--1);
     color: var(--ink-muted);
   }
 
-  /* ---- Starting points and document bags: quieter panels ---- */
-  .panel {
-    display: grid;
-    align-content: start;
-    padding: var(--space-l);
-    border-radius: var(--radius-xl);
-    background: var(--surface);
+  /* ---- Summary ---- */
+  .summary {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-m));
+    scroll-margin-top: calc(var(--nav-height) + var(--space-m));
   }
-  .panel h3 {
-    font-size: var(--step-2);
-    line-height: var(--leading-snug);
+  /* The lines are rewritten by the script: no scope attribute on them. */
+  .lines :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-size: var(--step--1);
   }
-  .panel__lede {
-    margin-top: var(--space-2xs);
-    color: var(--ink-muted);
-    max-width: 34rem;
+  .lines :global(li span:last-child) {
+    white-space: nowrap;
   }
-  .panel__note {
+  .total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-s);
+    margin-top: var(--space-m);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--line-light);
+    font-weight: 700;
+  }
+  .total strong {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+  }
+  .summary__small {
     margin-top: var(--space-s);
     font-size: var(--step--1);
     color: var(--ink-muted);
   }
-  .rows--panel div:last-child {
-    border-bottom: 1px solid var(--line-light);
-  }
-
-  .starts {
+  .field {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-s);
-    margin-top: var(--space-m);
-    padding: 0;
-    list-style: none;
-  }
-  .start {
-    display: flex;
-    flex-direction: column;
     gap: var(--space-2xs);
-    padding: var(--space-m);
-    border-radius: var(--radius-l);
-    background: var(--surface-raised);
+    margin-top: var(--space-m);
   }
-  .start__name {
+  .field__label {
+    font-size: var(--step--1);
     font-weight: 700;
   }
-  .start__price strong {
-    font-size: var(--step-3);
+  .field__opt {
+    font-weight: 400;
+    color: var(--ink-muted);
   }
-  .chips {
+  .field input {
+    width: 100%;
+  }
+  .go {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-    margin-top: var(--space-2xs);
-    padding: 0;
-    list-style: none;
-  }
-  .more {
-    display: inline-flex;
     align-items: center;
-    gap: 0.4em;
+    justify-content: center;
+    gap: 0.5em;
+    min-height: 52px;
+    margin-top: var(--space-m);
+    border-radius: var(--radius-pill);
+    background: var(--action);
+    color: var(--surface);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .go:hover {
+    background: var(--action-hover);
+  }
+  .alt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-height: 44px;
-    align-self: flex-start;
-    margin-top: auto;
+    margin-top: var(--space-2xs);
     font-weight: 700;
     color: var(--violet-strong);
-    text-decoration: none;
-  }
-  .more span {
-    transition: transform var(--duration-fast) var(--ease-out);
-  }
-  .more:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-  .more:hover span {
-    transform: translateX(3px);
   }
 
   /* ---- What holds whatever you activate ---- */
@@ -414,21 +798,49 @@ const facts = [
     color: var(--ink-muted);
   }
 
+  .bar {
+    display: none;
+  }
+
   @media (max-width: 960px) {
-    .top,
-    .bottom {
+    .layout {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .summary {
+      position: static;
+    }
+    .bar:not([hidden]) {
+      position: fixed;
+      /* Room on the right for Kaleina's bubble. */
+      inset: auto 5.5rem var(--space-s) var(--gutter);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-s);
+      padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-m);
+      border-radius: var(--radius-pill);
+      background: var(--ink);
+      color: var(--surface);
+      box-shadow: var(--shadow-m);
+    }
+    .bar__total {
+      white-space: nowrap;
+    }
+    .bar a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-m);
+      border-radius: var(--radius-pill);
+      background: var(--violet);
+      color: var(--on-violet);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
     }
   }
   @media (max-width: 720px) {
-    .base,
-    .mods {
-      padding: var(--space-l) var(--space-m);
-    }
-    .panel {
-      padding: var(--space-m);
-    }
-    .group,
     .starts,
     .facts {
       grid-template-columns: minmax(0, 1fr);
@@ -436,16 +848,38 @@ const facts = [
     .facts {
       gap: var(--space-m);
     }
-    .actions :global(.btn) {
-      flex: 1 1 100%;
+  }
+  @media (max-width: 560px) {
+    .card,
+    .summary {
+      padding: var(--space-m);
+    }
+    .opt {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .opt > .opt__price {
+      grid-column: 2;
+      justify-self: start;
+    }
+    .opt--soon {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .opt--soon .hb-chip {
+      justify-self: start;
+    }
+    .size--select {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .size {
+      gap: var(--space-xs);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .more span {
+    .start,
+    .opt,
+    .stepper button,
+    .go {
       transition: none;
-    }
-    .more:hover span {
-      transform: none;
     }
   }
 </style>

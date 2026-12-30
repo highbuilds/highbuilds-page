@@ -52,6 +52,9 @@
 /unetenos /equipo/#unetenos 301
 /alianzas/ /otros/#alianzas 301
 /alianzas /otros/#alianzas 301
+# The HighBOS builder became the configurator in the prices of /highbos
+/highbos/armar/ /highbos/#precios 301
+/highbos/armar /highbos/#precios 301
 # HighPOS prices are not public yet: its plan builder waits (temporary, 302)
 /highpos/armar/ /highpos/#planes 302
 /highpos/armar /highpos/#planes 302

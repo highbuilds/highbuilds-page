@@ -103,9 +103,9 @@ export interface HighbosStartingPoint {
 }
 
 /**
- * Every HighBOS amount, per month. The only place where these figures are
- * written: sections, the builder (/highbos/armar) and the totals of the
- * starting points all read from here.
+ * Every HighBOS amount, per month, in Colombian pesos. The only place where
+ * these figures are written: the configurator on /highbos and the totals of
+ * the starting points read from here.
  */
 export const highbosPricing = {
   base: { amount: 19_900, users: 2, locations: 1 },
@@ -121,6 +121,12 @@ export const highbosPricing = {
     pos: 29_900,
     assistant: 29_900,
   } satisfies Record<HighbosModuleId, number>,
+  /**
+   * Modules that cannot be contracted yet: shown as «Próximamente», never
+   * selectable and never added to a total. Take one out of this list the day
+   * it can really be delivered to a client.
+   */
+  comingSoon: ['assistant'] as HighbosModuleId[],
   /** Modules that only work with others active. */
   requires: { pos: ['inventory', 'e-invoicing'] } as Partial<Record<HighbosModuleId, HighbosModuleId[]>>,
   extraUser: 7_900,
@@ -142,6 +148,8 @@ export const highbosPricing = {
     { id: 'taller', name: 'Taller', modules: ['crm', 'quotes', 'e-invoicing', 'work-orders'] },
   ] as HighbosStartingPoint[],
 };
+
+export const highbosAvailable = (id: HighbosModuleId) => !highbosPricing.comingSoon.includes(id);
 
 const highbosModule = (id: HighbosModuleId) => highbosModules.find((m) => m.id === id)!;
 export const highbosModuleName = (id: HighbosModuleId) => highbosModule(id).name;
@@ -257,8 +265,8 @@ export const advisory: AdvisoryOption[] = [
 /**
  * HighPOS prices are not public yet (Kevin, 2026-12-25): where a price would
  * show, the site says this and sends to a demo, and /highpos/armar redirects
- * to the plans section meanwhile (public/_redirects). The home page still
- * uses it for HighBOS; /highbos shows `highbosPricing`.
+ * to the plans section meanwhile (public/_redirects). HighBOS prices are
+ * public: `highbosPricing`.
  */
 export const pricesSoon = {
   label: 'Próximamente',

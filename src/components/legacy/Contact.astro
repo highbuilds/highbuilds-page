@@ -69,11 +69,18 @@
             <label for="cf-need">Qué necesitas</label>
             <select id="cf-need" name="need" required>
               <option value="">Elige una opción</option>
+              <option value="cotizacion">Una cotización de HighBOS</option>
               <option value="demo">Una demo de HighBOS o HighPOS</option>
               <option value="llamada">Una llamada de asesoría</option>
               <option value="servicio">Uno de nuestros servicios</option>
               <option value="otro">Otra cosa</option>
             </select>
+          </div>
+          <!-- Filled by the script with what the visitor put together in the HighBOS configurator (/highbos). -->
+          <div class="quote" data-contact-quote hidden>
+            <p class="quote-title">Tu HighBOS</p>
+            <ul data-contact-quote-lines></ul>
+            <p class="quote-note">Va en tu mensaje. <a href="/highbos/#precios">Cambiarlo</a></p>
           </div>
           <button type="submit" class="send">Enviar <span aria-hidden="true">→</span></button>
         </form>
@@ -98,6 +105,7 @@
 
 <script>
   import { contact as site } from '../../data/site';
+  import { quoteLines, readQuote } from '../../lib/highbos-quote';
 
   const SALES_EMAIL = site.email;
   const SALES_WHATSAPP = site.whatsapp.replace(/\D/g, '');
@@ -111,10 +119,30 @@
     const need = form.elements.namedItem('need') as HTMLSelectElement;
     const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
 
-    // Preselect "qué necesitas" from ?intent=demo|llamada. Anything else leaves it empty.
+    // Preselect "qué necesitas" from ?intent=demo|llamada|cotizacion. Anything else leaves it empty.
     const applyIntent = (intent: string | null) => {
-      if (intent === 'demo' || intent === 'llamada') need.value = intent;
+      if (intent === 'demo' || intent === 'llamada' || intent === 'cotizacion') need.value = intent;
     };
+
+    // The HighBOS selection left by the configurator shows, and goes in the message, while "cotización" is chosen.
+    const quoteBox = form.querySelector<HTMLElement>('[data-contact-quote]');
+    const quoteList = form.querySelector<HTMLElement>('[data-contact-quote-lines]');
+    const quote = readQuote();
+    const quoteText = quote ? quoteLines(quote) : [];
+    const quoteOn = () => quoteText.length > 0 && need.value === 'cotizacion';
+    if (quoteBox && quoteList && quote) {
+      quoteList.replaceChildren(
+        ...quoteText.map((line) => {
+          const li = document.createElement('li');
+          li.textContent = line;
+          return li;
+        }),
+      );
+      const sync = () => (quoteBox.hidden = !quoteOn());
+      need.addEventListener('change', sync);
+      // After applyIntent below has run.
+      queueMicrotask(sync);
+    }
     applyIntent(new URLSearchParams(window.location.search).get('intent'));
 
     // Every on-page link to /?intent=...#contacto: on the home page, preselect and focus without reloading.
@@ -183,6 +211,7 @@
         '',
         `Soy ${name}, de ${field('company').value.trim()}.`,
         `- Necesito: ${need.selectedOptions[0]?.textContent?.trim() ?? need.value}`,
+        ...(quoteOn() ? quoteText.map((line) => `- ${line}`) : []),
         `- Me pueden responder a: ${reply}`,
         '',
         'Gracias.',
@@ -791,6 +820,13 @@
   }
   .legacy-contact .panel .send:hover{ background: #fff; }
   .legacy-contact .panel .noscript{ color: rgba(228,228,228,.72); }
+  /* The HighBOS selection that came from the configurator. */
+  .legacy-contact .panel .quote{ grid-column: 1 / -1; padding: 14px 16px; border: 1px solid rgba(228,228,228,.22); border-radius: 14px; background: rgba(255,255,255,.06); text-align: left; }
+  .legacy-contact .panel .quote[hidden]{ display: none; }
+  .legacy-contact .panel .quote-title{ font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .legacy-contact .panel .quote ul{ margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 14px; line-height: 1.45; color: rgba(228,228,228,.86); }
+  .legacy-contact .panel .quote-note{ margin-top: 8px; font-size: 13px; color: rgba(228,228,228,.72); }
+  .legacy-contact .panel .quote-note a{ color: #fff; text-decoration: underline; text-underline-offset: 3px; }
   .legacy-contact .panel .status:focus{ outline: none; }
   .legacy-contact .panel .status-title{ font-family: var(--display); font-size: 24px; color: #fff; margin-bottom: 6px; }
   .legacy-contact .panel .done p{ color: rgba(228,228,228,.8); }

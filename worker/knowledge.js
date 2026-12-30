@@ -48,10 +48,10 @@ Principios:
 - Diseño que vende, no solo que se ve bien: cada decisión visual responde a la estrategia del negocio.
 
 ## Productos
-- **HighBOS** (/highbos): clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica DIAN y finanzas en un solo sistema, configurado para el sector de cada negocio. Lo que normalmente se reparte entre un ERP, un CRM y un POS va junto: un cliente o un trabajo se registra una vez y pasa de cotización a trabajo, factura y cartera sin volver a digitarlo. Incluye HighPOS.
+- **HighBOS** (/highbos): clientes, cotizaciones, órdenes de trabajo, inventario, facturación electrónica DIAN y finanzas en un solo sistema, configurado para el sector de cada negocio. Lo que normalmente se reparte entre un ERP, un CRM y un POS va junto: un cliente o un trabajo se registra una vez y pasa de cotización a trabajo, factura y cartera sin volver a digitarlo. El punto de venta HighPOS se suma como un módulo.
 - **HighPOS** (/highpos): punto de venta para restaurantes y cafeterías, en una tablet: cobra en caja, manda pedidos a cocina sin comandas en papel, cada persona entra con su PIN, sigue vendiendo sin internet y sincroniza al volver, cierra el turno, descuenta inventario por bodega, factura ante la DIAN a través de un proveedor tercerizado e incluye app de fidelización. Se puede tener solo la caja (se paga por caja) o dentro de HighBOS.
-- El buscador de negocios (/buscador) muestra los módulos de HighBOS que se proponen para cada tipo de negocio y el plan desde el que empieza.
-- Los planes y precios de HighBOS los confirma el equipo: no des cifras. Para una demo usa [[cotizar]], [[agenda]] o [[whatsapp]].
+- El buscador de negocios (/buscador) muestra los módulos de HighBOS que se proponen para cada tipo de negocio.
+- HighBOS no tiene planes: se paga una base al mes más los módulos, usuarios y sedes que se activen. Las cifras están en /highbos, en la sección de precios, donde la persona arma su HighBOS, ve el total mensual y pide la cotización; no des cifras de memoria, envía allá. Para una demo usa [[cotizar]], [[agenda]] o [[whatsapp]].
 
 ## Servicios (/servicios)
 1. **Páginas web y e-commerce**: sitios rápidos, a la medida de la marca y pensados para convertir. Tiendas en línea con pasarela de pago, inventario y panel propio. Diseños únicos e inmersivos.

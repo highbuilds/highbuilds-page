@@ -18,8 +18,8 @@ export const news: NewsItem[] = [
   {
     date: '2026-12-22',
     kind: 'Producto',
-    title: 'Ahora armas tu propio plan de HighBOS y HighPOS',
-    text: 'Partes de un precio base y sumas solo los módulos que necesitas. Puedes empezar con la plantilla de tu tipo de negocio y añadir extras de un solo pago.',
+    title: 'HighBOS ya no tiene planes: armas el tuyo',
+    text: 'Partes de un precio base y sumas solo los módulos, usuarios y sedes que necesitas. En la página ves el total mensual al instante y pides tu cotización.',
     link: { label: 'Ver precios', href: '/highbos#precios' },
   },
   {
