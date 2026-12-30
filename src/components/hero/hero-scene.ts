@@ -26,6 +26,7 @@ import {
   type Layout,
   type Shape,
 } from './geometry';
+import { lowData, readsAvif, speedMeter } from './connection';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -90,27 +91,26 @@ const MORPH_END = 0.72;
 interface FrameSet {
   /** Folder suffix. */
   suffix: string;
+  ext: 'webp' | 'avif';
   /** Every step-th frame exists, plus the last one of each sequence. */
   step: number;
   /** First source column each file holds: they run from it to the right edge, full height. */
   cropX: number;
+  /** Better files of the same frames (same step and cropX), that can replace these later. */
+  upgrade?: FrameSet;
 }
-const FULL_SET: FrameSet = { suffix: '', step: 1, cropX: 0 };
-/** Phones: cropped, smaller and half the frames (scripts/hero-mobile-frames.py). */
-const PHONE_SET: FrameSet = { suffix: '-m', step: 2, cropX: 690 };
+const FULL_SET: FrameSet = { suffix: '', ext: 'webp', step: 1, cropX: 0 };
+/** The same frames at about 40 % of the weight, until the connection proves fast. */
+const LIGHT_SET: FrameSet = { ...FULL_SET, suffix: '-l', ext: 'avif', upgrade: FULL_SET };
+/** Phones: cropped, smaller and half the frames (scripts/hero-light-frames.py). */
+const PHONE_SET: FrameSet = { suffix: '-m', ext: 'webp', step: 2, cropX: 690 };
 const phoneQuery = window.matchMedia('(max-width: 720px)');
 
-const framePath = (set: FrameSet, folder: string, name: string) => (i: number) =>
-  frameUrl(folder + set.suffix, `${name}-${String(i).padStart(3, '0')}`);
+const framePath = (folder: string, name: string) => (set: FrameSet, i: number) =>
+  frameUrl(folder + set.suffix, `${name}-${String(i).padStart(3, '0')}`, set.ext);
 
 /** Frames downloading at once: enough to fill the connection, few enough to keep the order. */
-const PARALLEL = 12;
-
-/** Data saver on, or a 2G-like connection (not reported by Safari or Firefox). */
-function lowData() {
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  return !!conn && (!!conn.saveData || /2g$/.test(conn.effectiveType ?? ''));
-}
+const PARALLEL = 24;
 
 interface Refs {
   hero: HTMLElement;
@@ -229,7 +229,7 @@ function clearInline(r: Refs) {
 function frameLoader(
   count: number,
   step: number,
-  path: (i: number) => string,
+  path: (set: FrameSet, i: number) => string,
   first: HTMLImageElement | null,
   onLoad: (i: number) => void,
 ) {
@@ -248,22 +248,33 @@ function frameLoader(
   if (first) order.delete(0);
   const queue = [...order];
 
-  /** Starts the next download, or returns null when all have been asked for. */
-  const loadNext = (): Promise<void> | null => {
-    const i = queue.shift();
-    if (i === undefined) return null;
-    return new Promise((resolve) => {
+  /** Frames that are in and have a better file still to load. */
+  const upgrades: { i: number; set: FrameSet }[] = [];
+
+  const load = (i: number, set: FrameSet) =>
+    new Promise<void>((resolve) => {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
         images[i] = img;
+        if (set.upgrade) upgrades.push({ i, set: set.upgrade });
         onLoad(i);
         resolve();
       };
       // A lost frame is covered by its neighbours.
       img.onerror = () => resolve();
-      img.src = path(i);
+      img.src = path(set, i);
     });
+
+  /** Starts the next download, or returns null when all have been asked for. */
+  const loadNext = (set: FrameSet) => {
+    const i = queue.shift();
+    return i === undefined ? null : load(i, set);
+  };
+  /** The same, for the better files of the frames already in. */
+  const upgradeNext = () => {
+    const next = upgrades.shift();
+    return next ? load(next.i, next.set) : null;
   };
 
   /** Loaded frame closest to `i`, or null if none is in yet. */
@@ -277,7 +288,7 @@ function frameLoader(
     return null;
   };
 
-  return { loadNext, nearest };
+  return { loadNext, upgradeNext, nearest };
 }
 
 /** Pinned, scroll-driven transition. */
@@ -307,16 +318,17 @@ function setupMotion(r: Refs) {
   const swipeBase = FRAME.count;
   const wanted = () => (state.q > 0 ? swipeBase + Math.round(state.q) : frameIndex(state.p));
 
-  // A frame closer to the one wanted than the one on screen: draw it.
+  // A frame closer to the one wanted than the one on screen, or that one in
+  // better quality: draw it.
   let stopped = false;
   const onFrame = (i: number) => {
     if (stopped) return;
     const want = wanted();
-    if (Math.abs(i - want) < Math.abs(drawn.index - want)) render(true);
+    if (i === drawn.index || Math.abs(i - want) < Math.abs(drawn.index - want)) render(true);
   };
   const set = phoneQuery.matches ? PHONE_SET : FULL_SET;
-  const loader = frameLoader(FRAME.count, set.step, framePath(set, 'frames', 'kaleina'), r.introFrame, onFrame);
-  const swipeLoader = frameLoader(SWIPE_COUNT, set.step, framePath(set, 'swipe', 'swipe'), null, (i) =>
+  const loader = frameLoader(FRAME.count, set.step, framePath('frames', 'kaleina'), r.introFrame, onFrame);
+  const swipeLoader = frameLoader(SWIPE_COUNT, set.step, framePath('swipe', 'swipe'), null, (i) =>
     onFrame(swipeBase + i),
   );
 
@@ -645,16 +657,25 @@ function setupMotion(r: Refs) {
 
   // Rest of the frames once the page is in, so they never compete with the first
   // paint. The swipe waits for the first sequence, unless it is already on screen.
-  const pump = async () => {
+  // On a computer they start light; while the connection measures fast they come
+  // in full quality, and the light ones are replaced at the end.
+  const pump = async (light: FrameSet, speed: ReturnType<typeof speedMeter> | null) => {
     while (!stopped) {
+      const fast = speed?.fast();
       const [now, later] = state.q > 0 ? [swipeLoader, loader] : [loader, swipeLoader];
-      const load = now.loadNext() ?? later.loadNext();
+      const pick = fast ? set : light;
+      let load = now.loadNext(pick) ?? later.loadNext(pick);
+      // Not measured (all of it came from the cache): the first upgrades will tell.
+      if (!load && fast !== false) load = now.upgradeNext() ?? later.upgradeNext();
       if (!load) return;
       await load;
     }
   };
-  const startLoading = () => {
-    for (let i = 0; i < PARALLEL; i++) void pump();
+  const startLoading = async () => {
+    const light = set === FULL_SET && (await readsAvif()) ? LIGHT_SET : set;
+    const speed = light === set ? null : speedMeter('/images/hero/');
+    await Promise.all(Array.from({ length: PARALLEL }, () => pump(light, speed)));
+    speed?.stop();
   };
   if (document.readyState === 'complete') startLoading();
   else window.addEventListener('load', startLoading, { once: true });

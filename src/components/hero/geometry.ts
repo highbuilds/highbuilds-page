@@ -9,12 +9,13 @@
 
 /**
  * The sequences are cached for a year (public/_headers): bump this whenever a
- * file in public/images/hero/{frames,swipe}[-m] changes.
+ * file in public/images/hero/{frames,swipe}[-m|-l] changes.
  */
 const FRAMES_VERSION = 1;
 
 /** URL of a sequence frame, e.g. frameUrl('frames', 'kaleina-000'). */
-export const frameUrl = (folder: string, name: string) => `/images/hero/${folder}/${name}.webp?v=${FRAMES_VERSION}`;
+export const frameUrl = (folder: string, name: string, ext = 'webp') =>
+  `/images/hero/${folder}/${name}.${ext}?v=${FRAMES_VERSION}`;
 
 /** Image sequence, measured on the 1920x1080 sources. */
 export const FRAME = {
