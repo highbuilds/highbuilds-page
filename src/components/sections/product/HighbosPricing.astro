@@ -9,9 +9,11 @@ import SectionHeading from '../../ui/SectionHeading.astro';
 import Button from '../../ui/Button.astro';
 import {
   highbosModules,
+  highbosModuleName,
   highbosModuleNote,
   highbosMonthly,
   highbosPricing as pricing,
+  withRequiredModules,
 } from '../../../data/pricing';
 import { cta } from '../../../data/site';
 import { formatCOP, formatCount } from '../../../lib/format';
@@ -24,7 +26,6 @@ const { id } = Astro.props;
 const BUILDER = '/highbos/armar/';
 const { base, documents } = pricing;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const moduleName = (m: string) => highbosModules.find((x) => x.id === m)!.name;
 
 // Modules grouped by what they cost, cheapest first.
 const amounts = [...new Set(Object.values(pricing.modules))].sort((a, b) => a - b);
@@ -36,7 +37,7 @@ const groups = amounts.map((amount) => ({
 const starts = pricing.startingPoints.map((p) => ({
   ...p,
   total: highbosMonthly(p.modules),
-  parts: ['Base', ...p.modules.map(moduleName)],
+  parts: ['Base', ...withRequiredModules(p.modules).map(highbosModuleName)],
 }));
 
 const facts = [
@@ -114,7 +115,7 @@ const facts = [
 
     <div class="bottom">
       <div class="panel" aria-labelledby={`${id}-starts`} role="group">
-        <h3 id={`${id}-starts`}>Dos puntos de partida</h3>
+        <h3 id={`${id}-starts`}>Puntos de partida</h3>
         <p class="panel__lede">No son planes: a cada uno le quitas o le agregas módulos.</p>
         <ul class="starts" role="list">
           {
@@ -203,6 +204,8 @@ const facts = [
     padding: var(--space-xl);
   }
   .base {
+    /* The buttons sit at the bottom when the modules card is taller. */
+    grid-template-rows: repeat(4, auto) 1fr;
     container-type: inline-size;
   }
   .label {
@@ -267,6 +270,7 @@ const facts = [
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s);
+    align-self: end;
     margin-top: var(--space-l);
   }
 
@@ -343,8 +347,8 @@ const facts = [
     list-style: none;
   }
   .start {
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-2xs);
     padding: var(--space-m);
     border-radius: var(--radius-l);
@@ -369,7 +373,8 @@ const facts = [
     align-items: center;
     gap: 0.4em;
     min-height: 44px;
-    justify-self: start;
+    align-self: flex-start;
+    margin-top: auto;
     font-weight: 700;
     color: var(--violet-strong);
     text-decoration: none;

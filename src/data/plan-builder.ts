@@ -80,7 +80,8 @@ export interface Builder {
   base: number;
   /** What the base price is for, after the amount ("/ mes" or "por local / mes"). */
   baseUnit: string;
-  baseIncludes: string[];
+  /** Shown by PlanStart. */
+  baseIncludes?: string[];
   modules: BuilderModule[];
   counters: BuilderCounter[];
   tiers: BuilderTier[];
@@ -92,14 +93,12 @@ export interface Builder {
 /* ---------------- HighBOS ---------------- */
 
 const { base, documents } = highbosPricing;
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const highbosBuilder: Builder = {
   product: 'highbos',
   name: 'HighBOS',
   base: base.amount,
   baseUnit: '/ mes',
-  baseIncludes: [plural(base.users, 'usuario', 'usuarios'), plural(base.locations, 'sede', 'sedes')],
   modules: highbosModules.map((m) => ({
     id: m.id,
     name: m.name,

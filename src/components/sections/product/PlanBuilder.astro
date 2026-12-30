@@ -28,6 +28,7 @@ const hasExtras = b.extras.length > 0;
   data-base={b.base}
   data-whatsapp={contact.whatsapp}
   data-message={copy.message}
+  data-template-label={copy.template.label}
 >
   <Container>
     <header class="head">
@@ -145,7 +146,7 @@ const hasExtras = b.extras.length > 0;
                     {t.options.map((o) => (
                       <option value={o.price} data-label={o.label}>
                         {o.label}
-                        {o.price > 0 ? ` (${perMonth(o.price)})` : ' (incluidas)'}
+                        {o.price > 0 ? ` (${perMonth(o.price)})` : ' (incluidos)'}
                       </option>
                     ))}
                   </select>
@@ -241,6 +242,7 @@ const hasExtras = b.extras.length > 0;
     const product = root.dataset.product ?? '';
     const whatsapp = root.dataset.whatsapp ?? '';
     const message = root.dataset.message ?? '';
+    const templateLabel = root.dataset.templateLabel ?? '';
     const modules = [...root.querySelectorAll<HTMLInputElement>('[data-module]')];
     const extras = [...root.querySelectorAll<HTMLInputElement>('[data-extra]')];
     const counters = [...root.querySelectorAll<HTMLElement>('[data-counter]')];
@@ -317,7 +319,7 @@ const hasExtras = b.extras.length > 0;
       const chosen = template?.selectedOptions[0]?.dataset.name;
       const text = [
         message,
-        ...(chosen ? [`Plantilla: ${chosen}`] : []),
+        ...(chosen ? [`${templateLabel}: ${chosen}`] : []),
         ...monthly.map(([label, amount]) => `- ${label}: ${formatCOP(amount)} / mes`),
         ...once.map(([label, amount]) => `- ${label}: ${formatCOP(amount)} (pago único)`),
         `Mensualidad: ${formatCOP(perMonth)}`,
@@ -665,6 +667,10 @@ const hasExtras = b.extras.length > 0;
     .opt > :last-child {
       grid-column: 2;
       justify-self: start;
+    }
+    /* A choice with a long hint: the select goes under the text. */
+    .size:has(select) {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (prefers-reduced-motion: reduce) {

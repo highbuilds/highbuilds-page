@@ -1,7 +1,7 @@
 // Single source of truth for every price on the site, in Colombian pesos.
 // Render them only through src/lib/format.ts.
-// HighBOS is modular (no plans): its monthly fee comes from `highbosPricing`
-// below. `highbosPlans` is the former fixed-plan table and is not shown.
+// HighBOS is modular (no plans): its monthly fee comes from `highbosPricing`.
+import { formatCount } from '../lib/format';
 
 export type Price =
   | { kind: 'monthly'; amount: number }
@@ -27,24 +27,8 @@ export interface HighbosModule {
   id: HighbosModuleId;
   name: string;
   summary: string;
-}
-
-export interface HighbosPlan {
-  id: 'basico' | 'esencial' | 'startup' | 'empresa' | 'personalizado';
-  name: string;
-  price: Price;
-  /** null = tailored */
-  users: number | null;
-  /** null = tailored */
-  invoicesPerMonth: number | null;
-  /** Sites (sedes). null = tailored */
-  locations: number | null;
-  /** Companies that can share the account. null = tailored */
-  companies: number | null;
-  modules: HighbosModuleId[];
-  recommended: boolean;
-  audience: string;
-  support: string;
+  /** What it brings beyond the summary. */
+  note?: string;
 }
 
 export const highbosModules: HighbosModule[] = [
@@ -52,6 +36,7 @@ export const highbosModules: HighbosModule[] = [
     id: 'crm',
     name: 'Clientes (CRM)',
     summary: 'Cada cliente con su historial, sus contactos y lo que te ha comprado.',
+    note: 'Incluye Networking.',
   },
   {
     id: 'quotes',
@@ -97,6 +82,7 @@ export const highbosModules: HighbosModule[] = [
     id: 'assistant',
     name: 'Asistente',
     summary: 'Ayuda para redactar cotizaciones y mensajes, y un resumen de tu día.',
+    note: 'Con tope de uso mensual.',
   },
 ];
 
@@ -157,7 +143,8 @@ export const highbosPricing = {
   ] as HighbosStartingPoint[],
 };
 
-const highbosModuleName = (id: HighbosModuleId) => highbosModules.find((m) => m.id === id)!.name;
+const highbosModule = (id: HighbosModuleId) => highbosModules.find((m) => m.id === id)!;
+export const highbosModuleName = (id: HighbosModuleId) => highbosModule(id).name;
 
 /** `modules` plus the ones they need, without repeats. */
 export function withRequiredModules(modules: HighbosModuleId[]): HighbosModuleId[] {
@@ -174,96 +161,17 @@ export function highbosMonthly(modules: HighbosModuleId[]): number {
 
 /** What a module brings or needs beyond its summary, or undefined. */
 export function highbosModuleNote(id: HighbosModuleId): string | undefined {
-  const needs = highbosPricing.requires[id];
-  if (needs) return `Necesita ${needs.map(highbosModuleName).join(' y ')}.`;
-  if (id === 'crm') return 'Incluye Networking.';
-  if (id === highbosPricing.documents.module)
-    return `Incluye ${highbosPricing.documents.included} documentos al mes.`;
-  if (id === 'assistant') return 'Con tope de uso mensual.';
-  return undefined;
+  const { documents, requires } = highbosPricing;
+  const needs = requires[id];
+  const parts = [
+    highbosModule(id).note,
+    id === documents.module && `Incluye ${formatCount(documents.included)} documentos al mes.`,
+    needs && `Necesita ${needs.map(highbosModuleName).join(' y ')}.`,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' ') : undefined;
 }
 
-/* ---------------- Former fixed plans (not shown) ---------------- */
-
-const ALL_MODULES: HighbosModuleId[] = highbosModules.map((m) => m.id);
-const BASICO: HighbosModuleId[] = ['quotes', 'e-invoicing'];
-const ESENCIAL: HighbosModuleId[] = [...BASICO, 'crm', 'work-orders'];
-const STARTUP: HighbosModuleId[] = [...ESENCIAL, 'inventory', 'finance', 'team'];
-const EMPRESA: HighbosModuleId[] = [...STARTUP, 'pos', 'integrations', 'assistant'];
-
-export const highbosPlans: HighbosPlan[] = [
-  {
-    id: 'basico',
-    name: 'Básico',
-    price: { kind: 'monthly', amount: 89_900 },
-    users: 1,
-    invoicesPerMonth: 100,
-    locations: 1,
-    companies: 1,
-    modules: BASICO,
-    recommended: false,
-    audience: 'Para independientes y negocios que solo necesitan cotizar y facturar.',
-    support: 'Correo',
-  },
-  {
-    id: 'esencial',
-    name: 'Esencial',
-    price: { kind: 'monthly', amount: 189_900 },
-    users: 3,
-    invoicesPerMonth: 300,
-    locations: 1,
-    companies: 1,
-    modules: ESENCIAL,
-    recommended: false,
-    audience: 'Para negocios que empiezan a ordenar su operación.',
-    support: 'Chat y correo',
-  },
-  {
-    id: 'startup',
-    name: 'Startup',
-    price: { kind: 'monthly', amount: 349_900 },
-    users: 8,
-    invoicesPerMonth: 1_000,
-    locations: 2,
-    companies: 1,
-    modules: STARTUP,
-    recommended: true,
-    audience: 'Para equipos que necesitan toda la operación conectada.',
-    support: 'Chat, correo y WhatsApp',
-  },
-  {
-    id: 'empresa',
-    name: 'Empresa',
-    price: { kind: 'monthly', amount: 649_900 },
-    users: 20,
-    invoicesPerMonth: 2_000,
-    locations: 5,
-    companies: 3,
-    modules: EMPRESA,
-    recommended: false,
-    audience: 'Para empresas con más gente, sedes e integraciones. Incluye HighPOS.',
-    support: 'Prioritario',
-  },
-  {
-    id: 'personalizado',
-    name: 'Personalizado',
-    price: { kind: 'custom' },
-    users: null,
-    invoicesPerMonth: null,
-    locations: null,
-    companies: null,
-    modules: ALL_MODULES,
-    recommended: false,
-    audience: 'Para empresas con necesidades propias.',
-    support: 'Gerente de cuenta',
-  },
-];
-
-export const highbosOverageNote =
-  'Si llegas al tope de facturas o usuarios, no te bloqueamos: sigues trabajando y te avisamos para ajustar el plan.';
-
-/** HighBOS plans that already bring HighPOS (the `pos` module). */
-export const highbosPlansWithPos = highbosPlans.filter((p) => p.modules.includes('pos'));
+/* ---------------- HighPOS ---------------- */
 
 export interface HighposPlan {
   id: 'mostrador' | 'restaurante' | 'sedes';
@@ -278,7 +186,7 @@ export interface HighposPlan {
 
 // HighPOS on its own, per site (local) with its first register (caja)
 // included; each extra register is highposExtraRegister. Inside HighBOS it
-// comes with the Empresa and Personalizado plans; the other plans add it.
+// is the `pos` module.
 export const highposPlans: HighposPlan[] = [
   {
     id: 'mostrador',
