@@ -2,10 +2,11 @@
 // Comparison: HighBOS and HighPOS against the usual alternatives, then the
 // sector templates ("Por sector") closing the same section. With
 // table={false} (on /highbos) only the sectors stay, under their own heading.
-// Phones: six columns do not fit, so a switch picks one of our three products
-// and it is compared with the three alternatives, with each function's name
-// over its marks. Same table: the CSS re-lays it out (hence the explicit
-// roles, which display: grid would drop).
+// Phones: six columns do not fit. The functions come in three tiers (which of
+// our products have them), so there each tier's heading says it and a single
+// HighBuilds column is compared with the three alternatives, with each
+// function's name over its marks. Same table: the CSS re-lays it out (hence the
+// explicit roles, which display: grid would drop).
 
 interface Props {
   table?: boolean;
@@ -21,66 +22,80 @@ type Mark = 'yes' | 'no' | 'part' | { note: string };
 // HighPOS (grey): our three columns, highlighted.
 const columns = ['HBOS a la medida', 'HighBOS', 'HighPOS', 'Otros ERP', 'Otros CRM', 'Otros POS'] as const;
 
-/** Names on the phones' switch, in the order of the first columns. */
-const ours = ['A la medida', 'HighBOS', 'HighPOS'];
-/** The one it starts on. */
-const oursStart = 1;
-
 const viaBos: Mark = { note: 'Con HighBOS' };
 const apart: Mark = { note: 'Aparte' };
 
 // `sub`: a footnote mark under the check of the given columns.
-const rows: { label: string; hint?: string; marks: Mark[]; sub?: { cols: number[]; text: string } }[] = [
-  // What HighPOS does on its own first
-  { label: 'Punto de venta en caja', marks: ['yes', 'yes', 'yes', apart, 'no', 'yes'] },
+type Row = { label: string; hint?: string; marks: Mark[]; sub?: { cols: number[]; text: string } };
+
+// Phones only show the tier's heading in place of our three columns, so every
+// row of a tier must have the same marks in them.
+const tiers: { title: string; hint: string; rows: Row[] }[] = [
   {
-    label: 'Pantalla de cocina y venta sin internet',
-    marks: ['yes', 'yes', 'yes', 'no', 'no', 'part'],
-  },
-  { label: 'Inventario por bodega', marks: ['yes', 'yes', 'yes', 'yes', 'no', 'part'] },
-  {
-    label: 'Facturación electrónica DIAN',
-    marks: ['yes', 'yes', 'yes', 'yes', 'no', 'part'],
-    sub: { cols: [0, 1, 2], text: '*Tercerizado' },
-  },
-  {
-    label: 'Plantilla lista para tu sector',
-    hint: 'Campos, estados y documentos de tu tipo de negocio',
-    marks: ['yes', 'yes', 'yes', 'part', 'no', 'no'],
-  },
-  {
-    label: 'Soporte 24/7',
-    marks: ['yes', 'yes', 'yes', 'part', 'part', 'part'],
-  },
-  // Then what comes with HighBOS
-  {
-    label: 'Todo centralizado',
-    hint: 'Una cuenta y los mismos datos para todo el negocio',
-    marks: ['yes', 'yes', viaBos, 'part', 'no', 'no'],
-  },
-  { label: 'Clientes y seguimiento (CRM)', marks: ['yes', 'yes', viaBos, 'part', 'yes', 'no'] },
-  {
-    label: 'Cotizaciones que pasan a trabajo',
-    hint: 'Sin volver a digitar',
-    marks: ['yes', 'yes', viaBos, 'part', 'part', 'no'],
-  },
-  { label: 'Órdenes de trabajo con estados', marks: ['yes', 'yes', viaBos, 'part', 'no', 'no'] },
-  { label: 'Cartera, gastos y caja', marks: ['yes', 'yes', viaBos, 'yes', 'no', 'part'] },
-  // Then only the made-to-measure system
-  {
-    label: 'Módulos diseñados para tu operación',
-    hint: 'Pantallas, reportes y flujos hechos a partir de cómo trabajas',
-    marks: ['yes', 'no', 'no', 'no', 'no', 'no'],
+    title: 'En todos nuestros productos',
+    hint: 'HighPOS, HighBOS y a la medida',
+    rows: [
+      { label: 'Punto de venta en caja', marks: ['yes', 'yes', 'yes', apart, 'no', 'yes'] },
+      {
+        label: 'Pantalla de cocina y venta sin internet',
+        marks: ['yes', 'yes', 'yes', 'no', 'no', 'part'],
+      },
+      { label: 'Inventario por bodega', marks: ['yes', 'yes', 'yes', 'yes', 'no', 'part'] },
+      {
+        label: 'Facturación electrónica DIAN',
+        marks: ['yes', 'yes', 'yes', 'yes', 'no', 'part'],
+        sub: { cols: [0, 1, 2], text: '*Tercerizado' },
+      },
+      {
+        label: 'Plantilla lista para tu sector',
+        hint: 'Campos, estados y documentos de tu tipo de negocio',
+        marks: ['yes', 'yes', 'yes', 'part', 'no', 'no'],
+      },
+      {
+        label: 'Soporte 24/7',
+        marks: ['yes', 'yes', 'yes', 'part', 'part', 'part'],
+      },
+    ],
   },
   {
-    label: 'Integración con tus sistemas y apps',
-    hint: 'Conectamos lo que ya usas, aunque no tenga conector listo',
-    marks: ['yes', 'no', 'no', 'no', 'no', 'no'],
+    title: 'Desde HighBOS',
+    hint: 'También a la medida. HighPOS lo suma con HighBOS',
+    rows: [
+      {
+        label: 'Todo centralizado',
+        hint: 'Una cuenta y los mismos datos para todo el negocio',
+        marks: ['yes', 'yes', viaBos, 'part', 'no', 'no'],
+      },
+      { label: 'Clientes y seguimiento (CRM)', marks: ['yes', 'yes', viaBos, 'part', 'yes', 'no'] },
+      {
+        label: 'Cotizaciones que pasan a trabajo',
+        hint: 'Sin volver a digitar',
+        marks: ['yes', 'yes', viaBos, 'part', 'part', 'no'],
+      },
+      { label: 'Órdenes de trabajo con estados', marks: ['yes', 'yes', viaBos, 'part', 'no', 'no'] },
+      { label: 'Cartera, gastos y caja', marks: ['yes', 'yes', viaBos, 'yes', 'no', 'part'] },
+    ],
   },
   {
-    label: 'Equipo dedicado de HighBuilds',
-    hint: 'Las mismas personas lo construyen, lo ajustan y lo mantienen',
-    marks: ['yes', 'no', 'no', 'no', 'no', 'no'],
+    title: 'Solo a la medida',
+    hint: 'HBOS hecho para tu operación',
+    rows: [
+      {
+        label: 'Módulos diseñados para tu operación',
+        hint: 'Pantallas, reportes y flujos hechos a partir de cómo trabajas',
+        marks: ['yes', 'no', 'no', 'no', 'no', 'no'],
+      },
+      {
+        label: 'Integración con tus sistemas y apps',
+        hint: 'Conectamos lo que ya usas, aunque no tenga conector listo',
+        marks: ['yes', 'no', 'no', 'no', 'no', 'no'],
+      },
+      {
+        label: 'Equipo dedicado de HighBuilds',
+        hint: 'Las mismas personas lo construyen, lo ajustan y lo mantienen',
+        marks: ['yes', 'no', 'no', 'no', 'no', 'no'],
+      },
+    ],
   },
 ];
 
@@ -104,14 +119,8 @@ const markText = (m: Mark) =>
       lede="Lo que normalmente se reparte entre un ERP, un CRM y un POS, en HighBOS va junto, y activas solo los módulos que usas."
     />
 
-    <div class="pick" role="group" aria-label="Producto que quieres comparar" data-compare-pick>
-      {ours.map((name, i) => (
-        <button type="button" aria-pressed={i === oursStart ? 'true' : 'false'}>{name}</button>
-      ))}
-    </div>
-
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="comparativa-title">
-      <table class="table" role="table" data-compare data-ours={oursStart}>
+      <table class="table" role="table" data-compare>
         <caption class="visually-hidden">
           Comparación de HBOS a la medida, HighBOS y HighPOS con otros ERP, CRM y POS
         </caption>
@@ -121,47 +130,62 @@ const markText = (m: Mark) =>
             {
               columns.map((c, i) => (
                 <th scope="col" role="columnheader" class:list={['col', { 'col--custom': i === 0, 'col--bos': i === 1, 'col--pos': i === 2, 'col--ours': i < 3 }]}>
-                  {c}
+                  {i === 0 ? (<><span class="col__name">{c}</span><span class="col__brand">HighBuilds</span></>) : c}
                   {i === 1 && <span class="col__tag">Con HighPOS</span>}
                 </th>
               ))
             }
           </tr>
         </thead>
-        <tbody role="rowgroup">
-          {
-            rows.map((row) => (
-              <tr role="row">
-                <th scope="row" role="rowheader" class="feature">
-                  {row.label}
-                  {row.hint && <span class="feature__hint">{row.hint}</span>}
+        {
+          tiers.map((tier) => (
+            <tbody role="rowgroup">
+              <tr role="row" class="tier">
+                <th scope="rowgroup" role="rowheader" colspan={columns.length + 1}>
+                  <button type="button" aria-expanded="true">
+                    <span>
+                      {tier.title}
+                      <span class="tier__hint">{tier.hint}</span>
+                    </span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
                 </th>
-                {row.marks.map((m, i) => (
-                  <td role="cell" class:list={{ 'col--custom': i === 0, 'col--bos': i === 1, 'col--pos': i === 2, 'col--ours': i < 3 }}>
-                    {m === 'yes' ? (
-                      <span class="mark mark--yes">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M5 12.5l4.5 4.5L19 7.5" />
-                        </svg>
-                        <span class="visually-hidden">{markText(m)}</span>
-                      </span>
-                    ) : m === 'no' ? (
-                      <span class="mark mark--no">
-                        <span class="mark__dash" aria-hidden="true" />
-                        <span class="visually-hidden">{markText(m)}</span>
-                      </span>
-                    ) : (
-                      <span class:list={['mark', 'mark--text', { 'mark--part': m === 'part' }]}>
-                        {markText(m)}
-                      </span>
-                    )}
-                    {row.sub?.cols.includes(i) && <span class="mark__sub">{row.sub.text}</span>}
-                  </td>
-                ))}
               </tr>
-            ))
-          }
-        </tbody>
+              {tier.rows.map((row) => (
+                <tr role="row">
+                  <th scope="row" role="rowheader" class="feature">
+                    {row.label}
+                    {row.hint && <span class="feature__hint">{row.hint}</span>}
+                  </th>
+                  {row.marks.map((m, i) => (
+                    <td role="cell" class:list={{ 'col--custom': i === 0, 'col--bos': i === 1, 'col--pos': i === 2 }}>
+                      {m === 'yes' ? (
+                        <span class="mark mark--yes">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12.5l4.5 4.5L19 7.5" />
+                          </svg>
+                          <span class="visually-hidden">{markText(m)}</span>
+                        </span>
+                      ) : m === 'no' ? (
+                        <span class="mark mark--no">
+                          <span class="mark__dash" aria-hidden="true" />
+                          <span class="visually-hidden">{markText(m)}</span>
+                        </span>
+                      ) : (
+                        <span class:list={['mark', 'mark--text', { 'mark--part': m === 'part' }]}>
+                          {markText(m)}
+                        </span>
+                      )}
+                      {row.sub?.cols.includes(i) && <span class="mark__sub">{row.sub.text}</span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          ))
+        }
       </table>
     </div>
     <p class="note">
@@ -175,21 +199,18 @@ const markText = (m: Mark) =>
 </section>
 
 <script>
-  const pick = document.querySelector('[data-compare-pick]');
-  const table = document.querySelector<HTMLElement>('[data-compare]');
-  if (pick && table) {
-    const buttons = [...pick.querySelectorAll('button')];
-    buttons.forEach((button, i) =>
-      button.addEventListener('click', () => {
-        table.dataset.ours = String(i);
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      }),
-    );
-  }
+  // Phones: a tier's heading folds its rows.
+  document.querySelectorAll<HTMLButtonElement>('[data-compare] .tier button').forEach((button) =>
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+    }),
+  );
 </script>
 
 <style>
-  .pick {
+  /* Phones only, see below. */
+  .tier,
+  .col__brand {
     display: none;
   }
 
@@ -224,7 +245,7 @@ const markText = (m: Mark) =>
     border-bottom: 1px solid var(--line-light);
   }
 
-  tbody tr:last-child > * {
+  tbody:last-of-type tr:last-child > * {
     border-bottom: 0;
   }
 
@@ -375,36 +396,9 @@ const markText = (m: Mark) =>
     font-weight: 500;
   }
 
-  /* Phones: the chosen product and the three alternatives side by side, the
-     name of each function on a line of its own above them. */
+  /* Phones: HighBuilds and the three alternatives side by side, the name of
+     each function on a line of its own above them, in foldable tiers. */
   @media (max-width: 720px) {
-    .pick {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      margin-bottom: var(--space-s);
-      padding: 4px;
-      border-radius: var(--radius-pill);
-      background: var(--white);
-      box-shadow: var(--shadow-s);
-    }
-    .pick button {
-      min-height: 44px;
-      padding: 0 0.25rem;
-      border: 0;
-      border-radius: var(--radius-pill);
-      background: none;
-      color: var(--ink-muted);
-      font: inherit;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .pick button[aria-pressed='true'] {
-      background: var(--ink);
-      color: var(--paper);
-    }
-
     /* No scroll box: the header sticks to the page, under the nav. */
     .table-wrap {
       overflow: visible;
@@ -430,10 +424,72 @@ const markText = (m: Mark) =>
       display: grid;
       grid-template-columns: 1.15fr 1fr 1fr 1fr;
     }
-    .table[data-ours='0'] :is(.col--bos, .col--pos),
-    .table[data-ours='1'] :is(.col--custom, .col--pos),
-    .table[data-ours='2'] :is(.col--custom, .col--bos) {
+    .table :is(.col--bos, .col--pos),
+    .col__name {
       display: none;
+    }
+    .col__brand {
+      display: inline;
+      font-size: 0.875rem; /* fits its column at 360px */
+    }
+
+    .table .tier {
+      display: block;
+    }
+    .tier th {
+      display: block;
+      padding: 0;
+      border-bottom: 1px solid var(--line-light);
+    }
+    .tier button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-s);
+      width: 100%;
+      min-height: 64px;
+      padding: 0.75rem 1rem;
+      border: 0;
+      background: var(--surface-paper);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: var(--leading-snug);
+      text-align: left;
+      cursor: pointer;
+    }
+    .tier button:focus-visible {
+      outline-offset: -4px;
+    }
+    .tier__hint {
+      display: block;
+      margin-top: 0.2rem;
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .tier svg {
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: rotate 0.2s;
+    }
+    .tier button[aria-expanded='true'] svg {
+      rotate: 180deg;
+    }
+    .tier:has([aria-expanded='false']) ~ tr {
+      display: none;
+    }
+    .table tbody:last-of-type {
+      overflow: clip;
+      border-radius: 0 0 var(--radius-l) var(--radius-l);
     }
 
     .corner {
@@ -454,14 +510,19 @@ const markText = (m: Mark) =>
       width: min-content;
       justify-self: center;
     }
-    thead .col--ours {
+    /* Our one column wears HighBuilds' lavender instead of the black band. */
+    .col--custom {
+      border-bottom-color: var(--line-light);
+      background: rgb(177 156 248 / 0.22);
+      color: var(--ink);
+    }
+    thead .col--custom {
       border-radius: var(--radius-l) 0 0 0;
+      background: var(--lavender);
+      color: var(--ink);
     }
-    .table tbody tr:last-child td.col--ours {
-      border-radius: 0 0 0 var(--radius-l);
-    }
-    thead .col--pos {
-      background: var(--surface-paper);
+    .col--custom .mark__sub {
+      color: var(--ink-muted);
     }
 
     .feature {
@@ -472,7 +533,7 @@ const markText = (m: Mark) =>
       padding: 1rem 1rem 0.625rem;
       border-bottom: 0;
     }
-    .table td {
+    td {
       display: grid;
       place-content: center;
       justify-items: center;
