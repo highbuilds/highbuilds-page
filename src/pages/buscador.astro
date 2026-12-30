@@ -1,12 +1,11 @@
 ---
-// /buscador: every business type with the HighBOS modules we propose for it and
-// the cheapest paid plan that covers them. Filtered in the page as you type.
+// /buscador: every business type with the HighBOS modules we propose for it.
+// Prices live on /highbos#precios. Filtered in the page as you type.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import Button from '../components/ui/Button.astro';
-import { businesses, businessGroups, minimumPlan } from '../data/businesses';
+import { businesses, businessGroups } from '../data/businesses';
 import { highbosModules } from '../data/pricing';
-import { formatPrice } from '../lib/format';
 
 const moduleName = Object.fromEntries(highbosModules.map((m) => [m.id, m.name]));
 const EMAIL = 'comercial@highbuilds.com';
@@ -21,29 +20,23 @@ const groups = businessGroups.map((group) => ({
   group,
   items: businesses
     .filter((b) => b.group === group)
-    .map((b) => {
-      const plan = minimumPlan(b.modules);
-      return {
-        ...b,
-        plan: plan.name,
-        price: formatPrice(plan.price),
-        search: fold([b.name, b.group, ...b.keywords, ...b.modules.map((m) => moduleName[m])].join(' ')),
-      };
-    }),
+    .map((b) => ({
+      ...b,
+      search: fold([b.name, b.group, ...b.keywords, ...b.modules.map((m) => moduleName[m])].join(' ')),
+    })),
 }));
 ---
 
 <BaseLayout
   title="Buscador de negocios · HighBuilds"
-  description="Busca tu tipo de negocio y mira los módulos de HighBOS que te proponemos y el plan desde el que empiezas."
+  description="Busca tu tipo de negocio y mira los módulos de HighBOS que te proponemos."
 >
   <section class="section section--paper finder" aria-labelledby="finder-title">
     <Container>
       <header class="head">
         <h1 id="finder-title">¿Qué necesita tu negocio?</h1>
         <p class="lede">
-          Busca tu tipo de negocio y mira los módulos de HighBOS que te proponemos y el plan desde el que
-          empiezas.
+          Busca tu tipo de negocio y mira los módulos de HighBOS que te proponemos.
         </p>
         <label class="search" for="finder-q">
           <span class="visually-hidden">Busca tu tipo de negocio</span>
@@ -67,9 +60,6 @@ const groups = businessGroups.map((group) => ({
                     ))}
                     {b.pos && <li class="pos">Con HighPOS</li>}
                   </ul>
-                  <p class="plan">
-                    <span>Plan mínimo</span> <strong>{b.plan}</strong> · {b.price}
-                  </p>
                 </li>
               ))}
             </ul>
@@ -83,11 +73,11 @@ const groups = businessGroups.map((group) => ({
 
       <aside class="note" aria-label="Aclaración">
         <p>
-          Lo que ves corresponde al plan mínimo de pago para cada negocio. Los módulos se pueden ajustar a
-          la medida. Para más información, escríbenos a <a href={`mailto:${EMAIL}`}>{EMAIL}</a> o continúa
+          Lo que ves son los módulos que proponemos para cada negocio; se pueden ajustar a la medida. Cada
+          módulo tiene su precio y la mensualidad sale de los que actives. Para más información, escríbenos a <a href={`mailto:${EMAIL}`}>{EMAIL}</a> o continúa
           tu compra en la web.
         </p>
-        <Button href="/highbos#planes" variant="primary">Ver planes</Button>
+        <Button href="/highbos#precios" variant="primary">Ver precios</Button>
       </aside>
     </Container>
   </section>
@@ -228,20 +218,6 @@ const groups = businessGroups.map((group) => ({
   .mods .pos {
     background: var(--lavender);
     font-weight: 700;
-  }
-  .plan {
-    margin-top: auto;
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-  .plan span {
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-  }
-  .plan strong {
-    color: var(--ink);
   }
   .empty {
     padding: var(--space-l);

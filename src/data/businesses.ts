@@ -1,6 +1,6 @@
 // Business types for /buscador: the HighBOS modules we propose for each one.
 // Proposals, not limits: modules can be adjusted to each business.
-import { highbosPlans, type HighbosModuleId, type HighbosPlan } from './pricing';
+import type { HighbosModuleId } from './pricing';
 
 export type BusinessGroup = 'Servicios' | 'Comercio y ventas' | 'Restaurantes y comida';
 
@@ -10,7 +10,7 @@ export interface Business {
   /** Extra words people may search with. */
   keywords: string[];
   modules: HighbosModuleId[];
-  /** Sells at a counter: HighPOS (in HighBOS Empresa, or per register) is part of the proposal. */
+  /** Sells at a counter: the point-of-sale module (HighPOS) is part of the proposal. */
   pos?: boolean;
 }
 
@@ -42,11 +42,3 @@ export const businesses: Business[] = [
   { name: 'Comidas rápidas y food trucks', group: 'Restaurantes y comida', keywords: ['hamburguesas', 'pizza', 'perros', 'rápida'], modules: ['inventory', 'e-invoicing'], pos: true },
   { name: 'Catering y eventos', group: 'Restaurantes y comida', keywords: ['banquetes', 'fiestas', 'bodas'], modules: ['crm', 'quotes', 'work-orders', 'inventory', 'e-invoicing'] },
 ];
-
-/** The cheapest paid plan whose modules cover the proposal. */
-export function minimumPlan(modules: HighbosModuleId[]): HighbosPlan {
-  const paid = highbosPlans.filter((p) => p.price.kind !== 'custom');
-  return (
-    paid.find((p) => modules.every((m) => p.modules.includes(m))) ?? highbosPlans[highbosPlans.length - 1]
-  );
-}
