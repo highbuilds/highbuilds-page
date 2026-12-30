@@ -58,7 +58,10 @@ export const CHAR = {
   phoneLeft: 939,
 } as const;
 
-/** Bottom of the pill nav, in viewport px (pill top 16 + height 56). */
+/**
+ * Bottom of the pill nav, in viewport px (pill top 16 + height 56). On phones it
+ * is 8 px less (height 48): there those 8 px are part of the card's top gap.
+ */
 export const NAV_BOTTOM = 72;
 /**
  * Stacked card layout (text on top, character below): phones and portrait tablets.
@@ -281,6 +284,38 @@ export function coverBox(box: Box, frame: number, pw: number, edge: number): Box
   const s = Math.max(1, 1 + wR * (sR - 1), 1 + wT * (sT - 1));
   if (s === 1) return box;
   return { x: ax - INTRO.phoneCx * k * s, y: ay - FRAME.bottom * k * s, w: box.w * s, h: box.h * s };
+}
+
+/** Leftmost column cut by the source's top edge at TOP_CUT.last (it is further right before). */
+const TOP_CUT_X = 1465;
+
+/**
+ * Stacked layout: she comes in from behind the card's right edge, whole. The
+ * camera stays on the phone (its column at the card's centre) while the frames
+ * have her head cut by the source's top edge, with a scale that leaves those
+ * columns past the card's edge, and only then pans to her. The scale also keeps
+ * the source's right edge past the card's until she no longer touches it.
+ * `t` is the panel -> card progress, `frame` the continuous frame index and
+ * `half` half the card's width.
+ */
+export function stackedBox(from: Box, to: Box, t: number, frame: number, half: number): Box {
+  const kFrom = from.w / FRAME.w;
+  const kTo = to.w / FRAME.w;
+  const cx = from.x + INTRO.phoneCx * kFrom;
+  const end = FRAME.count - 3;
+  const pan = smoothstep(TOP_CUT.last - 2, end, frame);
+  const column = lerp(INTRO.phoneCx, (cx - to.x) / kTo, pan);
+  const base = lerp(kFrom, kTo, t);
+  // Eased in too: on short screens the phone starts smaller than these scales.
+  const grown = smoothstep(0, TOP_CUT.first, frame);
+  const floor = (min: number, until: number) =>
+    lerp(base, Math.max(base, min), grown * (1 - smoothstep(until, end, frame)));
+  const k = Math.max(
+    floor((half + 2) / (TOP_CUT_X - INTRO.phoneCx), TOP_CUT.last),
+    floor((half + 2) / (FRAME.right - column), RIGHT_CUT.last + 1),
+  );
+  const bottom = lerp(from.y + FRAME.bottom * kFrom, to.y + FRAME.bottom * kTo, t);
+  return { x: cx - column * k, y: bottom - FRAME.bottom * k, w: FRAME.w * k, h: FRAME.h * k };
 }
 
 /**

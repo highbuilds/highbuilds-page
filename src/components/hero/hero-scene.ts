@@ -21,6 +21,7 @@ import {
   morphShape,
   panelShape,
   shapePath,
+  stackedBox,
   bottomCutClip,
   type Box,
   type Layout,
@@ -191,6 +192,11 @@ function textPad(r: Refs) {
 }
 
 function frameSize(r: Refs) {
+  return parseFloat(getComputedStyle(r.hero).paddingLeft) || 0;
+}
+
+/** Top of the pinned stage: the ink frame, plus the nav's strip on phones (--hero-top). */
+function stageTop(r: Refs) {
   return parseFloat(getComputedStyle(r.hero).paddingTop) || 0;
 }
 
@@ -369,17 +375,17 @@ function setupMotion(r: Refs) {
       (bottom - inset) * k,
     );
 
-    // Soften the source edges that cut the character. On mobile the sequence
-    // box sits inside the card; on desktop coverBox() keeps those edges off
-    // screen while the frames are cut there, and the fades only show while she
-    // eases back to her size in the card.
+    // Stacked, stackedBox() keeps the source edges that cut the character out
+    // of the card. On desktop coverBox() keeps them off screen, and these fades
+    // only soften them while she eases back to her size in the card.
+    if (mobile) return;
     ctx.globalCompositeOperation = 'destination-out';
     const fadeR = ctx.createLinearGradient(box.x + box.w * 0.955, 0, box.x + right * k, 0);
     fadeR.addColorStop(0, 'rgba(0,0,0,0)');
     fadeR.addColorStop(1, 'rgba(0,0,0,1)');
     ctx.fillStyle = fadeR;
     ctx.fillRect(box.x + box.w * 0.955, box.y, box.w * 0.05, box.h);
-    const topFade = mobile ? 0.14 : 0.08;
+    const topFade = 0.08;
     const fadeT = ctx.createLinearGradient(0, box.y + inset * k, 0, box.y + box.h * topFade);
     fadeT.addColorStop(0, 'rgba(0,0,0,1)');
     fadeT.addColorStop(1, 'rgba(0,0,0,0)');
@@ -406,15 +412,17 @@ function setupMotion(r: Refs) {
 
     const shape = morphShape(panel, layout.shape, m);
     cutY = shape.y1;
-    r.shape.style.clipPath = `path('${shapePath(shape)}')`;
+    const clip = `path('${shapePath(shape)}')`;
+    r.shape.style.clipPath = clip;
 
-    let box = lerpBox(intro, layout.character, m);
+    let box: Box;
     if (mobile) {
-      r.frames.style.clipPath = `path('${shapePath(shape)}')`;
+      box = stackedBox(intro, layout.character, m, f, (shape.x1 - shape.x0) / 2);
+      r.frames.style.clipPath = clip;
     } else {
       // Over the ink frame from the start, up to the screen's top and right
       // edges: only the card's bottom edge and its bottom-right corner cut her.
-      box = coverBox(box, f, panel.x1 - panel.x0, edge);
+      box = coverBox(lerpBox(intro, layout.character, m), f, panel.x1 - panel.x0, edge);
       // the bottom-right corner follows the card's round corner
       r.frames.style.clipPath = bottomCutClip(shape);
     }
@@ -429,7 +437,7 @@ function setupMotion(r: Refs) {
     const { pw, ph } = panelSize(r.stage);
     if (!pw || !ph) return;
     mobile = mobileQuery.matches;
-    layout = computeLayout(pw, ph, NAV_BOTTOM - frameSize(r), mobile, textPad(r), measure);
+    layout = computeLayout(pw, ph, NAV_BOTTOM - stageTop(r), mobile, textPad(r), measure);
     applyLayout(r, layout);
     panel = panelShape(pw, ph, panelRadius(r));
     intro = introBox(pw, ph, introScale(r));
@@ -503,7 +511,11 @@ function setupMotion(r: Refs) {
   // Offset that puts the section's top at (1 - coverAt(t)) of the viewport at
   // hold progress t: the page has scrolled t * HOLD_SCROLL of it, the CSS
   // pull-up is HOLD.
-  const liftAt = (t: number, vh: number) => vh * (t * HOLD_SCROLL - coverAt(t) - HOLD_SCROLL + HOLD);
+  // It starts `barRoom` lower: phones grow the viewport when their toolbar
+  // folds, and the section would peek in under the pinned hero.
+  const liftAt = (t: number, vh: number) =>
+    vh * (t * HOLD_SCROLL - coverAt(t) - HOLD_SCROLL + HOLD) + barRoom * (1 - t);
+  let barRoom = 0;
   const holdRange = () => {
     const st = tl.scrollTrigger;
     if (!st) return null;
@@ -549,6 +561,7 @@ function setupMotion(r: Refs) {
     gsap.set(followers, { y: Math.round(liftAt(t, h.vh)) });
   };
   const refreshLift = () => {
+    barRoom = parseFloat(getComputedStyle(r.hero, '::after').height) || 0;
     if (scrollTimelines) buildLift();
     else lift();
   };

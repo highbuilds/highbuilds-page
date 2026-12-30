@@ -264,7 +264,10 @@ const networks = [
 
 <style>
   .hero {
-    padding: var(--frame);
+    /* Top of the panel, and the room the nav takes inside it. */
+    --hero-top: var(--frame);
+    --nav-room: var(--nav-height);
+    padding: var(--hero-top) var(--frame) var(--frame);
     background: var(--ink);
     /* «Ingresar» (enter-login.ts): the phone locks and the title leaves together. */
     --lock: 0.18s;
@@ -296,7 +299,7 @@ const networks = [
   /* ---------- Section 1: hero ---------- */
 
   .hero__intro {
-    height: calc(100svh - 2 * var(--frame));
+    height: calc(100svh - var(--hero-top) - var(--frame));
     min-height: 480px;
     container-type: size;
     /* Title sizes in container units: the phone's scale below depends on them. */
@@ -316,16 +319,16 @@ const networks = [
     --k-want: min(max(100cqh * 0.64 / 846, 100cqw / 1962), 100cqh * 0.64 * 1.22 / 846);
     /* Scale of the first frame: what it wants, but never into the title's room.
        hero-scene.ts reads it off .hchat for the canvas. */
-    --k: min(var(--k-want), (100cqh - var(--nav-height) - var(--head-room)) / 846);
+    --k: min(var(--k-want), (100cqh - var(--nav-room) - var(--head-room)) / 846);
   }
 
   .intro__head {
     position: absolute;
-    top: var(--nav-height);
+    top: var(--nav-room);
     left: 0;
     right: 0;
     /* Space between the nav and the top of the phone (row 230 of the frame). */
-    height: calc(100cqh - var(--nav-height) - var(--k) * 846);
+    height: calc(100cqh - var(--nav-room) - var(--k) * 846);
     display: grid;
     place-items: center;
     padding-inline: var(--gutter);
@@ -904,13 +907,26 @@ const networks = [
   /* ---------- Motion: both sections share one pinned panel ---------- */
 
   .hero.is-motion {
+    position: relative;
     height: 100svh;
+  }
+
+  /* What a phone's folding toolbar uncovers below the pinned hero: more ink
+     (hero-scene.ts reads its height, 0 on a computer). */
+  .hero.is-motion::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(100lvh - 100svh);
+    background: inherit;
   }
 
   .hero.is-motion .hero__stage {
     display: block;
     position: relative;
-    height: calc(100svh - 2 * var(--frame));
+    height: calc(100svh - var(--hero-top) - var(--frame));
     overflow: hidden;
     isolation: isolate;
   }
@@ -994,6 +1010,15 @@ const networks = [
 
     .card__inner p {
       font-size: var(--step-0);
+    }
+  }
+
+  /* Phones: the panel starts under the nav's pill instead of
+     running behind it, where its round corners showed at the pill's sides. */
+  @media (max-width: 720px) {
+    .hero {
+      --hero-top: calc(var(--nav-height) + var(--frame));
+      --nav-room: 0px;
     }
   }
 

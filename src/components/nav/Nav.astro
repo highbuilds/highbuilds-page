@@ -6,6 +6,8 @@
 // to right on hover. A 1fr · auto · 1fr grid keeps the capsule centred.
 // Tablet: no wordmark and tighter links. Mobile: logo and menu button only;
 // the links open in a glass panel under the pill.
+// On phones the home page's is the pill from the start too: there is no room
+// for the tab between the panel's round corners.
 // Home page (start="tab"): it starts as the old site's tab, ink, hanging from
 // the hero's top frame with concave corners, and peels off into the pill over
 // the first 140px of scroll (--p, 0 = tab, 1 = pill); once detached it turns
@@ -143,6 +145,8 @@ const inMenu = (href: string) =>
   if (nav) {
     const bar = nav.querySelector<HTMLElement>('.nav__bar')!;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Phones: always the pill (same query as the CSS below).
+    const phone = window.matchMedia('(max-width: 720px)');
     // Scroll distance (px) over which the tab peels off into the pill.
     const MORPH_DISTANCE = 140;
     let lastP = '';
@@ -249,7 +253,7 @@ const inMenu = (href: string) =>
       queued = false;
       if (nav.dataset.start === 'tab') {
         const y = Math.max(0, window.scrollY);
-        const p = (reduce.matches ? (y > 4 ? 1 : 0) : Math.min(1, y / MORPH_DISTANCE)).toFixed(4);
+        const p = (phone.matches ? 1 : reduce.matches ? (y > 4 ? 1 : 0) : Math.min(1, y / MORPH_DISTANCE)).toFixed(4);
         if (p !== lastP) {
           lastP = p;
           nav.style.setProperty('--p', p);
@@ -845,13 +849,14 @@ const inMenu = (href: string) =>
 
   /* Mobile: logo and menu button */
   @media (max-width: 720px) {
+    /* The pill before the script runs too; !important beats the inline --p. */
     .nav {
+      --p: 1 !important;
       --bar-h: 48px;
-      --tab-w: calc(100% - 2 * var(--frame) - 40px);
     }
     .nav__bar {
       grid-template-columns: 1fr auto;
-      padding-left: calc(16px + var(--q) * 4px);
+      padding-left: 16px;
     }
     .nav__links,
     .nav__end .nav__cta {
