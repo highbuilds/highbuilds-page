@@ -8,6 +8,13 @@ import { team } from '../../../data/team';
 // unmutes it. The bubble shows who narrates the video on screen. Style rules
 // are global on purpose (the original files, scoped by their own class names)
 // and lean on src/styles/legacy.css.
+//
+// Each video is three files, and the script picks one: <name>-720.mp4 (H.264,
+// for phones), <name>-av1.mp4 (1080p at about half the weight) and <name>.mp4,
+// the original, for browsers without AV1. The first two come from the original,
+// both with -pix_fmt yuv420p -c:a copy -movflags +faststart and:
+//   -vf scale=1280:720:flags=lanczos -c:v libx264 -preset slower -crf 28
+//   -c:v libsvtav1 -preset 6 -crf 45 -g 150
 const narrator = (slug: string) => {
   const m = team.find((t) => t.slug === slug)!;
   return { photo: `/images/${slug}-narrator.webp`, who: `${m.name[0]} · ${m.badge}` };
@@ -15,13 +22,13 @@ const narrator = (slug: string) => {
 const videos = [
   {
     label: 'HighBuilds',
-    src: '/media/nosotros/highbuilds-general.mp4',
+    file: '/media/nosotros/highbuilds-general',
     poster: '/media/nosotros/highbuilds-general-poster.jpg',
     ...narrator('kaleina'),
   },
   {
     label: 'HighBOS y HighPOS',
-    src: '/media/nosotros/highbos-highpos.mp4',
+    file: '/media/nosotros/highbos-highpos',
     poster: '/media/nosotros/highbos-highpos-poster.jpg',
     ...narrator('kevin'),
   },
@@ -54,7 +61,7 @@ const videos = [
             <span class="ab-url">highbuilds.com/nosotros</span>
           </header>
           <div class="ab-slides">
-            <video class="ab-promo" id="abPromo" src={videos[0].src} poster={videos[0].poster} muted playsinline preload="metadata" aria-label={`Video: ${videos[0].label}`}></video>
+            <video class="ab-promo" id="abPromo" poster={videos[0].poster} muted playsinline preload="metadata" aria-label={`Video: ${videos[0].label}`}></video>
           </div>
         </div>
 
@@ -87,7 +94,7 @@ const videos = [
               role="tab"
               class:list={['ab-tab', { 'is-active': i === 0 }]}
               aria-selected={i === 0 ? 'true' : 'false'}
-              data-src={v.src}
+              data-file={v.file}
               data-poster={v.poster}
               data-label={v.label}
               data-who={v.who}
@@ -120,6 +127,12 @@ const videos = [
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     // No autoplay with reduced motion or data saver: the poster stays until a tab is pressed.
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!conn?.saveData;
+    const version = matchMedia('(max-width: 720px)').matches
+      ? '-720'
+      : video.canPlayType('video/mp4; codecs="av01.0.08M.08, mp4a.40.2"')
+        ? '-av1'
+        : '';
+    const source = (t: HTMLElement) => `${t.dataset.file}${version}.mp4`;
     let current = 0;
     let inView = false;
     let wanted = !still;
@@ -144,7 +157,7 @@ const videos = [
       photos.forEach((p, i) => p.classList.toggle('is-active', i === current));
       who.textContent = t.dataset.who!;
       video.poster = t.dataset.poster!;
-      video.src = t.dataset.src!;
+      video.src = source(t);
       video.setAttribute('aria-label', `Video: ${t.dataset.label}`);
       timeEl.textContent = '0:00';
       resume();
@@ -160,6 +173,8 @@ const videos = [
       if (video.duration) bar(current).style.setProperty('--p', (video.currentTime / video.duration).toFixed(4));
     });
     video.addEventListener('ended', () => show(current + 1));
+
+    video.src = source(tabs[current]);
 
     /* ---- sound: the video's own, on the pill and on the bubble ---- */
     const waveBars = audioBtn.querySelectorAll<HTMLElement>('.ab-audio-bars i');
